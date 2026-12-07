@@ -1,0 +1,13 @@
+---
+import ExhibitArtwork from './ExhibitArtwork.astro';
+const { exhibit } = Astro.props;
+---
+<section class:list={['hero', 'hero-' + exhibit.layout]} aria-labelledby="exhibit-title">
+  <ExhibitArtwork artwork={exhibit.artwork} />
+  <div class="hero-copy">
+    <p class="wordmark hero-wordmark" aria-hidden="true">ROCKYOU</p>
+    <h1 id="exhibit-title">{exhibit.title}</h1>
+    <p>{exhibit.introduction}</p>
+    <a href="#updates">{exhibit.action} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>

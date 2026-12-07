@@ -1,0 +1,6 @@
+---
+import { activeWelcome, welcomeEditions } from '../config/welcomeEditions';
+
+const { Screen } = welcomeEditions[activeWelcome];
+---
+<Screen scene={activeWelcome} />

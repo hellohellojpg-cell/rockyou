@@ -1,0 +1,26 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ExhibitHero from './ExhibitHero.astro';
+import Featured from './Featured.astro';
+import RecentUpdates from './RecentUpdates.astro';
+import { exhibits, type ExhibitId } from '../config/exhibits';
+interface Props { id: ExhibitId; review?: boolean }
+const { id, review = false } = Astro.props;
+const exhibit = exhibits[id];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<SiteLayout theme={exhibit.theme} review={review}>
+  {review && (
+    <nav class="review" aria-label="布展对照">
+      {Object.entries(exhibits).map(([key, item]) => (
+        <a href={base + '/review/' + key + '/'} aria-current={id === key ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+  )}
+  <main>
+    <ExhibitHero {exhibit} />
+    {exhibit.order.map((section) => section === 'featured'
+      ? <Featured heading={exhibit.featuredTitle} entries={exhibit.featured} />
+      : <RecentUpdates />)}
+  </main>
+</SiteLayout>

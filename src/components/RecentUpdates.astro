@@ -1,0 +1,9 @@
+---
+import { updates } from '../config/exhibits';
+---
+<section id="updates" class="section updates" aria-labelledby="updates-title">
+  <h2 id="updates-title">近期更新</h2>
+  <ul>
+    {updates.map((entry) => <li><span>{entry.title}</span><small>{entry.category}</small></li>)}
+  </ul>
+</section>

@@ -1,0 +1,165 @@
+---
+import { welcomeScenes, type WelcomeId } from '../../config/welcome';
+
+interface Props { scene: WelcomeId }
+const { scene } = Astro.props;
+---
+<canvas width="384" height="216" data-pixel-landscape={JSON.stringify(welcomeScenes[scene])} aria-hidden="true"></canvas>
+
+<style>
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+</style>
+
+<script>
+import type { WelcomeScene } from '../../config/welcome';
+import { paintMoonwatchers } from './moonwatchers';
+
+const width = 384;
+const height = 216;
+const waterline = 133;
+const horizon = 151;
+
+function randomFrom(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-pixel-landscape]')) {
+  const context = canvas.getContext('2d');
+  if (!context || !canvas.dataset.pixelLandscape) continue;
+  const scene = JSON.parse(canvas.dataset.pixelLandscape) as WelcomeScene;
+  const random = randomFrom(72);
+  const stars = Array.from({ length: scene.stars }, () => ({
+    x: Math.floor(random() * width),
+    y: Math.floor(random() * 92),
+    size: random() > 0.89 ? 2 : 1,
+    phase: random() * 6,
+  }));
+  const ripples = Array.from({ length: 59 }, () => ({
+    y: waterline + Math.floor(random() * 65),
+    shift: random() - 0.5,
+    phase: random() * 6,
+    length: Math.floor(2 + random() * 12),
+  }));
+
+  const still = document.createElement('canvas');
+  still.width = width;
+  still.height = height;
+  const landscape = still.getContext('2d');
+  if (!landscape) continue;
+
+  const sky = landscape.createLinearGradient(0, 0, 0, waterline);
+  scene.sky.forEach((color, index) => sky.addColorStop(index / (scene.sky.length - 1), color));
+  landscape.fillStyle = sky;
+  landscape.fillRect(0, 0, width, height);
+
+  function terrain(points: Array<[number, number]>, color: string) {
+    // One column at a time keeps the ridgelines stepped at every viewport size.
+    landscape!.fillStyle = color;
+    for (let i = 0; i < points.length - 1; i++) {
+      const [left, top] = points[i];
+      const [right, end] = points[i + 1];
+      for (let x = left; x < right; x++) {
+        const y = Math.round(top + (end - top) * (x - left) / (right - left));
+        landscape!.fillRect(x, y, 1, horizon - y);
+      }
+    }
+  }
+
+  landscape.fillStyle = scene.glow;
+  for (let row = -21; row <= 21; row++) {
+    if (row > 7 && row % 4 === 0) continue;
+    const edge = Math.floor(Math.sqrt(21 * 21 - row * row));
+    landscape.fillRect(267 - edge, 70 + row, 2 * edge + 1, 1);
+  }
+  terrain([[0,101],[31,85],[45,102],[71,78],[83,90],[107,64],[133,91],[158,108],[184,99],[215,111],[246,95],[278,110],[309,99],[344,83],[384,94]], scene.mountains[0]);
+  terrain([[0,110],[28,98],[58,113],[101,91],[126,112],[171,128],[212,132],[236,117],[270,103],[290,109],[320,94],[341,110],[384,88]], scene.mountains[1]);
+  terrain([[0,99],[24,94],[47,108],[78,119],[98,113],[127,126],[170,137],[225,139],[267,126],[303,120],[326,110],[353,114],[384,103]], scene.mountains[2]);
+
+  landscape.fillStyle = scene.snow;
+  landscape.globalAlpha = 0.52;
+  const glints = [[106,67,5],[101,72,9],[111,73,3],[98,76,6],[116,79,4],[71,81,4],[68,85,6],[343,85,7],[339,88,8],[352,89,8],[319,95,4]];
+  for (const [x, y, length] of glints) landscape.fillRect(x, y, length, 1);
+  landscape.globalAlpha = 1;
+
+  landscape.fillStyle = scene.water;
+  landscape.fillRect(0, horizon, width, height - horizon);
+  // Mirrored ridgeline, tinted by the lake.
+  landscape.save();
+  landscape.translate(0, horizon * 2);
+  landscape.scale(1, -1);
+  landscape.globalAlpha = 0.36;
+  landscape.drawImage(still, 0, horizon - 19, width, 19, 0, horizon - 19, width, 19);
+  landscape.restore();
+
+  const bank = document.createElement('canvas');
+  bank.width = width;
+  bank.height = height;
+  const foreground = bank.getContext('2d');
+  if (!foreground) continue;
+  const banks = [[0,176],[19,180],[43,187],[61,191],[86,204],[126,211],[263,214],[309,207],[331,196],[359,181],[384,175]];
+  foreground.fillStyle = scene.shore;
+  for (let i = 0; i < banks.length - 1; i++) {
+    const [left, top] = banks[i];
+    const [right, end] = banks[i + 1];
+    for (let x = left; x < right; x++) {
+      const y = Math.round(top + (end - top) * (x - left) / (right - left));
+      foreground.fillRect(x, y, 1, height - y);
+    }
+  }
+  foreground.fillStyle = scene.trees;
+  for (const [x, bottom, size] of [[7,190,46],[20,192,33],[35,199,26],[51,202,20],[369,191,44],[353,194,28],[333,201,21],[316,210,17]]) {
+    foreground.fillRect(x, bottom - size, 2, size + 4);
+    for (let row = 3; row < size; row++) {
+      const taper = Math.floor(row / 5) + (row % 5) - 1;
+      foreground.fillRect(x - taper, bottom - size + row, 2 * taper + 2, 1);
+    }
+  }
+
+  paintMoonwatchers(foreground);
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer: ReturnType<typeof setInterval> | undefined;
+
+  function draw(time: number) {
+    context!.drawImage(still, 0, 0);
+    context!.fillStyle = scene.glow;
+    for (const star of stars) {
+      context!.globalAlpha = 0.38 + Math.sin(time + star.phase) * 0.22;
+      context!.fillRect(star.x, star.y, star.size, 1);
+      if (star.size === 2) context!.fillRect(star.x, star.y - 1, 1, 3);
+    }
+    context!.fillStyle = scene.reflection;
+    for (const ripple of ripples) {
+      if (ripple.y <= horizon) continue;
+      const distance = (ripple.y - horizon) / (height - horizon);
+      const x = Math.floor(267 + ripple.shift * (16 + distance * 130) + Math.sin(time + ripple.phase) * 4);
+      context!.globalAlpha = (0.2 + Math.sin(time + ripple.phase) * 0.1) * (1 - distance * 0.5);
+      context!.fillRect(x, ripple.y, ripple.length + Math.floor(distance * 7), 1);
+    }
+    context!.globalAlpha = 1;
+    context!.drawImage(bank, 0, 0);
+  }
+
+  function syncAnimation() {
+    clearInterval(timer);
+    draw(0);
+    if (!reduceMotion.matches && !document.hidden) {
+      timer = setInterval(() => draw(performance.now() / 850), 115);
+    }
+  }
+
+  syncAnimation();
+  reduceMotion.addEventListener('change', syncAnimation);
+  document.addEventListener('visibilitychange', syncAnimation);
+}
+</script>

@@ -1,0 +1,23 @@
+---
+import ExhibitArtwork from './ExhibitArtwork.astro';
+import type { Artwork } from '../config/exhibits';
+interface Props {
+  heading: string;
+  entries: ReadonlyArray<{ category: string; title: string; artwork: Artwork }>;
+}
+const { heading, entries } = Astro.props;
+---
+<section class="section" aria-labelledby="featured-title">
+  <h2 id="featured-title">{heading}</h2>
+  <div class="featured-grid">
+    {entries.map((entry) => (
+      <article class="feature">
+        <ExhibitArtwork artwork={entry.artwork} />
+        <div class="feature-copy">
+          <p>{entry.category}</p>
+          <h3>{entry.title}</h3>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

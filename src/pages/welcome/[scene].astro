@@ -1,0 +1,13 @@
+---
+import { welcomeEditions, type WelcomeEdition } from '../../config/welcomeEditions';
+
+export function getStaticPaths() {
+  return (Object.keys(welcomeEditions) as WelcomeEdition[]).map((scene) => ({
+    params: { scene },
+    props: { scene },
+  }));
+}
+const { scene } = Astro.props;
+const { Screen } = welcomeEditions[scene];
+---
+<Screen {scene} review editions={Object.entries(welcomeEditions).map(([id, item]) => [id, item.name])} />

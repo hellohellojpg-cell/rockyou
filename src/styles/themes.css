@@ -1,0 +1,23 @@
+:root {
+  --brand-font: Impact, "Arial Narrow", sans-serif;
+}
+[data-theme="ember"] {
+  color-scheme: dark;
+  --background: #161411;
+  --text: #f4ebdf;
+  --muted: #bdb0a1;
+  --accent: #ff895c;
+  --rule: #746b60;
+  --body-font: system-ui, "Microsoft YaHei", sans-serif;
+  --title-font: var(--body-font);
+}
+[data-theme="paper"] {
+  color-scheme: light;
+  --background: #f2ebdf;
+  --text: #29241e;
+  --muted: #635649;
+  --accent: #275a50;
+  --rule: #b8a792;
+  --body-font: Georgia, "Songti SC", SimSun, serif;
+  --title-font: Georgia, "Songti SC", SimSun, serif;
+}

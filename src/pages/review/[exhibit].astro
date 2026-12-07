@@ -1,0 +1,12 @@
+---
+import HomeExhibit from '../../components/HomeExhibit.astro';
+import { exhibits, type ExhibitId } from '../../config/exhibits';
+
+export function getStaticPaths() {
+  return (Object.keys(exhibits) as ExhibitId[]).map((id) => ({
+    params: { exhibit: id },
+    props: { id },
+  }));
+}
+---
+<HomeExhibit id={Astro.props.id} review />

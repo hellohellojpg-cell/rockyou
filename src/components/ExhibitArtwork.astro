@@ -1,0 +1,13 @@
+---
+import { artworkCatalog, type Artwork } from '../config/exhibits';
+
+interface Props { artwork: Artwork }
+const { artwork } = Astro.props;
+const asset: { file: string; crop?: string } = artworkCatalog[artwork];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<div
+  class:list={['artwork', asset.crop && 'artwork-' + asset.crop]}
+  style={{ '--artwork': 'url(' + base + '/images/' + asset.file + ')' }}
+  aria-hidden="true"
+/>
