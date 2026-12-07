@@ -2,8 +2,8 @@
 import PixelLandscape from './PixelLandscape.astro';
 import type { WelcomeId } from '../../config/welcome';
 
-interface Props { scene: WelcomeId; review?: boolean; editions?: ReadonlyArray<[string, string]> }
-const { scene, review = false, editions = [] } = Astro.props;
+interface Props { scene: WelcomeId; review?: boolean; replay?: boolean; editions?: ReadonlyArray<[string, string]> }
+const { scene, review = false, replay = false, editions = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const homeUrl = base + '/home/';
 const welcomeKey = 'rockyou-welcome-seen:' + base;
@@ -13,9 +13,9 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  {review && <meta name="robots" content="noindex" />}
+  {(review || replay) && <meta name="robots" content="noindex" />}
   <title>ROCKYOU · 欢迎</title>
-  {!review && <script is:inline define:vars={{ homeUrl, welcomeKey }}>
+  {!review && !replay && <script is:inline define:vars={{ homeUrl, welcomeKey }}>
     try {
       if (localStorage.getItem(welcomeKey) === '1') location.replace(homeUrl);
     } catch {
