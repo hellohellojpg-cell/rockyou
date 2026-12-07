@@ -1,6 +1,6 @@
 ---
-import { activeWelcome, welcomeEditions } from '../../config/welcomeEditions';
+import { activeWelcome, welcomeChoices, welcomeEditions } from '../../config/welcomeEditions';
 
 const { Screen } = welcomeEditions[activeWelcome];
 ---
-<Screen scene={activeWelcome} replay />
+<Screen scene={activeWelcome} replay editions={welcomeChoices} />

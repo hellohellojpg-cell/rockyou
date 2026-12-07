@@ -31,9 +31,9 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
     <div class="shade" aria-hidden="true"></div>
     <div class="welcome-content">
       <h1>ROCKYOU</h1>
-      <a class="enter" href={homeUrl} data-welcome-key={review ? undefined : welcomeKey}>进入个人站</a>
+      <a class="enter" href={homeUrl} data-welcome-key={welcomeKey}>进入个人站</a>
     </div>
-    {review && (
+    {editions.length > 1 && (
       <nav class="scene-links" aria-label="欢迎场景">
         {editions.map(([id, name]) => (
           <a href={base + '/welcome/' + id + '/'} aria-current={scene === id ? 'page' : undefined}>{name}</a>

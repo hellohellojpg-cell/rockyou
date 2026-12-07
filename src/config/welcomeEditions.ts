@@ -7,3 +7,6 @@ export const welcomeEditions = {
 
 export type WelcomeEdition = keyof typeof welcomeEditions;
 export const activeWelcome: WelcomeEdition = 'dusk';
+
+export const welcomeChoices: ReadonlyArray<[string, string]> = Object.entries(welcomeEditions)
+  .map(([id, edition]) => [id, edition.name]);
