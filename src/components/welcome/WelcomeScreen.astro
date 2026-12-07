@@ -1,4 +1,5 @@
 ---
+import MagicTrail from './MagicTrail.astro';
 import PixelLandscape from './PixelLandscape.astro';
 import type { WelcomeId } from '../../config/welcome';
 
@@ -26,6 +27,7 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
 <body data-scene={scene}>
   <main class="welcome">
     <PixelLandscape {scene} />
+    <MagicTrail {scene} />
     <div class="shade" aria-hidden="true"></div>
     <div class="welcome-content">
       <h1>ROCKYOU</h1>
