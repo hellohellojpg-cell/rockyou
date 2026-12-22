@@ -1,0 +1,80 @@
+---
+import { updateNote } from '../config/exhibits';
+---
+<article class="update-note" aria-labelledby="note-title">
+  <p class="note-lead">{updateNote.intro}</p>
+  <h3 id="note-title">{updateNote.theme}<span>主题。</span></h3>
+  <div class="note-thoughts">
+    {updateNote.thoughts.map(({ first, second }) => (
+      <p><span>{first}</span><strong>{second}</strong></p>
+    ))}
+  </div>
+  <p class="note-music">{updateNote.music}</p>
+  <p class="note-plan">{updateNote.plan}</p>
+  <p class="note-joy">{updateNote.joy}<span aria-hidden="true"> ✧</span></p>
+</article>
+
+<style>
+  .update-note {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: 1.8rem;
+    padding: clamp(1.3rem, 4vw, 3.4rem);
+    background: color-mix(in srgb, var(--accent) 5%, var(--background));
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    color: var(--text);
+  }
+  .update-note::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%);
+  }
+  .note-lead { font-size: clamp(.95rem, 1.4vw, 1.12rem); color: var(--muted); margin-bottom: .6rem; line-height: 1.8; }
+  h3 {
+    font: 800 clamp(1.8rem, 4.6vw, 3.8rem)/1.25 "Microsoft YaHei", system-ui, sans-serif;
+    letter-spacing: -.06em;
+    color: var(--accent);
+    margin: 0 0 1.4rem;
+    overflow-wrap: anywhere;
+  }
+  h3 span { font-size: .48em; font-weight: 500; letter-spacing: 0; }
+  .note-thoughts { display: grid; gap: .7rem; margin: 1.35rem 0 1.65rem; }
+  .note-thoughts p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 .32rem;
+    padding-block: .55rem;
+    border-bottom: 1px solid var(--rule);
+    line-height: 1.65;
+  }
+  .note-thoughts p span { color: var(--muted); font-size: .94rem; }
+  .note-thoughts strong {
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 720;
+    color: var(--text);
+  }
+  .note-music, .note-plan { font-size: clamp(.98rem, 1.45vw, 1.13rem); line-height: 1.9; margin-block: .8rem; overflow-wrap: anywhere; }
+  .note-music { color: var(--accent); font-weight: 650; }
+  .note-joy {
+    display: inline-block;
+    margin-top: .85rem;
+    padding: .25rem 0;
+    font: 700 clamp(1.7rem, 3.5vw, 2.65rem)/1.4 KaiTi, "STKaiti", "Microsoft YaHei", serif;
+    color: var(--accent);
+    transform: rotate(-2deg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    text-underline-offset: .3em;
+    text-decoration-thickness: .09em;
+  }
+  .note-joy span { display: inline-block; animation: twinkle 2.5s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .45; transform: translateY(-.15em) rotate(15deg); } }
+  @media (prefers-reduced-motion: reduce) { .note-joy span { animation: none; } }
+  @media (max-width: 36rem) { .note-thoughts p { display: block; } .note-thoughts p span, .note-thoughts p strong { display: block; } }
+</style>

@@ -75,3 +75,16 @@ export const updates = [
   { category: '文章', title: '工作站的装机与散热记录' },
   { category: '创作', title: '一段还在打磨的旋律' },
 ];
+
+export const updateNote = {
+  intro: '更换了欢迎页和配套的内页背景，是我喜欢的',
+  theme: '末世石砼巨构',
+  thoughts: [
+    { first: '虽然是末世', second: '却一点不阴暗。' },
+    { first: '虽然都是钢筋混凝土', second: '却都被自然所包容。' },
+    { first: '虽然人类消亡了很多', second: '却仍然有一些在努力生活。' },
+  ],
+  music: '也创作了两首音乐，都是表现这个主题的，我也很喜欢。',
+  plan: '已经计划隔段时间就更换一套主题和欢迎页，而且都是我喜欢的艺术风格或氛围。',
+  joy: '想想就开心~~~',
+};
