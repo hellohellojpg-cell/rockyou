@@ -1,5 +1,5 @@
 ---
 import HomeExhibit from '../../components/HomeExhibit.astro';
-import { activeExhibit } from '../../config/exhibits';
+import { activeWelcome, welcomeEditions } from '../../config/welcomeEditions';
 ---
-<HomeExhibit id={activeExhibit} />
+<HomeExhibit id={welcomeEditions[activeWelcome].homeExhibit} welcomeScene={activeWelcome} />

@@ -1,0 +1,145 @@
+---
+import MagicTrail from './MagicTrail.astro';
+
+interface Props {
+  scene: 'valley';
+  review?: boolean;
+  replay?: boolean;
+  editions?: ReadonlyArray<[string, string]>;
+}
+const { scene, review = false, replay = false, editions = [] } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const homeUrl = base + '/home/' + (review ? scene + '/' : '');
+const welcomeKey = 'rockyou-welcome-seen:' + base;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {(review || replay) && <meta name="robots" content="noindex" />}
+  <title>ROCKYOU · 欢迎</title>
+  {!review && !replay && <script is:inline define:vars={{ homeUrl, welcomeKey }}>
+    try {
+      if (localStorage.getItem(welcomeKey) === '1') location.replace(homeUrl);
+    } catch { /* The entrance remains available. */ }
+  </script>}
+</head>
+<body data-scene="valley">
+  <main class="welcome">
+    <img class="landscape" src={base + '/images/themes/cloud-valley/welcome.webp'} alt="" fetchpriority="high" />
+    <div class="shade" aria-hidden="true"></div>
+    <MagicTrail {scene} />
+    <div class="welcome-content">
+      <h1>ROCKYOU</h1>
+      <p>风穿过遗迹，路仍向远方。</p>
+      <a class="enter" href={homeUrl} data-welcome-key={welcomeKey}>进入个人站</a>
+    </div>
+    {editions.length > 1 && (
+      <nav class="scene-links" aria-label="欢迎场景">
+        {editions.map(([id, name]) => (
+          <a href={base + '/welcome/' + id + '/'} aria-current={scene === id ? 'page' : undefined}>{name}</a>
+        ))}
+      </nav>
+    )}
+  </main>
+</body>
+</html>
+
+<style>
+  :global(body[data-scene="valley"]) {
+    margin: 0;
+    background: #407ca4;
+    color: #fffdf5;
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+  }
+  .welcome {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+  }
+  .landscape {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: 42% 55%;
+    z-index: -2;
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, #102c3d59, transparent 60%, #17271980),
+      linear-gradient(90deg, #12354852, transparent 65%);
+    pointer-events: none;
+  }
+  .welcome-content {
+    position: relative;
+    padding: clamp(5rem, 16vh, 12rem) 0 0 clamp(1.5rem, 7vw, 8rem);
+    max-width: calc(100% - 1.5rem);
+  }
+  h1 {
+    font: 900 clamp(4rem, 11vw, 11.5rem)/.85 Impact, "Arial Narrow", sans-serif;
+    letter-spacing: .015em;
+    margin: 0;
+    text-shadow: 0 3px 18px #18364b60;
+  }
+  p { margin: 1.6rem 0 1.5rem; font-size: clamp(1rem, 2vw, 1.35rem); letter-spacing: .12em; font-weight: 500; text-shadow: 0 1px 9px #17344f; }
+  a { color: inherit; text-decoration: none; }
+  .enter {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 1.45rem;
+    border: 1px solid #fffff4d9;
+    background: #193b49b8;
+    font-weight: 600;
+    letter-spacing: .08em;
+    transition: background-color .2s, color .2s;
+  }
+  .enter:hover, .enter:focus-visible { background: #f3f0df; color: #203c35; }
+  a:focus-visible { outline: 2px solid #fffdf5; outline-offset: 4px; }
+  .scene-links {
+    position: absolute;
+    inset-inline: 0;
+    bottom: max(1.2rem, env(safe-area-inset-bottom));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .35rem .6rem;
+    padding-inline: 1rem;
+  }
+  .scene-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .75rem;
+    background: #283b2ac4;
+    border: 1px solid #ffffff38;
+    font-size: .875rem;
+  }
+  .scene-links a[aria-current] { background: #f3f0df; color: #263e32; border-color: #f3f0df; }
+  @media (max-width: 40rem) {
+    .landscape { object-position: 38% center; }
+    .welcome-content { padding-top: 13vh; }
+    h1 { font-size: clamp(3.6rem, 15vw, 6rem); }
+    p { letter-spacing: .05em; }
+  }
+  @media (prefers-reduced-motion: reduce) { .enter { transition: none; } }
+</style>
+
+<script>
+  const entry = document.querySelector<HTMLAnchorElement>('a[data-welcome-key]');
+  entry?.addEventListener('click', () => {
+    const key = entry.dataset.welcomeKey;
+    if (key) {
+      try { localStorage.setItem(key, '1'); } catch { /* Direct navigation still works. */ }
+    }
+  });
+</script>

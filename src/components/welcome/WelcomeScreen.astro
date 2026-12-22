@@ -6,7 +6,7 @@ import type { WelcomeId } from '../../config/welcome';
 interface Props { scene: WelcomeId; review?: boolean; replay?: boolean; editions?: ReadonlyArray<[string, string]> }
 const { scene, review = false, replay = false, editions = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const homeUrl = base + '/home/';
+const homeUrl = base + '/home/' + scene + '/';
 const welcomeKey = 'rockyou-welcome-seen:' + base;
 ---
 <!doctype html>
@@ -45,7 +45,7 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
 </html>
 
 <style>
-  :global(body) { margin: 0; background: #171524; font-family: system-ui, "Microsoft YaHei", sans-serif; color: #fff2de; }
+  :global(body[data-scene="dusk"]), :global(body[data-scene="moon"]) { margin: 0; background: #171524; font-family: system-ui, "Microsoft YaHei", sans-serif; color: #fff2de; }
   :global(body[data-scene="moon"]) { background: #121e33; color: #e6fff1; }
   .welcome { display: grid; place-items: center; position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; overflow: hidden; }
   .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0d101b14 20%, #080b18a6 100%), linear-gradient(90deg, #0b101b63, transparent 82%); pointer-events: none; }

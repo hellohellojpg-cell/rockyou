@@ -1,0 +1,14 @@
+---
+import HomeExhibit from '../../components/HomeExhibit.astro';
+import { welcomeEditions, type WelcomeEdition } from '../../config/welcomeEditions';
+
+export function getStaticPaths() {
+  return (Object.keys(welcomeEditions) as WelcomeEdition[]).map((scene) => ({
+    params: { scene },
+    props: { scene },
+  }));
+}
+const { scene } = Astro.props;
+const { homeExhibit } = welcomeEditions[scene];
+---
+<HomeExhibit id={homeExhibit} welcomeScene={scene} />

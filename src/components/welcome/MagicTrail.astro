@@ -1,5 +1,5 @@
 ---
-interface Props { scene: 'dusk' | 'moon' }
+interface Props { scene: 'dusk' | 'moon' | 'valley' }
 const { scene } = Astro.props;
 ---
 <canvas class="magic-trail" data-magic-trail={scene} aria-hidden="true"></canvas>
@@ -28,6 +28,7 @@ const { scene } = Astro.props;
   }
 
   const palette = {
+    valley: ['#fff9d4', '#e8f6bd', '#bceae5', '#ffffff'],
     dusk: ['#fff1ae', '#ffc371', '#ff8ec8', '#b8a5ff'],
     moon: ['#efffe1', '#83f5de', '#8fc8ff', '#cdaeff'],
   };
@@ -38,7 +39,7 @@ const { scene } = Astro.props;
     const surface = canvas.getContext('2d');
     if (!target || !surface) continue;
 
-    const colors = canvas.dataset.magicTrail === 'moon' ? palette.moon : palette.dusk;
+    const colors = palette[canvas.dataset.magicTrail as keyof typeof palette] ?? palette.dusk;
     const sparks: Spark[] = [];
     let previous: Point | undefined;
     let frame = 0;

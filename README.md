@@ -1,8 +1,8 @@
 # ROCKYOU
 
-个人站的 Astro 工作区。当前阶段实现首页布展，并提供两套方案供讨论。首页内容和合成图暂用于预览。
+个人站的 Astro 工作区。欢迎页及首页支持按主题配套，默认使用云谷遗迹。
 
-- `src/config/exhibits.ts` 保存布展配置与图片登记。修改 `activeExhibit` 可更换默认布展。
+- `src/config/exhibits.ts` 保存布展配置与图片登记。主题与首页的对应关系由 `src/config/welcomeEditions.ts` 管理。
 - `src/styles/themes.css` 保存主题配色、字号、字体及共用 ROCKYOU 字标样式。
 - `src/components/` 保存首屏、精选、近期更新等可复用模块。
 - `src/pages/review/` 提供阶段验收页面。
@@ -13,4 +13,8 @@
 
 ## 欢迎页
 
-首次从根地址进入会看到欢迎页。点击「进入个人站」后进入 `/home/`，同一浏览器下次访问根地址会直接进入首页。在 `/welcome/dusk/` 和 `/welcome/moon/` 可反复预览两种欢迎场景。通过 `src/config/welcomeEditions.ts` 的 `activeWelcome` 更换首次进入时显示的版本。新版本可登记独立的 Astro 页面组件，自行实现全页布局、效果和交互。像素场景的配色在 `src/config/welcome.ts`，首页布展仍独立设置。
+首次从根地址进入会看到欢迎页。点击「进入个人站」后进入 `/home/`，同一浏览器下次访问根地址会直接进入首页。在 `/welcome/` 可返回当前欢迎页，底部可切换云谷遗迹、山谷余晖和蓝色月夜。通过 `src/config/welcomeEditions.ts` 的 `activeWelcome` 更换首次进入时显示的版本。新版本可登记独立的 Astro 页面组件，自行实现全页布局、效果和交互。像素场景的配色在 `src/config/welcome.ts`，每套欢迎场景通过 homeExhibit 关联对应的首页。
+
+## 素材存放
+
+云谷遗迹的公开 WebP 位于 public/images/themes/cloud-valley/。原始 PNG 在本地工程旁的独立素材库 ../rockyou-assets/themes/cloud-valley/，用于保留原始画质和后续制作。该素材库在当前 Git 仓库之外。

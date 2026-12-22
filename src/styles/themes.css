@@ -21,3 +21,14 @@
   --body-font: Georgia, "Songti SC", SimSun, serif;
   --title-font: Georgia, "Songti SC", SimSun, serif;
 }
+
+[data-theme="valley"] {
+  color-scheme: light;
+  --background: #eef0e6;
+  --text: #263a36;
+  --muted: #566c64;
+  --accent: #315c53;
+  --rule: #c4cdc0;
+  --body-font: system-ui, "Microsoft YaHei", sans-serif;
+  --title-font: var(--body-font);
+}
