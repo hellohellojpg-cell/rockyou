@@ -17,4 +17,6 @@
 
 ## 素材存放
 
-云谷遗迹的公开 WebP 位于 public/images/themes/cloud-valley/。原始 PNG 在本地工程旁的独立素材库 ../rockyou-assets/themes/cloud-valley/，用于保留原始画质和后续制作。该素材库在当前 Git 仓库之外。
+云谷遗迹的公开 WebP 位于 public/images/themes/cloud-valley/。原始 PNG 在本地工程旁的独立素材库 ../rockyou网站素材/云谷遗迹/原始素材/，用于保留原始画质和后续制作。该素材库在当前 Git 仓库之外。
+
+主题音乐在 public/audio/cloud-valley/，由 src/config/themeMusic.ts 配置。原始音乐与图片一同保存在独立素材库。

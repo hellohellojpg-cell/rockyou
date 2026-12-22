@@ -1,5 +1,7 @@
 ---
 import MagicTrail from './MagicTrail.astro';
+import ThemeMusic from '../ThemeMusic.astro';
+import { themeMusic } from '../../config/themeMusic';
 
 interface Props {
   scene: 'valley';
@@ -33,7 +35,7 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
     <div class="welcome-content">
       <h1>ROCKYOU</h1>
       <p>风穿过遗迹，路仍向远方。</p>
-      <a class="enter" href={homeUrl} data-welcome-key={welcomeKey}>进入个人站</a>
+      <a class="enter" href={homeUrl} data-welcome-key={welcomeKey} data-music-transition>进入个人站</a>
     </div>
     {editions.length > 1 && (
       <nav class="scene-links" aria-label="欢迎场景">
@@ -42,6 +44,7 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
         ))}
       </nav>
     )}
+    <ThemeMusic {...themeMusic.valley.welcome} />
   </main>
 </body>
 </html>

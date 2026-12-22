@@ -1,5 +1,8 @@
 ---
 import '../styles/site.css';
+import { ClientRouter } from 'astro:transitions';
+import ThemeMusic from '../components/ThemeMusic.astro';
+import { themeMusic } from '../config/themeMusic';
 const { theme, review = false, welcomeScene } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -10,11 +13,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {review && <meta name="robots" content="noindex" />}
     <title>ROCKYOU · 个人站</title>
+    {theme === 'valley' && <ClientRouter /> }
   </head>
   <body>
     <div class="shell">
       <header class="site-header">
-        <a class="wordmark" href={base + '/welcome/' + (welcomeScene ? welcomeScene + '/' : '')} aria-label="ROCKYOU，返回欢迎页">ROCKYOU</a>
+        <a class="wordmark" href={base + '/welcome/' + (welcomeScene ? welcomeScene + '/' : '')} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>ROCKYOU</a>
         <span>个人站</span>
       </header>
       <slot />
@@ -23,5 +27,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <span>个人站</span>
       </footer>
     </div>
+    {theme === 'valley' && <ThemeMusic {...themeMusic.valley.home} />}
   </body>
 </html>

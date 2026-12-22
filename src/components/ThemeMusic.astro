@@ -1,0 +1,146 @@
+---
+interface Props {
+  track: string;
+  title: string;
+  volume?: number;
+}
+const { track, title, volume = 0.38 } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<div class="music-player" data-music-player data-storage-key={'rockyou-music:' + base} data-volume={volume} data-track={track} transition:persist={'music-' + track}>
+  <audio src={base + '/audio/' + track} preload="none" loop></audio>
+  <button type="button" class="music-toggle" aria-label="播放背景音乐" aria-pressed="false">
+    <span aria-hidden="true" class="music-symbol">♪</span>
+    <span class="music-state">播放音乐</span>
+  </button>
+  <label class="volume" title="音量">
+    <span class="sr-only">音量</span>
+    <input type="range" min="0" max="1" step="0.05" value={volume} aria-label="背景音乐音量" />
+  </label>
+  <span class="sr-only">{title}</span>
+</div>
+
+<style>
+  .music-player { position: fixed; z-index: 5; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .5rem; padding: .35rem .65rem; border: 1px solid #ffffff68; background: #193529ed; color: #fffdf5; border-radius: .2rem; font: 500 .85rem/1.4 system-ui, "Microsoft YaHei", sans-serif; box-shadow: 0 3px 14px #15291b25; }
+  .music-toggle { display: inline-flex; min-height: 38px; gap: .4rem; align-items: center; border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+  .music-symbol { font-size: 1.2rem; }
+  .music-toggle:focus-visible, input:focus-visible { outline: 2px solid #f9eac0; outline-offset: 3px; }
+  .volume { display: flex; align-items: center; }
+  .volume input { width: 3.7rem; cursor: pointer; accent-color: #c3e1bd; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  @media (max-width: 42rem) { .music-player { bottom: max(4.75rem, calc(env(safe-area-inset-bottom) + 4rem)); } }
+</style>
+
+<script>
+const initialized = new WeakSet<HTMLElement>();
+
+function initializeMusic() {
+  for (const player of document.querySelectorAll<HTMLElement>('[data-music-player]')) {
+    if (initialized.has(player)) continue;
+    initialized.add(player);
+    const audio = player.querySelector('audio')!;
+    const toggle = player.querySelector<HTMLButtonElement>('button')!;
+    const label = player.querySelector<HTMLElement>('.music-state')!;
+    const slider = player.querySelector<HTMLInputElement>('input')!;
+    const key = player.dataset.storageKey!;
+    const positionKey = key + ':position:' + player.dataset.track;
+    let volume = Number(player.dataset.volume);
+    let fadeFrame = 0;
+    let playRequest = 0;
+
+    function read(storage: Storage, name: string) {
+      try { return storage.getItem(name); } catch { return null; }
+    }
+    function write(storage: Storage, name: string, value: string) {
+      try { storage.setItem(name, value); } catch { /* Playback remains usable. */ }
+    }
+    const savedVolume = read(localStorage, key + ':volume');
+    if (savedVolume !== null && Number.isFinite(Number(savedVolume))) {
+      volume = Math.max(0, Math.min(1, Number(savedVolume)));
+    }
+    slider.value = String(volume);
+    audio.volume = volume;
+
+    function update() {
+      const playing = !audio.paused;
+      toggle.setAttribute('aria-pressed', String(playing));
+      toggle.setAttribute('aria-label', playing ? '暂停背景音乐' : '播放背景音乐');
+      label.textContent = playing ? '暂停音乐' : '播放音乐';
+    }
+
+    function fade(to: number, duration: number) {
+      cancelAnimationFrame(fadeFrame);
+      const start = audio.volume;
+      const begin = performance.now();
+      return new Promise<void>((resolve) => {
+        function tick(now: number) {
+          const fraction = Math.min(1, (now - begin) / duration);
+          audio.volume = start + (to - start) * fraction;
+          if (fraction < 1) fadeFrame = requestAnimationFrame(tick);
+          else resolve();
+        }
+        fadeFrame = requestAnimationFrame(tick);
+      });
+    }
+
+    function savePosition() {
+      if (audio.readyState > 0) write(sessionStorage, positionKey, String(audio.currentTime));
+    }
+
+    audio.addEventListener('loadedmetadata', () => {
+      const previous = Number(read(sessionStorage, positionKey));
+      if (previous > 0 && previous < audio.duration) audio.currentTime = previous;
+    }, { once: true });
+    audio.addEventListener('play', update);
+    audio.addEventListener('pause', update);
+    audio.addEventListener('ended', update);
+    audio.addEventListener('timeupdate', savePosition);
+    window.addEventListener('pagehide', savePosition);
+
+    async function play() {
+      const request = ++playRequest;
+      audio.volume = 0;
+      try {
+        await audio.play();
+        if (request !== playRequest) return;
+        void fade(volume, 500);
+      } catch {
+        audio.volume = volume;
+        update();
+      }
+    }
+
+    toggle.addEventListener('click', () => {
+      if (audio.paused) {
+        write(localStorage, key + ':enabled', '1');
+        void play();
+      } else {
+        playRequest++;
+        cancelAnimationFrame(fadeFrame);
+        audio.pause();
+        audio.volume = volume;
+        write(localStorage, key + ':enabled', '0');
+      }
+    });
+    slider.addEventListener('input', () => {
+      cancelAnimationFrame(fadeFrame);
+      volume = Number(slider.value);
+      audio.volume = volume;
+      write(localStorage, key + ':volume', String(volume));
+    });
+
+    document.addEventListener('click', (event) => {
+      const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[data-music-transition]');
+      if (!anchor || !player.isConnected || audio.paused || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      savePosition();
+      void fade(0, 250);
+      window.setTimeout(() => location.assign(anchor.href), 270);
+    });
+    if (read(localStorage, key + ':enabled') === '1') void play();
+    update();
+  }
+}
+initializeMusic();
+document.addEventListener('astro:page-load', initializeMusic);
+</script>
