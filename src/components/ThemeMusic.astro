@@ -72,10 +72,13 @@ function initializeMusic() {
       cancelAnimationFrame(fadeFrame);
       const start = audio.volume;
       const begin = performance.now();
+      const target = Math.max(0, Math.min(1, to));
       return new Promise<void>((resolve) => {
         function tick(now: number) {
-          const fraction = Math.min(1, (now - begin) / duration);
-          audio.volume = start + (to - start) * fraction;
+          const elapsed = Math.max(0, now - begin);
+          const fraction = duration > 0 ? Math.min(1, elapsed / duration) : 1;
+          const level = Math.max(0, Math.min(1, start + (target - start) * fraction));
+          audio.volume = level;
           if (fraction < 1) fadeFrame = requestAnimationFrame(tick);
           else resolve();
         }
