@@ -4,7 +4,7 @@ interface Props {
   title: string;
   volume?: number;
 }
-const { track, title, volume = 0.38 } = Astro.props;
+const { track, title, volume = 0.25 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <div class="music-player" data-music-player data-storage-key={'rockyou-music:' + base} data-volume={volume} data-track={track} transition:persist={'music-' + track}>
@@ -33,6 +33,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <script>
 const initialized = new WeakSet<HTMLElement>();
+const controllers = new WeakMap<HTMLElement, {
+  handleDocumentClick: (event: MouseEvent) => void;
+  handlePageHide: () => void;
+}>();
+const DEFAULT_VOLUME = 0.25;
+const FADE_IN_MS = 2500;
+const FADE_OUT_MS = 800;
+
+function clampVolume(value: number) {
+  return Math.max(0, Math.min(1, Number.isFinite(value) ? value : DEFAULT_VOLUME));
+}
 
 function initializeMusic() {
   for (const player of document.querySelectorAll<HTMLElement>('[data-music-player]')) {
@@ -44,9 +55,10 @@ function initializeMusic() {
     const slider = player.querySelector<HTMLInputElement>('input')!;
     const key = player.dataset.storageKey!;
     const positionKey = key + ':position:' + player.dataset.track;
-    let volume = Number(player.dataset.volume);
+    let volume = clampVolume(Number(player.dataset.volume ?? DEFAULT_VOLUME));
     let fadeFrame = 0;
     let playRequest = 0;
+    let navigating = false;
 
     function read(storage: Storage, name: string) {
       try { return storage.getItem(name); } catch { return null; }
@@ -54,9 +66,12 @@ function initializeMusic() {
     function write(storage: Storage, name: string, value: string) {
       try { storage.setItem(name, value); } catch { /* Playback remains usable. */ }
     }
+    function pausedByUser() {
+      return read(localStorage, key + ':enabled') === '0';
+    }
     const savedVolume = read(localStorage, key + ':volume');
     if (savedVolume !== null && Number.isFinite(Number(savedVolume))) {
-      volume = Math.max(0, Math.min(1, Number(savedVolume)));
+      volume = clampVolume(Number(savedVolume));
     }
     slider.value = String(volume);
     audio.volume = volume;
@@ -70,14 +85,14 @@ function initializeMusic() {
 
     function fade(to: number, duration: number) {
       cancelAnimationFrame(fadeFrame);
-      const start = audio.volume;
+      const start = clampVolume(audio.volume);
       const begin = performance.now();
-      const target = Math.max(0, Math.min(1, to));
+      const target = clampVolume(to);
       return new Promise<void>((resolve) => {
         function tick(now: number) {
           const elapsed = Math.max(0, now - begin);
           const fraction = duration > 0 ? Math.min(1, elapsed / duration) : 1;
-          const level = Math.max(0, Math.min(1, start + (target - start) * fraction));
+          const level = clampVolume(start + (target - start) * fraction);
           audio.volume = level;
           if (fraction < 1) fadeFrame = requestAnimationFrame(tick);
           else resolve();
@@ -90,6 +105,14 @@ function initializeMusic() {
       if (audio.readyState > 0) write(sessionStorage, positionKey, String(audio.currentTime));
     }
 
+    function pauseOtherPlayers() {
+      for (const other of document.querySelectorAll<HTMLElement>('[data-music-player]')) {
+        if (other === player) continue;
+        const otherAudio = other.querySelector('audio');
+        if (otherAudio && !otherAudio.paused) otherAudio.pause();
+      }
+    }
+
     audio.addEventListener('loadedmetadata', () => {
       const previous = Number(read(sessionStorage, positionKey));
       if (previous > 0 && previous < audio.duration) audio.currentTime = previous;
@@ -98,22 +121,35 @@ function initializeMusic() {
     audio.addEventListener('pause', update);
     audio.addEventListener('ended', update);
     audio.addEventListener('timeupdate', savePosition);
-    window.addEventListener('pagehide', savePosition);
 
-    async function play() {
+    async function play(withFadeIn = true) {
+      if (pausedByUser() || navigating) return false;
+      pauseOtherPlayers();
       const request = ++playRequest;
+      cancelAnimationFrame(fadeFrame);
       audio.volume = 0;
       try {
         await audio.play();
-        if (request !== playRequest) return;
-        void fade(volume, 500);
       } catch {
+        if (request !== playRequest) return false;
         audio.volume = volume;
         update();
+        return false;
       }
+      if (request !== playRequest || navigating || pausedByUser()) {
+        if (pausedByUser()) {
+          audio.pause();
+          audio.volume = volume;
+        }
+        return false;
+      }
+      if (withFadeIn) void fade(volume, FADE_IN_MS);
+      update();
+      return true;
     }
 
     toggle.addEventListener('click', () => {
+      if (navigating) return;
       if (audio.paused) {
         write(localStorage, key + ':enabled', '1');
         void play();
@@ -126,24 +162,66 @@ function initializeMusic() {
       }
     });
     slider.addEventListener('input', () => {
+      if (navigating) return;
       cancelAnimationFrame(fadeFrame);
-      volume = Number(slider.value);
+      volume = clampVolume(Number(slider.value));
       audio.volume = volume;
       write(localStorage, key + ':volume', String(volume));
     });
 
-    document.addEventListener('click', (event) => {
-      const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[data-music-transition]');
-      if (!anchor || !player.isConnected || audio.paused || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
+    function handleDocumentClick(event: MouseEvent) {
+      if (!player.isConnected || pausedByUser() || navigating) return;
+      const target = event.target as Element | null;
+      if (!target || player.contains(target)) return;
+      const plainClick = !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+      if (!plainClick) return;
+      const anchor = target.closest<HTMLAnchorElement>('a[data-music-transition]');
+      if (anchor) {
+        if (audio.paused) {
+          void play(false);
+          return;
+        }
+        event.preventDefault();
+        navigating = true;
+        savePosition();
+        void fade(0, FADE_OUT_MS).then(() => {
+          audio.volume = 0;
+          location.assign(anchor.href);
+        });
+        return;
+      }
+      if (audio.paused && target.closest('a, button')) void play();
+    }
+
+    function handlePageHide() {
+      navigating = true;
       savePosition();
-      void fade(0, 250);
-      window.setTimeout(() => location.assign(anchor.href), 270);
-    });
-    if (read(localStorage, key + ':enabled') === '1') void play();
+      audio.volume = 0;
+    }
+
+    controllers.set(player, { handleDocumentClick, handlePageHide });
+    if (!pausedByUser()) void play();
     update();
   }
 }
+
+let globalListenersBound = false;
+function bindGlobalListeners() {
+  if (globalListenersBound) return;
+  globalListenersBound = true;
+  document.addEventListener('click', (event) => {
+    for (const player of document.querySelectorAll<HTMLElement>('[data-music-player]')) {
+      controllers.get(player)?.handleDocumentClick(event);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    for (const player of document.querySelectorAll<HTMLElement>('[data-music-player]')) {
+      controllers.get(player)?.handlePageHide();
+    }
+  });
+}
+
+bindGlobalListeners();
 initializeMusic();
 document.addEventListener('astro:page-load', initializeMusic);
 </script>
