@@ -54,6 +54,6 @@ const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined
         <span>个人站</span>
       </footer>
     </div>
-    {!reading && scene === 'valley' && <ThemeMusic {...themeMusic.valley.home} />}
+    <ThemeMusic {...themeMusic[scene].inner} />
   </body>
 </html>

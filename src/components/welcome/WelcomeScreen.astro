@@ -1,8 +1,10 @@
 ---
 import MagicTrail from './MagicTrail.astro';
 import PixelLandscape from './PixelLandscape.astro';
+import ThemeMusic from '../ThemeMusic.astro';
 import type { WelcomeId } from '../../config/welcome';
 import { colorSchemeForScene } from '../../config/colorSchemes';
+import { themeMusic } from '../../config/themeMusic';
 import '../../styles/themes.css';
 
 interface Props { scene: WelcomeId; review?: boolean; replay?: boolean; editions?: ReadonlyArray<[string, string]> }
@@ -35,7 +37,7 @@ const colorScheme = colorSchemeForScene[scene];
     <div class="shade" aria-hidden="true"></div>
     <div class="welcome-content">
       <h1>ROCKYOU</h1>
-      <a class="enter" href={homeUrl} data-welcome-key={welcomeKey}>进入个人站</a>
+      <a class="enter" href={homeUrl} data-welcome-key={welcomeKey} data-music-transition>进入个人站</a>
     </div>
     {editions.length > 1 && (
       <nav class="scene-links" aria-label="欢迎场景">
@@ -44,6 +46,7 @@ const colorScheme = colorSchemeForScene[scene];
         ))}
       </nav>
     )}
+    <ThemeMusic {...themeMusic[scene].welcome} />
   </main>
 </body>
 </html>
