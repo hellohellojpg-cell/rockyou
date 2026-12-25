@@ -3,11 +3,14 @@ interface Props {
   track: string;
   title: string;
   volume?: number;
+  fadeIn?: number;
+  preloadTrack?: string;
 }
-const { track, title, volume = 0.25 } = Astro.props;
+const { track, title, volume = 0.5, fadeIn = 2500, preloadTrack } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const preloadSrc = preloadTrack ? base + '/audio/' + preloadTrack : undefined;
 ---
-<div class="music-player" data-music-player data-storage-key={'rockyou-music:' + base} data-volume={volume} data-track={track} transition:persist={'music-' + track}>
+<div class="music-player" data-music-player data-storage-key={'rockyou-music:' + base} data-volume={volume} data-fade-in={fadeIn} data-preload-src={preloadSrc} data-track={track} transition:persist={'music-' + track}>
   <audio src={base + '/audio/' + track} preload="none" loop></audio>
   <button type="button" class="music-toggle" aria-label="播放背景音乐" aria-pressed="false">
     <span aria-hidden="true" class="music-symbol">♪</span>
@@ -38,9 +41,10 @@ const controllers = new WeakMap<HTMLElement, {
   handleDocumentClick: (event: MouseEvent) => void;
   handlePageHide: () => void;
 }>();
-const DEFAULT_VOLUME = 0.25;
-const FADE_IN_MS = 2500;
+const DEFAULT_VOLUME = 0.5;
+const DEFAULT_FADE_IN_MS = 2500;
 const FADE_OUT_MS = 800;
+const preloadedTracks = new Set<string>();
 
 function clampVolume(value: number) {
   return Math.max(0, Math.min(1, Number.isFinite(value) ? value : DEFAULT_VOLUME));
@@ -56,10 +60,14 @@ function initializeMusic() {
     const slider = player.querySelector<HTMLInputElement>('input')!;
     const key = player.dataset.storageKey!;
     const positionKey = key + ':position:' + player.dataset.track;
+    const preloadSrc = player.dataset.preloadSrc ?? '';
+    const configuredFadeIn = Number(player.dataset.fadeIn);
+    const fadeInMs = Number.isFinite(configuredFadeIn) && configuredFadeIn > 0 ? configuredFadeIn : DEFAULT_FADE_IN_MS;
     let volume = clampVolume(Number(player.dataset.volume ?? DEFAULT_VOLUME));
     let fadeFrame = 0;
     let playRequest = 0;
     let navigating = false;
+    let loading = false;
 
     function read(storage: Storage, name: string) {
       try { return storage.getItem(name); } catch { return null; }
@@ -79,9 +87,10 @@ function initializeMusic() {
 
     function update() {
       const playing = !audio.paused;
-      toggle.setAttribute('aria-pressed', String(playing));
-      toggle.setAttribute('aria-label', playing ? '暂停背景音乐' : '播放背景音乐');
-      label.textContent = playing ? '暂停音乐' : '播放音乐';
+      const busy = loading;
+      toggle.setAttribute('aria-pressed', String(busy || playing));
+      toggle.setAttribute('aria-label', busy ? '正在加载背景音乐' : playing ? '暂停背景音乐' : '播放背景音乐');
+      label.textContent = busy ? '加载音乐' : playing ? '暂停音乐' : '播放音乐';
     }
 
     function fade(to: number, duration: number) {
@@ -114,6 +123,21 @@ function initializeMusic() {
       }
     }
 
+    function preloadNextTrack() {
+      if (!preloadSrc || preloadedTracks.has(preloadSrc)) return;
+      preloadedTracks.add(preloadSrc);
+      // Read the full response so the next page's media range request can hit the HTTP cache.
+      // A separate audio element's media cache is not reused after navigation.
+      void fetch(preloadSrc)
+        .then((response) => {
+          if (!response.ok) throw new Error(`Unable to preload audio: ${response.status}`);
+          return response.arrayBuffer();
+        })
+        .catch(() => {
+          preloadedTracks.delete(preloadSrc);
+        });
+    }
+
     audio.addEventListener('loadedmetadata', () => {
       const previous = Number(read(sessionStorage, positionKey));
       if (previous > 0 && previous < audio.duration) audio.currentTime = previous;
@@ -128,23 +152,33 @@ function initializeMusic() {
       pauseOtherPlayers();
       const request = ++playRequest;
       cancelAnimationFrame(fadeFrame);
+      loading = true;
       audio.volume = 0;
+      update();
       try {
         await audio.play();
       } catch {
         if (request !== playRequest) return false;
+        loading = false;
         audio.volume = volume;
         update();
         return false;
       }
       if (request !== playRequest || navigating || pausedByUser()) {
-        if (pausedByUser()) {
-          audio.pause();
-          audio.volume = volume;
+        if (request === playRequest) {
+          loading = false;
+          if (pausedByUser()) {
+            audio.pause();
+            audio.volume = volume;
+          }
+          update();
         }
         return false;
       }
-      if (withFadeIn) void fade(volume, FADE_IN_MS);
+      loading = false;
+      if (withFadeIn) void fade(volume, fadeInMs);
+      else audio.volume = volume;
+      preloadNextTrack();
       update();
       return true;
     }
@@ -157,9 +191,11 @@ function initializeMusic() {
       } else {
         playRequest++;
         cancelAnimationFrame(fadeFrame);
+        loading = false;
         audio.pause();
         audio.volume = volume;
         write(localStorage, key + ':enabled', '0');
+        update();
       }
     });
     slider.addEventListener('input', () => {
