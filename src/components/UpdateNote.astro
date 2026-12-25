@@ -1,5 +1,5 @@
 ---
-import { updateNote } from '../config/exhibits';
+import { updateNote } from '../config/updates';
 ---
 <article class="update-note" aria-labelledby="note-title">
   <p class="note-lead">{updateNote.intro}</p>
@@ -36,8 +36,8 @@ import { updateNote } from '../config/exhibits';
   }
   .note-lead { font-size: clamp(.95rem, 1.4vw, 1.12rem); color: var(--muted); margin-bottom: .6rem; line-height: 1.8; }
   h3 {
-    font: 800 clamp(1.8rem, 4.6vw, 3.8rem)/1.25 "Microsoft YaHei", system-ui, sans-serif;
-    letter-spacing: -.06em;
+    font: 750 clamp(1.5rem, 3.2vw, 2.4rem)/1.25 var(--title-font);
+    letter-spacing: -.03em;
     color: var(--accent);
     margin: 0 0 1.4rem;
     overflow-wrap: anywhere;

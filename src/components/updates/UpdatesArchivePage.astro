@@ -1,0 +1,47 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { articleThemeForScene } from '../../config/articleThemes';
+import { activeWelcome, type WelcomeEdition } from '../../config/welcomeEditions';
+import { updatesByYear } from '../../config/updates';
+import { homePath, updateDetailPath } from '../../lib/paths';
+
+interface Props {
+  scene?: WelcomeEdition;
+}
+
+const scene = Astro.props.scene ?? activeWelcome;
+const articleTheme = articleThemeForScene[scene];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<SiteLayout
+  theme="valley"
+  reading
+  articleTheme={articleTheme}
+  welcomeScene={scene}
+  title="更新日志 · ROCKYOU"
+>
+  <main class="reading-page">
+    <header class="reading-head">
+      <h1>更新日志</h1>
+      <p>站点本身的更新与变化，按时间倒序排列。个人长文在「文章」里。</p>
+    </header>
+    {updatesByYear.map(({ year, entries }) => (
+      <section class="update-year" aria-label={`${year} 年更新`}>
+        <h2 class="update-year-title">{year}</h2>
+        <ul class="update-archive-list update-archive-full">
+          {entries.map((entry) => (
+            <li>
+              <time datetime={entry.date}>{entry.date}</time>
+              <div class="update-archive-copy">
+                <a href={base + updateDetailPath(scene, entry.slug)}>{entry.title}</a>
+                <p>{entry.summary}</p>
+              </div>
+              <small>{entry.category}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <a class="back-link" href={base + homePath(scene)}>← 回到首页</a>
+  </main>
+</SiteLayout>

@@ -21,6 +21,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <ExhibitHero {exhibit} />
     {exhibit.order.map((section) => section === 'featured'
       ? <Featured heading={exhibit.featuredTitle} entries={exhibit.featured} />
-      : <RecentUpdates />)}
+      : <RecentUpdates scene={welcomeScene} />)}
   </main>
 </SiteLayout>

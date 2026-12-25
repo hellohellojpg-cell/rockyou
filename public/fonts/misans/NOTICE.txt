@@ -1,0 +1,19 @@
+MiSans VF webfont for ROCKYOU
+================================
+
+Font family: MiSans VF (variable, weight 1–999)
+Publisher: Xiaomi (小米)
+Source page: https://hyperos.mi.com/font/zh/
+Official webfont CSS:
+https://cdn-font.hyperos.mi.com/font/css?family=MiSans_VF:VF:Chinese_Simplify,Latin&display=swap
+
+Files in this directory are the unmodified official WOFF2 subsets fetched from
+the official webfont CSS above (56 files, 4,523,768 bytes in total).
+The @font-face declarations in misans.css keep the official family name,
+weight range, font-display and unicode-range; only the URLs were rewritten
+to these local files so the site does not depend on a third-party CDN.
+
+License: MiSans is provided by Xiaomi for free use and commercial use.
+See the official MiSans font page and FAQ for the current license terms:
+https://hyperos.mi.com/font/zh/download/
+https://hyperos.mi.com/font/zh/faq/

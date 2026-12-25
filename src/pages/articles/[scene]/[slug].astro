@@ -1,0 +1,24 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ArticlePage from '../../../components/article/ArticlePage.astro';
+import { articleScenes } from '../../../config/articleThemes';
+import type { WelcomeEdition } from '../../../config/welcomeEditions';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('articles');
+  return articleScenes.flatMap((scene) =>
+    entries.map((entry) => ({
+      params: { scene, slug: entry.id },
+      props: { entry, scene },
+    })),
+  );
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  scene: WelcomeEdition;
+}
+
+const { entry, scene } = Astro.props as Props;
+---
+<ArticlePage entry={entry} scene={scene} />

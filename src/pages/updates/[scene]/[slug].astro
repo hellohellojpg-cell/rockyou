@@ -1,0 +1,23 @@
+---
+import UpdateDetailPage from '../../../components/updates/UpdateDetailPage.astro';
+import { articleScenes } from '../../../config/articleThemes';
+import { updateEntries, type UpdateEntry } from '../../../config/updates';
+import type { WelcomeEdition } from '../../../config/welcomeEditions';
+
+export function getStaticPaths() {
+  return articleScenes.flatMap((scene) =>
+    updateEntries.map((entry) => ({
+      params: { scene, slug: entry.slug },
+      props: { entry, scene },
+    })),
+  );
+}
+
+interface Props {
+  entry: UpdateEntry;
+  scene: WelcomeEdition;
+}
+
+const { entry, scene } = Astro.props as Props;
+---
+<UpdateDetailPage entry={entry} scene={scene} />

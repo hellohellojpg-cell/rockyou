@@ -1,0 +1,12 @@
+---
+import UpdatesArchivePage from '../../../components/updates/UpdatesArchivePage.astro';
+import { articleScenes } from '../../../config/articleThemes';
+import type { WelcomeEdition } from '../../../config/welcomeEditions';
+
+export function getStaticPaths() {
+  return articleScenes.map((scene) => ({ params: { scene } }));
+}
+
+const scene = Astro.params.scene as WelcomeEdition;
+---
+<UpdatesArchivePage {scene} />

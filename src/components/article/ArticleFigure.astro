@@ -1,0 +1,15 @@
+---
+interface Props {
+  name: string;
+  alt: string;
+}
+const { name, alt } = Astro.props;
+---
+<figure class="article-figure">
+  <div
+    class="article-figure__frame"
+    role="img"
+    aria-label={alt}
+    style={`background-image: var(--article-image-${name});`}
+  ></div>
+</figure>
