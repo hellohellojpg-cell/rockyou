@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { articleThemeForScene } from '../../config/articleThemes';
 import { activeWelcome, type WelcomeEdition } from '../../config/welcomeEditions';
 import { articleDetailPath, homePath } from '../../lib/paths';
 
@@ -10,16 +9,13 @@ interface Props {
 }
 
 const scene = Astro.props.scene ?? activeWelcome;
-const articleTheme = articleThemeForScene[scene];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const entries = (await getCollection('articles')).sort((a, b) =>
   b.data.publishedAt.localeCompare(a.data.publishedAt),
 );
 ---
 <SiteLayout
-  theme="valley"
   reading
-  articleTheme={articleTheme}
   welcomeScene={scene}
   title="文章 · ROCKYOU"
 >

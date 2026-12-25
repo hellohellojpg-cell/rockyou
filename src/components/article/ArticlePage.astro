@@ -1,7 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { articleThemeForScene } from '../../config/articleThemes';
+import { articleImageThemeForScene } from '../../config/articleThemes';
 import type { WelcomeEdition } from '../../config/welcomeEditions';
 import { formatEventDate } from '../../lib/dates';
 import { articleDetailPath, articleIndexPath, homePath, updatesIndexPath } from '../../lib/paths';
@@ -14,53 +14,51 @@ interface Props {
 const { entry, scene } = Astro.props;
 const { Content } = await render(entry);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const articleTheme = articleThemeForScene[scene];
+const articleTheme = articleImageThemeForScene[scene];
 const media = entry.data.themeImageMapping?.[articleTheme] ?? {};
 const cover = media.cover;
+const eventLabel = entry.data.eventLabel ?? '事件日期';
+const eventSubtitle = entry.data.eventSubtitle ?? 'EVENT DATE';
 const mediaStyle = Object.entries(media)
   .map(([name, src]) => `--article-image-${name}: url("${base}${src}")`)
   .join('; ');
 ---
 <SiteLayout
-  theme="valley"
   reading
-  articleTheme={articleTheme}
   welcomeScene={scene}
   title={entry.data.title + ' · ROCKYOU'}
 >
   <main class="article-page">
-    <article class="article">
-      <header class="article-head">
-        <p class="reading-meta">
-          <span class="reading-category">{entry.data.category}</span>
-          <span>发布于 <time datetime={entry.data.publishedAt}>{entry.data.publishedAt}</time></span>
-        </p>
+    <article class="editorial-article">
+      <header class="article-header">
+        <div class="article-meta">
+          <span class="article-category">{entry.data.category}</span>
+          <span class="article-published">
+            发布于 <time datetime={entry.data.publishedAt}>{entry.data.publishedAt}</time>
+          </span>
+        </div>
         {entry.data.eventDate && (
-          <div class="article-event">
-            <span class="article-event__label">事件日期</span>
+          <div class="article-event-date">
+            <span class="event-label">{eventLabel}</span>
             <time datetime={entry.data.eventDate}>{formatEventDate(entry.data.eventDate)}</time>
+            <span class="event-subtitle">{eventSubtitle}</span>
           </div>
         )}
         <h1>{entry.data.title}</h1>
-        {entry.data.subtitle && <p class="article-subtitle">{entry.data.subtitle}</p>}
+        {entry.data.subtitle && <p class="article-english-title">{entry.data.subtitle}</p>}
+        {cover && (
+          <figure class="article-cover">
+            <img
+              src={base + cover}
+              alt={entry.data.coverAlt ?? ''}
+              width="1600"
+              height="900"
+              fetchpriority="high"
+            />
+          </figure>
+        )}
+        {entry.data.excerpt && <p class="article-excerpt">{entry.data.excerpt}</p>}
       </header>
-      {cover && (
-        <figure class="article-cover">
-          <img
-            src={base + cover}
-            alt={entry.data.coverAlt ?? ''}
-            width="1600"
-            height="900"
-            fetchpriority="high"
-          />
-        </figure>
-      )}
-      {entry.data.excerpt && (
-        <p class="article-lead">
-          <span class="article-lead__label">导语</span>
-          {entry.data.excerpt}
-        </p>
-      )}
       <div class="article-body" style={mediaStyle}>
         <Content />
       </div>

@@ -2,6 +2,8 @@
 import MagicTrail from './MagicTrail.astro';
 import ThemeMusic from '../ThemeMusic.astro';
 import { themeMusic } from '../../config/themeMusic';
+import { colorSchemeForScene } from '../../config/colorSchemes';
+import '../../styles/themes.css';
 
 interface Props {
   scene: 'valley';
@@ -13,9 +15,10 @@ const { scene, review = false, replay = false, editions = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const homeUrl = base + '/home/' + (review ? scene + '/' : '');
 const welcomeKey = 'rockyou-welcome-seen:' + base;
+const colorScheme = colorSchemeForScene[scene];
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-color-scheme={colorScheme}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,9 +56,9 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
 <style>
   :global(body[data-scene="valley"]) {
     margin: 0;
-    background: #407ca4;
-    color: #fffdf5;
-    font-family: system-ui, "Microsoft YaHei", sans-serif;
+    background: var(--color-scene-fallback);
+    color: var(--color-on-image);
+    font-family: var(--body-font);
   }
   .welcome {
     position: relative;
@@ -79,8 +82,7 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, #102c3d59, transparent 60%, #17271980),
-      linear-gradient(90deg, #12354852, transparent 65%);
+    background: var(--color-scene-overlay);
     pointer-events: none;
   }
   .welcome-content {
@@ -89,26 +91,26 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
     max-width: calc(100% - 1.5rem);
   }
   h1 {
-    font: 900 clamp(4rem, 11vw, 11.5rem)/.85 Impact, "Arial Narrow", sans-serif;
+    font: 900 clamp(4rem, 11vw, 11.5rem)/.85 var(--brand-font);
     letter-spacing: .015em;
     margin: 0;
-    text-shadow: 0 3px 18px #18364b60;
+    text-shadow: 0 3px 18px var(--color-scene-shadow);
   }
-  p { margin: 1.6rem 0 1.5rem; font-size: clamp(1rem, 2vw, 1.35rem); letter-spacing: .12em; font-weight: 500; text-shadow: 0 1px 9px #17344f; }
+  p { margin: 1.6rem 0 1.5rem; font-size: clamp(1rem, 2vw, 1.35rem); letter-spacing: .12em; font-weight: 500; text-shadow: 0 1px 9px var(--color-scene-shadow); }
   a { color: inherit; text-decoration: none; }
   .enter {
     min-height: 46px;
     display: inline-flex;
     align-items: center;
     padding-inline: 1.45rem;
-    border: 1px solid #fffff4d9;
-    background: #193b49b8;
+    border: 1px solid var(--color-enter-border);
+    background: var(--color-enter-bg);
     font-weight: 600;
     letter-spacing: .08em;
     transition: background-color .2s, color .2s;
   }
-  .enter:hover, .enter:focus-visible { background: #f3f0df; color: #203c35; }
-  a:focus-visible { outline: 2px solid #fffdf5; outline-offset: 4px; }
+  .enter:hover, .enter:focus-visible { background: var(--color-enter-hover-bg); color: var(--color-enter-hover-text); }
+  a:focus-visible { outline: 2px solid var(--color-on-image); outline-offset: 4px; }
   .scene-links {
     position: absolute;
     inset-inline: 0;
@@ -124,11 +126,12 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
     align-items: center;
     min-height: 44px;
     padding-inline: .75rem;
-    background: #283b2ac4;
-    border: 1px solid #ffffff38;
+    background: var(--color-scene-link-bg);
+    border: 1px solid var(--color-scene-link-border);
     font-size: .875rem;
   }
-  .scene-links a[aria-current] { background: #f3f0df; color: #263e32; border-color: #f3f0df; }
+  .scene-links a:hover { background: var(--color-enter-hover-bg); color: var(--color-enter-hover-text); }
+  .scene-links a[aria-current] { background: var(--color-scene-link-current-bg); color: var(--color-scene-link-current-text); border-color: var(--color-scene-link-current-bg); }
   @media (max-width: 40rem) {
     .landscape { object-position: 38% center; }
     .welcome-content { padding-top: 13vh; }

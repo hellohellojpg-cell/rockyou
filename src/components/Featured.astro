@@ -11,7 +11,7 @@ const { heading, entries } = Astro.props;
   <h2 id="featured-title">{heading}</h2>
   <div class="featured-grid">
     {entries.map((entry) => (
-      <article class="feature">
+      <article class:list={['feature', entry.artwork && 'feature--artwork']}>
         {entry.artwork && <ExhibitArtwork artwork={entry.artwork} />}
         <div class="feature-copy">
           <p>{entry.category}</p>

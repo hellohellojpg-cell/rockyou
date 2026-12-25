@@ -1,23 +1,22 @@
 import { activeWelcome, welcomeEditions, type WelcomeEdition } from './welcomeEditions';
 
-export type ArticleThemeId = 'valley' | 'dusk';
+/** 文章正文配图的主题分组，不是全站配色：全站配色见 colorSchemes.ts。 */
+export type ArticleImageThemeId = 'valley' | 'dusk';
 
-export const articleThemeNames = {
+export const articleImageThemeNames = {
   valley: '云谷遗迹',
   dusk: '山谷余晖',
-} as const satisfies Record<ArticleThemeId, string>;
+} as const satisfies Record<ArticleImageThemeId, string>;
 
 /**
- * 文章阅读页的配色主题。
- * 复用站点现有的欢迎场景（welcomeEditions）作为“当前主题”状态：
- * 之后新增欢迎场景时，只需在这里补上映射，并在 article.css 里补上对应 token。
- * 蓝色月夜暂复用山谷余晖的暖色阅读配色。
+ * 文章配图分组：蓝色月夜复用山谷余晖的配图。
+ * 颜色不在这里决定——云谷遗迹使用 cloud-valley，山谷余晖与月夜共享 warm-valley。
  */
-export const articleThemeForScene = {
+export const articleImageThemeForScene = {
   valley: 'valley',
   dusk: 'dusk',
   moon: 'dusk',
-} as const satisfies Record<WelcomeEdition, ArticleThemeId>;
+} as const satisfies Record<WelcomeEdition, ArticleImageThemeId>;
 
 export const articleScenes = Object.keys(welcomeEditions) as WelcomeEdition[];
 export const defaultArticleScene: WelcomeEdition = activeWelcome;

@@ -1,7 +1,6 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import UpdateNote from '../UpdateNote.astro';
-import { articleThemeForScene } from '../../config/articleThemes';
 import type { UpdateEntry } from '../../config/updates';
 import { updateLinkPath } from '../../config/updates';
 import type { WelcomeEdition } from '../../config/welcomeEditions';
@@ -13,14 +12,11 @@ interface Props {
 }
 
 const { entry, scene } = Astro.props;
-const articleTheme = articleThemeForScene[scene];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const link = entry.link ? updateLinkPath(entry.link, scene) : undefined;
 ---
 <SiteLayout
-  theme="valley"
   reading
-  articleTheme={articleTheme}
   welcomeScene={scene}
   title={entry.title + ' · ROCKYOU'}
 >

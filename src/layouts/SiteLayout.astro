@@ -4,23 +4,28 @@ import '../styles/article.css';
 import { ClientRouter } from 'astro:transitions';
 import ThemeMusic from '../components/ThemeMusic.astro';
 import { themeMusic } from '../config/themeMusic';
-import { activeWelcome } from '../config/welcomeEditions';
+import { colorSchemeForScene } from '../config/colorSchemes';
+import { activeWelcome, type WelcomeEdition } from '../config/welcomeEditions';
 interface Props {
-  theme: string;
   review?: boolean;
-  welcomeScene?: string;
+  welcomeScene?: WelcomeEdition;
   title?: string;
   reading?: boolean;
-  articleTheme?: 'valley' | 'dusk';
 }
-const { theme, review = false, welcomeScene, title = 'ROCKYOU · 个人站', reading = false, articleTheme } = Astro.props;
+const { review = false, welcomeScene, title = 'ROCKYOU · 个人站', reading = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const scene = welcomeScene ?? activeWelcome;
+const colorScheme = colorSchemeForScene[scene];
 const path = Astro.url.pathname.slice(base.length);
 const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined;
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme={theme} data-article-theme={reading ? articleTheme : undefined}>
+<html
+  lang="zh-CN"
+  data-color-scheme={colorScheme}
+  data-welcome-scene={scene}
+  data-reading={reading ? 'true' : undefined}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,7 +33,7 @@ const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined
     {review && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     {reading && <link rel="stylesheet" href={base + '/fonts/misans/misans.css'} />}
-    {theme === 'valley' && <ClientRouter /> }
+    {(reading || scene === 'valley') && <ClientRouter /> }
   </head>
   <body>
     <div class="shell">
@@ -49,6 +54,6 @@ const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined
         <span>个人站</span>
       </footer>
     </div>
-    {!reading && theme === 'valley' && <ThemeMusic {...themeMusic.valley.home} />}
+    {!reading && scene === 'valley' && <ThemeMusic {...themeMusic.valley.home} />}
   </body>
 </html>

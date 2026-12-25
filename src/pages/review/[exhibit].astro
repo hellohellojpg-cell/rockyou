@@ -1,6 +1,13 @@
 ---
 import HomeExhibit from '../../components/HomeExhibit.astro';
 import { exhibits, type ExhibitId } from '../../config/exhibits';
+import type { WelcomeEdition } from '../../config/welcomeEditions';
+
+const reviewScenes: Record<ExhibitId, WelcomeEdition> = {
+  valley: 'valley',
+  rock: 'dusk',
+  music: 'dusk',
+};
 
 export function getStaticPaths() {
   return (Object.keys(exhibits) as ExhibitId[]).map((id) => ({
@@ -9,4 +16,4 @@ export function getStaticPaths() {
   }));
 }
 ---
-<HomeExhibit id={Astro.props.id} review />
+<HomeExhibit id={Astro.props.id} review welcomeScene={reviewScenes[Astro.props.id]} />

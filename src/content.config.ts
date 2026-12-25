@@ -11,6 +11,8 @@ const articles = defineCollection({
     subtitle: z.string().optional(),
     category: z.string(),
     eventDate: isoDate.optional(),
+    eventLabel: z.string().optional(),
+    eventSubtitle: z.string().optional(),
     publishedAt: isoDate,
     excerpt: z.string().optional(),
     coverAlt: z.string().optional(),

@@ -5,9 +5,9 @@ interface Props {
 }
 const { name, alt } = Astro.props;
 ---
-<figure class="article-figure">
+<figure class="article-inline-image">
   <div
-    class="article-figure__frame"
+    class="article-inline-image__frame"
     role="img"
     aria-label={alt}
     style={`background-image: var(--article-image-${name});`}

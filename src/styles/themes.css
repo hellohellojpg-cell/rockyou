@@ -1,34 +1,213 @@
+/* ============================================================
+   ROCKYOU DESIGN TOKENS
+   全站只建立两套配色体系：
+   - cloud-valley : 云谷遗迹（独立，配色 A）
+   - warm-valley  : 山谷余晖 + 月夜（共享，配色 B）
+   三个主题标识 valley / dusk / moon 到两套配色的映射见
+   src/config/colorSchemes.ts；由 <html data-color-scheme="…"> 应用。
+   ============================================================ */
+
 :root {
   --brand-font: Impact, "Arial Narrow", sans-serif;
-}
-[data-theme="ember"] {
-  color-scheme: dark;
-  --background: #161411;
-  --text: #f4ebdf;
-  --muted: #bdb0a1;
-  --accent: #ff895c;
-  --rule: #746b60;
   --body-font: system-ui, "Microsoft YaHei", sans-serif;
   --title-font: var(--body-font);
-}
-[data-theme="paper"] {
-  color-scheme: light;
-  --background: #f2ebdf;
-  --text: #29241e;
-  --muted: #635649;
-  --accent: #275a50;
-  --rule: #b8a792;
-  --body-font: Georgia, "Songti SC", SimSun, serif;
-  --title-font: Georgia, "Songti SC", SimSun, serif;
+  --reader-font: "MiSans VF", system-ui, "Microsoft YaHei", sans-serif;
+  --mask-opaque: #000;
 }
 
-[data-theme="valley"] {
+/* ---------- 云谷遗迹：独立配色 A ---------- */
+[data-color-scheme="cloud-valley"] {
   color-scheme: light;
-  --background: #eef0e6;
-  --text: #263a36;
-  --muted: #566c64;
-  --accent: #315c53;
-  --rule: #c4cdc0;
-  --body-font: system-ui, "Microsoft YaHei", sans-serif;
-  --title-font: var(--body-font);
+
+  /* 石灰色白 / 混凝土灰 / 森林绿 / 植被绿 / 天空蓝辅助 */
+  --scheme-bg: #E7EAE0;
+  --scheme-surface: #F3F3EA;
+  --scheme-callout: #E3E9DF;
+  --scheme-text: #344B40;
+  --scheme-muted: color-mix(in srgb, #344B40 62%, #E7EAE0);
+  --scheme-accent: #31594C;
+  --scheme-secondary: #789B8A;
+  --scheme-divider: #C9D0C6;
+  --scheme-deep: #31594C;
+  --scheme-on-deep: #F3F3EA;
+  --scheme-sky: #4F7C91;
+  --scheme-focus: #4F7C91;
+
+  --scheme-page-bg: linear-gradient(180deg, #E5ECE5, #F1F1E6 75%);
+  --scheme-card-bg: #F3F3EA;
+  --scheme-card-bg-alt: #E1EAEC;
+  --scheme-image-card-bg: #31594C;
+  --scheme-image-card-text: #F3F3EA;
+  --scheme-image-card-overlay: linear-gradient(0deg, #1C3A30F2, transparent);
+
+  --scheme-on-image: #FFFDF6;
+  --scheme-on-image-link: #FFE0A8;
+  --scheme-on-image-shadow: #18364B60;
+  --scheme-hero-fallback: #578AAB;
+  --scheme-hero-overlay: linear-gradient(180deg, #173E5859 0%, #23506B28 38%, transparent 70%);
+  --scheme-hero-action-bg: #1B4456B8;
+  --scheme-hero-action-border: #FFFFFFA8;
+  --scheme-hero-action-text: #FFFDF6;
+  --scheme-hero-action-hover-bg: #F3F0DF;
+  --scheme-hero-action-hover-text: #203C35;
+
+  --scheme-scene-fallback: #407CA4;
+  --scheme-scene-overlay: linear-gradient(180deg, #102C3D59, transparent 60%, #17271980),
+    linear-gradient(90deg, #12354852, transparent 65%);
+  --scheme-scene-shadow: #18364B60;
+  --scheme-enter-bg: #193B49B8;
+  --scheme-enter-border: #FFFFF4D9;
+  --scheme-enter-hover-bg: #F3F0DF;
+  --scheme-enter-hover-text: #203C35;
+  --scheme-enter-shadow: #0B0E18;
+  --scheme-scene-link-bg: #283B2AC4;
+  --scheme-scene-link-border: #FFFFFF38;
+  --scheme-scene-link-current-bg: #F3F0DF;
+  --scheme-scene-link-current-text: #263E32;
+
+  --scheme-player-bg: #193529ED;
+  --scheme-player-text: #FFFDF5;
+  --scheme-player-border: #FFFFFF68;
+  --scheme-player-focus: #F9EAC0;
+  --scheme-player-accent: #C3E1BD;
+  --scheme-player-shadow: #15291B25;
+}
+
+/* ---------- 山谷余晖 + 月夜：共享配色 B ---------- */
+[data-color-scheme="warm-valley"] {
+  color-scheme: light;
+
+  /* 暖白 / 石墨灰 / 低饱和土金色 / 暖棕色 / 自然灰 */
+  --scheme-bg: #F3F0E5;
+  --scheme-surface: #EAE8DF;
+  --scheme-callout: #DCDDD4;
+  --scheme-text: #303A35;
+  --scheme-muted: color-mix(in srgb, #303A35 62%, #F3F0E5);
+  --scheme-accent: #9A6348;
+  --scheme-secondary: #B9A27C;
+  --scheme-divider: #C5C5BB;
+  --scheme-deep: #26312E;
+  --scheme-on-deep: #F3F0E5;
+  --scheme-sky: #8B6F4F;
+  --scheme-focus: #9A6348;
+
+  --scheme-page-bg: linear-gradient(180deg, #F3F0E5, #EAE8DF 78%);
+  --scheme-card-bg: #EAE8DF;
+  --scheme-card-bg-alt: #E7E2D3;
+  --scheme-image-card-bg: #26312E;
+  --scheme-image-card-text: #F3F0E5;
+  --scheme-image-card-overlay: linear-gradient(0deg, #26312EF2, transparent);
+
+  --scheme-on-image: #FFF2DE;
+  --scheme-on-image-link: #E8CF9F;
+  --scheme-on-image-shadow: #141A18B3;
+  --scheme-hero-fallback: #26312E;
+  --scheme-hero-overlay: linear-gradient(180deg, #26312E99 0%, #26312E38 38%, transparent 70%);
+  --scheme-hero-action-bg: #26312ED9;
+  --scheme-hero-action-border: #FFF2DEA8;
+  --scheme-hero-action-text: #FFF2DE;
+  --scheme-hero-action-hover-bg: #EAE8DF;
+  --scheme-hero-action-hover-text: #26312E;
+
+  --scheme-scene-fallback: #26312E;
+  --scheme-scene-overlay: radial-gradient(ellipse at center, #26312E14 20%, #26312EA6 100%),
+    linear-gradient(90deg, #26312E63, transparent 82%);
+  --scheme-scene-shadow: #141A18B3;
+  --scheme-enter-bg: #26312EE6;
+  --scheme-enter-border: #FFF2DECC;
+  --scheme-enter-hover-bg: #F3F0E5;
+  --scheme-enter-hover-text: #26312E;
+  --scheme-enter-shadow: #141A18;
+  --scheme-scene-link-bg: #26312EDB;
+  --scheme-scene-link-border: #FFF2DE3D;
+  --scheme-scene-link-current-bg: #F3F0E5;
+  --scheme-scene-link-current-text: #26312E;
+
+  --scheme-player-bg: #26312EED;
+  --scheme-player-text: #F3F0E5;
+  --scheme-player-border: #F3F0E566;
+  --scheme-player-focus: #E8D9B8;
+  --scheme-player-accent: #B9A27C;
+  --scheme-player-shadow: #141A1826;
+}
+
+/* ---------- 语义 Token（全站组件统一使用） ---------- */
+[data-color-scheme] {
+  /* 兼容既有组件的语义别名 */
+  --background: var(--scheme-bg);
+  --text: var(--scheme-text);
+  --muted: var(--scheme-muted);
+  --accent: var(--scheme-accent);
+  --rule: var(--scheme-divider);
+
+  --color-bg: var(--scheme-bg);
+  --color-surface: var(--scheme-surface);
+  --color-callout: var(--scheme-callout);
+  --color-text: var(--scheme-text);
+  --color-muted: var(--scheme-muted);
+  --color-accent: var(--scheme-accent);
+  --color-secondary: var(--scheme-secondary);
+  --color-divider: var(--scheme-divider);
+  --color-deep: var(--scheme-deep);
+  --color-on-deep: var(--scheme-on-deep);
+  --color-sky: var(--scheme-sky);
+  --color-focus: var(--scheme-focus);
+
+  --article-bg: var(--scheme-bg);
+  --article-surface: var(--scheme-surface);
+  --article-callout: var(--scheme-callout);
+  --article-text: var(--scheme-text);
+  --article-accent: var(--scheme-accent);
+  --article-secondary: var(--scheme-secondary);
+  --article-divider: var(--scheme-divider);
+  --article-deep: var(--scheme-deep);
+  --article-on-deep: var(--scheme-on-deep);
+  --article-sky: var(--scheme-sky);
+
+  --page-background: var(--scheme-page-bg);
+  --color-page-background: var(--page-background);
+  --color-card-bg: var(--scheme-card-bg);
+  --color-card-bg-alt: var(--scheme-card-bg-alt);
+  --color-card-text: var(--scheme-text);
+  --color-image-card-bg: var(--scheme-image-card-bg);
+  --color-image-card-text: var(--scheme-image-card-text);
+  --color-image-card-overlay: var(--scheme-image-card-overlay);
+
+  --color-on-image: var(--scheme-on-image);
+  --color-on-image-link: var(--scheme-on-image-link);
+  --color-on-image-shadow: var(--scheme-on-image-shadow);
+  --color-hero-fallback: var(--scheme-hero-fallback);
+  --color-hero-overlay: var(--scheme-hero-overlay);
+  --color-hero-action-bg: var(--scheme-hero-action-bg);
+  --color-hero-action-border: var(--scheme-hero-action-border);
+  --color-hero-action-text: var(--scheme-hero-action-text);
+  --color-hero-action-hover-bg: var(--scheme-hero-action-hover-bg);
+  --color-hero-action-hover-text: var(--scheme-hero-action-hover-text);
+
+  --color-scene-fallback: var(--scheme-scene-fallback);
+  --color-scene-overlay: var(--scheme-scene-overlay);
+  --color-scene-shadow: var(--scheme-scene-shadow);
+  --color-enter-bg: var(--scheme-enter-bg);
+  --color-enter-border: var(--scheme-enter-border);
+  --color-enter-hover-bg: var(--scheme-enter-hover-bg);
+  --color-enter-hover-text: var(--scheme-enter-hover-text);
+  --color-enter-shadow: var(--scheme-enter-shadow);
+  --color-scene-link-bg: var(--scheme-scene-link-bg);
+  --color-scene-link-border: var(--scheme-scene-link-border);
+  --color-scene-link-current-bg: var(--scheme-scene-link-current-bg);
+  --color-scene-link-current-text: var(--scheme-scene-link-current-text);
+
+  --color-player-bg: var(--scheme-player-bg);
+  --color-player-text: var(--scheme-player-text);
+  --color-player-border: var(--scheme-player-border);
+  --color-player-focus: var(--scheme-player-focus);
+  --color-player-accent: var(--scheme-player-accent);
+  --color-player-shadow: var(--scheme-player-shadow);
+}
+
+/* 阅读页使用实色背景与统一的阅读字体（颜色仍来自当前配色体系）。 */
+html[data-reading="true"] {
+  --page-background: var(--scheme-bg);
+  --body-font: var(--reader-font);
+  --title-font: var(--reader-font);
 }

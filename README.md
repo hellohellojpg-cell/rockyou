@@ -5,8 +5,10 @@
 - `src/config/exhibits.ts` 保存布展配置与图片登记。主题与首页的对应关系由 `src/config/welcomeEditions.ts` 管理。
 - `src/config/updates.ts` 是更新日志的权威数据源：个人文章不会自动进入这里。首页只展示最新两条，更早的记录按年份归档。
 - `src/content/articles/` 保存文章（Astro content collection，MDX）。原始文章另存于 `src/content/articles/_source/`。
-- `src/config/articleThemes.ts` 把欢迎场景（valley / dusk / moon）映射到文章阅读主题；`src/styles/article.css` 保存两套 `--article-*` token 与统一文章模板。
-- `src/styles/themes.css` 保存主题配色、字号、字体及共用 ROCKYOU 字标样式。
+- `src/config/articleThemes.ts` 管理文章配图分组（valley / dusk / moon → valley / dusk）；颜色由全站配色体系决定，不在这里切换。
+- `src/config/colorSchemes.ts` 把三个欢迎场景映射到两套全站配色：`valley` → `cloud-valley`，`dusk` 与 `moon` → `warm-valley`。页面通过 `<html data-color-scheme="…">` 应用。
+- `src/styles/themes.css` 保存两套全局 Design Tokens（云谷遗迹独立配色 A；山谷余晖与月夜共享配色 B）及字体、字标变量；所有组件颜色引用这里，不再各自硬编码。
+- `src/styles/article.css` 保存 Design Reference A 的文章版式与统一文章组件样式，不定义颜色取值。
 - `src/components/` 保存首屏、精选、近期更新等可复用模块。
 - `src/pages/review/` 提供阶段验收页面。
 - `public/images/` 保存首页临时图片。现有参考图来自首页概念图。换用独立图片时，在布展配置登记文件名即可，crop 字段只用于现有参考图。
@@ -27,8 +29,8 @@
 
 ## 文章与更新
 
-文章使用同一套模板，按当前欢迎场景切换阅读配色：`/articles/<scene>/` 是列表，`/articles/<scene>/<slug>/` 是详情；`valley` 对应云谷遗迹，`dusk` 对应山谷余晖，`moon` 暂复用山谷余晖的暖色阅读主题。根地址 `/articles/`、`/updates/` 默认使用 `activeWelcome` 场景。将来增加主题时，在 `welcomeEditions.ts` 增加场景，并在 `articleThemes.ts` 和 `article.css` 补上映射与 token 即可。
+文章使用同一套模板与同一套全站配色规则：`/articles/<scene>/` 是列表，`/articles/<scene>/<slug>/` 是详情。`valley`（云谷遗迹）使用独立配色 A；`dusk`（山谷余晖）与 `moon`（蓝色月夜）共享配色 B，只在欢迎页保留各自背景图与氛围。根地址 `/articles/`、`/updates/` 默认使用 `activeWelcome` 场景。将来增加主题时，在 `welcomeEditions.ts` 增加场景，并在 `colorSchemes.ts` 补上映射；若需要新背景或配图，再调整欢迎页与 `articleThemes.ts`。
 
-新增文章：在 `src/content/articles/` 放一个 MDX 文件，frontmatter 包含 `title`、`category`、`publishedAt`（发布日期）、可选的 `subtitle`、`eventDate`（事件日期，显示在标题前）、`excerpt`、`coverAlt` 与 `themeImageMapping`（按文章阅读主题列出配图）。配图放 `public/images/articles/<slug>/<theme>/`。正文中用 `<ArticleFigure name="…" alt="…" />` 插入随主题切换的图片；强调句可用 `**…**` 或 `<ArticleStatement>`，结尾可用 `<ArticleCoda>`。原始 .txt 原稿保存在 `_source/`。
+新增文章：在 `src/content/articles/` 放一个 MDX 文件，frontmatter 包含 `title`、`category`、`publishedAt`（发布日期）、可选的 `subtitle`、`eventDate`（事件日期，显示在标题前）、`eventLabel` / `eventSubtitle`（事件日期说明，可选）、`excerpt`、`coverAlt` 与 `themeImageMapping`（按文章配图分组列出配图）。配图放 `public/images/articles/<slug>/<theme>/`。正文中用 `<section class="article-section">` + `<h2><span class="section-number">01</span>…</h2>` 组织章节，`<aside class="article-questions">` 放问题，`<ArticleStatement>` 放独立重点句，`<blockquote class="article-highlight">` 放转折强调区，`<ArticleFigure name="…" alt="…" />` 插入图片，`<ArticleCoda>` 收束结尾。原始 .txt 原稿保存在 `_source/`。
 
 新增更新：在 `src/config/updates.ts` 的 `updateEntries` 追加一条，最新两条与历史归档会自动重算。更新详情/归档页同样按场景生成：`/updates/<scene>/` 与 `/updates/<scene>/<slug>/`。

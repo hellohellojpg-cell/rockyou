@@ -21,12 +21,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </div>
 
 <style>
-  .music-player { position: fixed; z-index: 5; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .5rem; padding: .35rem .65rem; border: 1px solid #ffffff68; background: #193529ed; color: #fffdf5; border-radius: .2rem; font: 500 .85rem/1.4 system-ui, "Microsoft YaHei", sans-serif; box-shadow: 0 3px 14px #15291b25; }
+  .music-player { position: fixed; z-index: 5; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .5rem; padding: .35rem .65rem; border: 1px solid var(--color-player-border); background: var(--color-player-bg); color: var(--color-player-text); border-radius: .2rem; font: 500 .85rem/1.4 var(--body-font); box-shadow: 0 3px 14px var(--color-player-shadow); }
   .music-toggle { display: inline-flex; min-height: 38px; gap: .4rem; align-items: center; border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+  .music-toggle:hover { color: var(--color-player-focus); }
   .music-symbol { font-size: 1.2rem; }
-  .music-toggle:focus-visible, input:focus-visible { outline: 2px solid #f9eac0; outline-offset: 3px; }
+  .music-toggle:focus-visible, input:focus-visible { outline: 2px solid var(--color-player-focus); outline-offset: 3px; }
   .volume { display: flex; align-items: center; }
-  .volume input { width: 3.7rem; cursor: pointer; accent-color: #c3e1bd; }
+  .volume input { width: 3.7rem; cursor: pointer; accent-color: var(--color-player-accent); }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   @media (max-width: 42rem) { .music-player { bottom: max(4.75rem, calc(env(safe-area-inset-bottom) + 4rem)); } }
 </style>

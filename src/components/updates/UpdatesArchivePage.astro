@@ -1,6 +1,5 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { articleThemeForScene } from '../../config/articleThemes';
 import { activeWelcome, type WelcomeEdition } from '../../config/welcomeEditions';
 import { updatesByYear } from '../../config/updates';
 import { homePath, updateDetailPath } from '../../lib/paths';
@@ -10,13 +9,10 @@ interface Props {
 }
 
 const scene = Astro.props.scene ?? activeWelcome;
-const articleTheme = articleThemeForScene[scene];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <SiteLayout
-  theme="valley"
   reading
-  articleTheme={articleTheme}
   welcomeScene={scene}
   title="更新日志 · ROCKYOU"
 >

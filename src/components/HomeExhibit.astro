@@ -4,12 +4,14 @@ import ExhibitHero from './ExhibitHero.astro';
 import Featured from './Featured.astro';
 import RecentUpdates from './RecentUpdates.astro';
 import { exhibits, type ExhibitId } from '../config/exhibits';
-interface Props { id: ExhibitId; review?: boolean; welcomeScene?: string }
+import { activeWelcome, type WelcomeEdition } from '../config/welcomeEditions';
+interface Props { id: ExhibitId; review?: boolean; welcomeScene?: WelcomeEdition }
 const { id, review = false, welcomeScene } = Astro.props;
 const exhibit = exhibits[id];
+const scene = welcomeScene ?? activeWelcome;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<SiteLayout theme={exhibit.theme} review={review} welcomeScene={welcomeScene}>
+<SiteLayout review={review} welcomeScene={scene}>
   {review && (
     <nav class="review" aria-label="布展对照">
       {Object.entries(exhibits).map(([key, item]) => (
@@ -21,6 +23,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <ExhibitHero {exhibit} />
     {exhibit.order.map((section) => section === 'featured'
       ? <Featured heading={exhibit.featuredTitle} entries={exhibit.featured} />
-      : <RecentUpdates scene={welcomeScene} />)}
+      : <RecentUpdates scene={scene} />)}
   </main>
 </SiteLayout>
