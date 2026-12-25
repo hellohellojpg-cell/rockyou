@@ -1,0 +1,24 @@
+---
+interface Props {
+  to: string;
+}
+const { to } = Astro.props;
+const canonical = new URL(to, Astro.site ?? 'https://rockyou.cn').href;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex" />
+    <title>页面已迁移 · ROCKYOU</title>
+    <script is:inline define:vars={{ to }}>
+      location.replace(to + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <p>页面已迁移至 <a href={to}>新的地址</a>。</p>
+  </body>
+</html>

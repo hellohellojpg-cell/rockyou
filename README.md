@@ -1,6 +1,6 @@
 # ROCKYOU
 
-个人站的 Astro 工作区。欢迎页及首页支持按主题配套，默认使用云谷遗迹。
+个人站的 Astro 工作区。正式站点位于 <https://rockyou.cn/>（根路径）；旧 `/rockyou/` 页面地址会跳转到新的根路径。欢迎页及首页支持按主题配套，默认使用云谷遗迹。
 
 - `src/config/exhibits.ts` 保存布展配置与图片登记。主题与首页的对应关系由 `src/config/welcomeEditions.ts` 管理。
 - `src/config/updates.ts` 是更新日志的权威数据源：个人文章不会自动进入这里。首页只展示最新两条，更早的记录按年份归档。

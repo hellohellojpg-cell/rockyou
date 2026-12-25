@@ -1,0 +1,21 @@
+---
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
+import { getSiteRoutes } from '../../lib/siteRoutes';
+
+export async function getStaticPaths() {
+  const routes = await getSiteRoutes();
+  return routes
+    .filter((route) => route !== '/')
+    .map((route) => ({
+      params: { path: route.replace(/^\/|\/$/g, '') },
+      props: { to: route },
+    }));
+}
+
+interface Props {
+  to: string;
+}
+
+const { to } = Astro.props;
+---
+<LegacyRedirect to={to} />
