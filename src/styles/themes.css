@@ -22,8 +22,9 @@
   /* 石灰色白 / 混凝土灰 / 森林绿 / 植被绿 / 天空蓝辅助 */
   --scheme-bg: #E7EAE0;
   --scheme-surface: #F3F3EA;
-  --scheme-callout: #E3E9DF;
+  --scheme-callout: #CBD7CA;
   --scheme-text: #344B40;
+  --scheme-reading-text: #22332B;
   --scheme-muted: color-mix(in srgb, #344B40 62%, #E7EAE0);
   --scheme-accent: #31594C;
   --scheme-secondary: #789B8A;
@@ -82,6 +83,7 @@
   --scheme-surface: #EAE8DF;
   --scheme-callout: #DCDDD4;
   --scheme-text: #303A35;
+  --scheme-reading-text: #303A35;
   --scheme-muted: color-mix(in srgb, #303A35 62%, #F3F0E5);
   --scheme-accent: #9A6348;
   --scheme-secondary: #B9A27C;
@@ -156,7 +158,7 @@
   --article-bg: var(--scheme-bg);
   --article-surface: var(--scheme-surface);
   --article-callout: var(--scheme-callout);
-  --article-text: var(--scheme-text);
+  --article-text: var(--scheme-reading-text);
   --article-accent: var(--scheme-accent);
   --article-secondary: var(--scheme-secondary);
   --article-divider: var(--scheme-divider);
