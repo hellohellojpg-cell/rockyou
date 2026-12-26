@@ -1,7 +1,8 @@
 ---
+import BrandMark from '../../../components/BrandMark.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { welcomeChoices } from '../../../config/welcomeEditions';
-import { sections, works, tracks } from '../../../config/gallery';
+import { sections, works, tracks, localDemo, mv } from '../../../config/gallery';
 import '../../../styles/gallery.css';
 
 export function getStaticPaths() {
@@ -46,6 +47,36 @@ const first = works[0];
       <a href={root+'#'+section.id}>← 音乐与光影</a>
       {!work && <><h1>{section.name}</h1>
         {works.map(w=><a class="entry" href={root+section.id+'/'+w.slug+'/'}>{w.title}　{w[section.id]} →</a>)}</>}
+      {work && section.id==='music' && <div class="record">
+        <div class="sleeve"><div class="vinyl"></div><span>封面待补</span></div>
+        <div>
+          <h1>{work.title}</h1>
+          <div class="versions">
+            <button data-version="rock">摇滚版</button>
+            <button data-version="folk">民谣版</button>
+          </div>
+          {tracks.rock.mp3 || tracks.folk.mp3 ? <audio data-work controls preload="none" /> : <p>正式音源待接入</p>}
+          <button data-format hidden>切换 WAV</button>
+          <button data-share>复制分享链接</button>
+          <p>歌词、创作手记待补</p>
+          <a class="entry" href={root+'film/'+work.slug+'/'}>观看 MV →</a>
+          <BrandMark variant="signature" />
+        </div>
+      </div>}
+      {work && section.id==='film' && <>
+        {mv ? <video data-work controls playsinline preload="none" src={mv}></video>
+          : <p class="missing">正式 MV 尚未接入</p>}
+        <h1>{work.title}</h1>
+        <p>摇滚版 MV　<button data-share>复制分享链接</button></p>
+        <a class="entry" href={root+'music/'+work.slug+'/'}>回到音乐作品 →</a>
+      </>}
     </section>}
+    {!section && tracks.rock.mp3 && <audio data-work preload="none" />}
+    <div data-tracks={JSON.stringify(tracks)} role="status"></div>
+    {localDemo && <aside>本地预览 · MP3 由交接包提供，WAV 与正式 MV 待补</aside>}
   </main>
 </SiteLayout>
+
+<script>
+  import '../../../lib/galleryPlayer';
+</script>

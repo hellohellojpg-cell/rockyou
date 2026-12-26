@@ -125,6 +125,8 @@ const controllers = new WeakMap<HTMLElement, {
   handleDocumentClick: (event: MouseEvent) => void;
   handleKeydown: (event: KeyboardEvent) => void;
   handlePageHide: () => void;
+  restore: () => void;
+  yieldAudio: () => void;
 }>();
 const DEFAULT_VOLUME = 0.5;
 const DEFAULT_FADE_IN_MS = 2500;
@@ -162,6 +164,23 @@ function initializeMusic() {
     }
     function write(storage: Storage, name: string, value: string) {
       try { storage.setItem(name, value); } catch { /* Playback remains usable. */ }
+    }
+    const holdKey = key + ':work-hold';
+    function held() { return read(sessionStorage, holdKey) === '1'; }
+    function yieldAudio() {
+      write(sessionStorage, holdKey, '1');
+      playRequest++;
+      cancelAnimationFrame(fadeFrame);
+      loading = false;
+      audio.pause();
+      audio.volume = volume;
+      update();
+    }
+    function resumeBackground() {
+      document.querySelectorAll<HTMLMediaElement>('[data-work]').forEach(m => m.pause());
+      write(sessionStorage, holdKey, '0');
+      write(localStorage, key + ':enabled', '1');
+      void play();
     }
     function pausedByUser() {
       return read(localStorage, key + ':enabled') === '0';
@@ -311,8 +330,7 @@ function initializeMusic() {
     toggle.addEventListener('click', () => {
       if (navigating) return;
       if (audio.paused) {
-        write(localStorage, key + ':enabled', '1');
-        void play();
+        resumeBackground();
       } else {
         playRequest++;
         cancelAnimationFrame(fadeFrame);
@@ -326,8 +344,7 @@ function initializeMusic() {
     fab.addEventListener('click', () => {
       if (navigating) return;
       if (player.dataset.musicState === 'prompt') {
-        write(localStorage, key + ':enabled', '1');
-        void play();
+        resumeBackground();
         return;
       }
       setExpanded(player.dataset.expanded !== 'true');
@@ -349,7 +366,7 @@ function initializeMusic() {
       const target = event.target as Element | null;
       if (!target || player.contains(target)) return;
       if (player.dataset.expanded === 'true') setExpanded(false);
-      if (!player.isConnected || pausedByUser() || navigating) return;
+      if (held() || document.querySelector(".gallery") || !player.isConnected || pausedByUser() || navigating) return;
       const plainClick = !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
       if (!plainClick) return;
       const anchor = target.closest<HTMLAnchorElement>('a[data-music-transition]');
@@ -383,8 +400,10 @@ function initializeMusic() {
       audio.volume = 0;
     }
 
-    controllers.set(player, { handleDocumentClick, handleKeydown, handlePageHide });
-    if (!pausedByUser()) void play();
+    controllers.set(player, { handleDocumentClick, handleKeydown, handlePageHide, yieldAudio,
+      restore() { navigating = false; audio.volume = volume; if (held()) yieldAudio(); }
+    });
+    if (!held() && !document.querySelector(".gallery") && !pausedByUser()) void play();
     update();
   }
 }
@@ -393,6 +412,18 @@ let globalListenersBound = false;
 function bindGlobalListeners() {
   if (globalListenersBound) return;
   globalListenersBound = true;
+  document.addEventListener('work-start', () => {
+    document.querySelectorAll<HTMLElement>('[data-music-player]').forEach(p => controllers.get(p)?.yieldAudio());
+  });
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) document.querySelectorAll<HTMLElement>('[data-music-player]').forEach(p => controllers.get(p)?.restore());
+  });
+  document.addEventListener('astro:before-swap', (event) => {
+    const next = (event as Event & {newDocument:Document}).newDocument.querySelector<HTMLElement>('[data-music-player]');
+    document.querySelectorAll<HTMLElement>('[data-music-player]').forEach(p => {
+      if (p.dataset.track !== next?.dataset.track) p.querySelector('audio')?.pause();
+    });
+  });
   document.addEventListener('click', (event) => {
     for (const player of document.querySelectorAll<HTMLElement>('[data-music-player]')) {
       controllers.get(player)?.handleDocumentClick(event);
