@@ -8,6 +8,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const path=Astro.url.pathname.slice(base.length);
 const current = (prefix:string) => path.startsWith(prefix) ? 'page' : undefined;
 function target(key:string) {
+  if (path.startsWith('/review/')) return base+'/home/'+key+'/';
   if (welcome) return base+'/welcome/'+key+'/';
   if (path.includes('/'+scene+'/')) return base+path.replace('/'+scene+'/', '/'+key+'/');
   return base+path+key+'/';

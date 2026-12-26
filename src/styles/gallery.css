@@ -1,6 +1,6 @@
-html:has(.gallery) .shell { width:100%; --paper:#f6f3eb; background:var(--paper); color:#24241e; }
-html[data-welcome-scene=dusk]:has(.gallery) .shell { --paper:#f5ebdd; color:#4f3625; }
-html[data-welcome-scene=moon]:has(.gallery) .shell { --paper:#e6ecf0; color:#172f45; }
+html:has(.gallery) { width:100%; --paper:#f6f3eb; background:var(--paper); color:#24241e; }
+html[data-welcome-scene=dusk]:has(.gallery) { --paper:#f5ebdd; color:#4f3625; }
+html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .gallery, body:has(.gallery) .site-header { font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif; }
 body:has(.landscape) .site-header { margin-bottom:calc(-1 * clamp(54px,4vw,68px)); border-color:#23262055; }
 .landscape { height:clamp(60svh,42.15vw,70svh); position:relative; isolation:isolate; color:#1c1b18; }
@@ -107,3 +107,5 @@ body:has(.landscape) .site-header { margin-bottom:calc(-1 * clamp(54px,4vw,68px)
   .notes > div { padding-left:1em; }
   .notes .brand-mark { justify-self:end; }
 }
+body:has(.gallery) { background:var(--paper); color:inherit; }
+html:has(.gallery) .shell { width:100%; }
