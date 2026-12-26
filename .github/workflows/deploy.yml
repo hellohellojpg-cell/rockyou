@@ -25,6 +25,7 @@ jobs:
           node-version: 24
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
+          PUBLIC_MEDIA_BASE: https://media.rockyou.cn
 
   deploy:
     needs: build
