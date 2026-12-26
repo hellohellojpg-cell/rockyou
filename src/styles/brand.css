@@ -1,0 +1,45 @@
+/* ============================================================
+   ROCKYOU 品牌标识接入样式
+   只做两件事：按 data-color-scheme 切换定稿配色版本、控制显示尺寸。
+   造型与比例完全来自 02_SVG矢量母版 / 08_网站接入素材。
+   ============================================================ */
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  flex: none;
+  vertical-align: middle;
+}
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.brand-mark img.brand-mark__night { display: none; }
+
+/* 云谷遗迹 → 墨青 / 草绿；山谷余晖、蓝色月夜 → 米白 / 暖金 */
+[data-color-scheme="warm-valley"] .brand-mark img.brand-mark__valley { display: none; }
+[data-color-scheme="warm-valley"] .brand-mark img.brand-mark__night { display: block; }
+
+/* warm-valley 站内浅底为暖白 #F3F0E5，米白暖金版在浅底上需压暗保持可读；
+   欢迎页等深色背景用 surface="dark"，原版米白与暖金不做任何处理。 */
+[data-color-scheme="warm-valley"] .brand-mark--surface-light .brand-mark__night {
+  filter: brightness(.36) sepia(.35) saturate(1.15);
+}
+
+/* 导航横版：保持既有文字字标视觉体量，移动端等比缩小 */
+.brand-mark--horizontal { width: clamp(6.4rem, 10.5vw, 8.9rem); }
+
+/* 欢迎页独立行者 / 竖版组合 */
+.brand-mark--walker { width: clamp(4.4rem, 8vw, 6.5rem); }
+.brand-mark--vertical { width: clamp(10rem, 24vw, 17rem); }
+
+/* 文章末尾个人落款 */
+.brand-mark--signature { width: clamp(6.5rem, 26%, 10rem); }
+
+@media (max-width: 36rem) {
+  .brand-mark--horizontal { width: clamp(5.2rem, 19vw, 6.6rem); }
+  .brand-mark--walker { width: clamp(3.6rem, 14vw, 5rem); }
+  .brand-mark--vertical { width: clamp(9rem, 42vw, 13rem); }
+}

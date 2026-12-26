@@ -1,6 +1,7 @@
 ---
 import MagicTrail from './MagicTrail.astro';
 import ThemeMusic from '../ThemeMusic.astro';
+import BrandMark from '../BrandMark.astro';
 import { themeMusic } from '../../config/themeMusic';
 import { colorSchemeForScene } from '../../config/colorSchemes';
 import '../../styles/themes.css';
@@ -22,7 +23,11 @@ const colorScheme = colorSchemeForScene[scene];
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href={base + '/favicon.ico'} />
+  <link rel="icon" type="image/svg+xml" href={base + '/favicon.svg'} />
+  <link rel="icon" href={base + '/favicon.ico'} sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href={base + '/favicon-32x32.png'} />
+  <link rel="apple-touch-icon" sizes="180x180" href={base + '/apple-touch-icon.png'} />
+  <meta name="theme-color" content="#103F43" />
   {(review || replay) && <meta name="robots" content="noindex" />}
   <title>ROCKYOU · 欢迎</title>
   {!review && !replay && <script is:inline define:vars={{ homeUrl, welcomeKey }}>
@@ -37,6 +42,7 @@ const colorScheme = colorSchemeForScene[scene];
     <div class="shade" aria-hidden="true"></div>
     <MagicTrail {scene} />
     <div class="welcome-content">
+      <BrandMark variant="walker" surface="dark" class="welcome-mark" />
       <h1>ROCKYOU</h1>
       <p>风穿过遗迹，路仍向远方。</p>
       <a class="enter" href={homeUrl} data-welcome-key={welcomeKey} data-music-transition>进入个人站</a>
@@ -89,6 +95,11 @@ const colorScheme = colorSchemeForScene[scene];
     position: relative;
     padding: clamp(5rem, 16vh, 12rem) 0 0 clamp(1.5rem, 7vw, 8rem);
     max-width: calc(100% - 1.5rem);
+  }
+  .welcome-mark {
+    display: block;
+    margin-bottom: clamp(.9rem, 2.6vh, 1.8rem);
+    filter: drop-shadow(0 2px 10px var(--color-scene-shadow));
   }
   h1 {
     font: 900 clamp(4rem, 11vw, 11.5rem)/.85 var(--brand-font);

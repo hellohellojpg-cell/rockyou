@@ -1,0 +1,40 @@
+---
+import '../styles/brand.css';
+
+interface Props {
+  variant: 'horizontal' | 'vertical' | 'walker' | 'signature';
+  surface?: 'light' | 'dark';
+  class?: string;
+}
+
+const { variant, surface = 'light', class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const assets = {
+  horizontal: { file: 'rockyou-walker-horizontal', w: 1466, h: 371 },
+  vertical: { file: 'rockyou-walker-vertical', w: 423, h: 422 },
+  walker: { file: 'rockyou-walker', w: 423, h: 363 },
+  signature: { file: 'rockyou-signature', w: 550, h: 202 },
+}[variant];
+---
+<span
+  class:list={['brand-mark', `brand-mark--${variant}`, `brand-mark--surface-${surface}`, className]}
+  aria-hidden="true"
+>
+  <img
+    class="brand-mark__valley"
+    src={base + '/brand/' + assets.file + '-valley.svg'}
+    alt=""
+    width={assets.w}
+    height={assets.h}
+    decoding="async"
+  />
+  <img
+    class="brand-mark__night"
+    src={base + '/brand/' + assets.file + '-night.svg'}
+    alt=""
+    width={assets.w}
+    height={assets.h}
+    decoding="async"
+  />
+</span>

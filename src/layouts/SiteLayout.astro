@@ -3,6 +3,8 @@ import '../styles/site.css';
 import '../styles/article.css';
 import { ClientRouter } from 'astro:transitions';
 import ThemeMusic from '../components/ThemeMusic.astro';
+import BrandMark from '../components/BrandMark.astro';
+import '../styles/brand.css';
 import { themeMusic } from '../config/themeMusic';
 import { colorSchemeForScene } from '../config/colorSchemes';
 import { activeWelcome, type WelcomeEdition } from '../config/welcomeEditions';
@@ -29,7 +31,11 @@ const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href={base + '/favicon.ico'} />
+    <link rel="icon" type="image/svg+xml" href={base + '/favicon.svg'} />
+    <link rel="icon" href={base + '/favicon.ico'} sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href={base + '/favicon-32x32.png'} />
+    <link rel="apple-touch-icon" sizes="180x180" href={base + '/apple-touch-icon.png'} />
+    <meta name="theme-color" content="#103F43" />
     {review && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     {reading && <link rel="stylesheet" href={base + '/fonts/misans/misans.css'} />}
@@ -38,7 +44,9 @@ const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined
   <body>
     <div class="shell">
       <header class="site-header">
-        <a class="wordmark" href={base + '/welcome/' + (welcomeScene ? welcomeScene + '/' : '')} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>ROCKYOU</a>
+        <a class="wordmark wordmark--brand" href={base + '/welcome/' + (welcomeScene ? welcomeScene + '/' : '')} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>
+          <BrandMark variant="horizontal" />
+        </a>
         <div class="site-header-side">
           <nav class="site-nav" aria-label="栏目导航">
             <a href={base + '/home/' + scene + '/'} aria-current={current('/home/')}>首页</a>

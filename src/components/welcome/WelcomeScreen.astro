@@ -2,6 +2,7 @@
 import MagicTrail from './MagicTrail.astro';
 import PixelLandscape from './PixelLandscape.astro';
 import ThemeMusic from '../ThemeMusic.astro';
+import BrandMark from '../BrandMark.astro';
 import type { WelcomeId } from '../../config/welcome';
 import { colorSchemeForScene } from '../../config/colorSchemes';
 import { themeMusic } from '../../config/themeMusic';
@@ -19,7 +20,11 @@ const colorScheme = colorSchemeForScene[scene];
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href={base + '/favicon.ico'} />
+  <link rel="icon" type="image/svg+xml" href={base + '/favicon.svg'} />
+  <link rel="icon" href={base + '/favicon.ico'} sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href={base + '/favicon-32x32.png'} />
+  <link rel="apple-touch-icon" sizes="180x180" href={base + '/apple-touch-icon.png'} />
+  <meta name="theme-color" content="#162338" />
   {(review || replay) && <meta name="robots" content="noindex" />}
   <title>ROCKYOU · 欢迎</title>
   {!review && !replay && <script is:inline define:vars={{ homeUrl, welcomeKey }}>
@@ -36,7 +41,7 @@ const colorScheme = colorSchemeForScene[scene];
     <MagicTrail {scene} />
     <div class="shade" aria-hidden="true"></div>
     <div class="welcome-content">
-      <h1>ROCKYOU</h1>
+      <h1 class="welcome-brand" aria-label="ROCKYOU"><BrandMark variant="vertical" surface="dark" /></h1>
       <a class="enter" href={homeUrl} data-welcome-key={welcomeKey} data-music-transition>进入个人站</a>
     </div>
     {editions.length > 1 && (
@@ -58,7 +63,8 @@ const colorScheme = colorSchemeForScene[scene];
   .welcome { display: grid; place-items: center; position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; overflow: hidden; }
   .shade { position: absolute; inset: 0; background: var(--color-scene-overlay); pointer-events: none; }
   .welcome-content { position: relative; text-align: center; margin: 1.25rem; padding-bottom: 7vh; }
-  h1 { margin: 0 0 clamp(1.5rem, 6vh, 3.4rem); font: 900 clamp(3.5rem, 17vw, 12rem)/.85 var(--brand-font); letter-spacing: .015em; text-shadow: 0 .06em var(--color-scene-shadow), 0 .1em var(--color-enter-shadow); }
+  .welcome-brand { margin: 0 0 clamp(1.5rem, 6vh, 3.4rem); line-height: 0; }
+  .welcome-brand .brand-mark { margin-inline: auto; filter: drop-shadow(0 2px 12px var(--color-scene-shadow)); }
   a { color: inherit; }
   .enter { min-height: 44px; display: inline-flex; align-items: center; padding: .1rem 1.15rem; background: var(--color-enter-bg); border: 1px solid var(--color-enter-border); color: inherit; text-decoration: none; box-shadow: 4px 4px var(--color-enter-shadow); font-weight: 600; letter-spacing: .12em; }
   .enter:hover, .enter:focus-visible { color: var(--color-enter-hover-text); background: var(--color-enter-hover-bg); }
