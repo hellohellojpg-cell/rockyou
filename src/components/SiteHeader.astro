@@ -32,6 +32,7 @@ function target(key:string) {
         </select>
       </header>
 <script>
+  import { navigate } from 'astro:transitions/client';
   function frost() {
     document.querySelector('.site-header')?.classList.toggle('frost', scrollY > 12);
   }
@@ -43,7 +44,9 @@ function target(key:string) {
     if (select instanceof HTMLSelectElement && select.matches('.scenes')) {
       try { localStorage.setItem('rockyou-scene', select.selectedOptions[0].dataset.scene!); } catch {}
 
-      location.assign(select.value + location.search + location.hash);
+      const destination = select.value + location.search + location.hash;
+      if (document.body.hasAttribute('data-scene')) location.assign(destination);
+      else void navigate(destination);
     }
   });
   document.addEventListener('click', e => {

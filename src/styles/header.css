@@ -68,3 +68,5 @@ body[data-scene] .site-header.frost { background:#12222855; }
 @media(max-width:820px){
   body[data-scene]:has(.site-header) .music-player[data-music-player] { right:calc(2.8% + 98px); }
 }
+body[data-scene] .music-player[data-expanded=true] .music-panel { right:0; }
+body:has(.gallery) .site-header:not(.frost):not(:has(~ .shell .landscape)) { background:var(--paper); }

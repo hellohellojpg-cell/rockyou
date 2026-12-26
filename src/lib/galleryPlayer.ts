@@ -84,7 +84,6 @@ function setup() {
     }
     status.textContent = '';
     const src = tracks[version][quality];
-    if (!src) { media.removeAttribute('src'); status.textContent = '此版本待补'; return; }
     media.src = src;
     if (position) media.currentTime = position;
     follow(true);
