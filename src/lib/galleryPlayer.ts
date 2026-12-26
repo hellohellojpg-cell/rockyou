@@ -19,6 +19,7 @@ function setup() {
     gallery.classList.toggle('playing', playing);
     gallery.classList.toggle('dim', playing && media instanceof HTMLVideoElement);
     if (listen) {
+      listen.setAttribute('aria-pressed', String(playing));
       listen.querySelector('span')!.textContent = playing ? 'Ⅱ' : '▶';
       listen.lastChild!.textContent = playing ? '暂停摇滚版' : '试听摇滚版';
     }

@@ -1,7 +1,7 @@
 ---
 import BrandMark from '../../../components/BrandMark.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
-import { welcomeChoices } from '../../../config/welcomeEditions';
+import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
 import { sections, works, tracks, localDemo, mv } from '../../../config/gallery';
 import '../../../styles/gallery.css';
 
@@ -10,7 +10,8 @@ export function getStaticPaths() {
     [undefined, ...sections.flatMap(({id}) => [id,...works.map(w=>id+'/'+w.slug)])]
       .map(path => ({params:{scene,path}})));
 }
-const {scene,path} = Astro.params;
+const scene = Astro.params.scene as WelcomeEdition;
+const path = Astro.params.path;
 const base = import.meta.env.BASE_URL.replace(/\/$/,'');
 const root = base + '/music-cinema/'+scene+'/';
 const section = sections.find(s=>s.id===path?.split('/')[0]);
@@ -26,7 +27,7 @@ const first = works[0];
           <p>音乐与光影　／　01</p>
           <h1>{first.title}</h1>
           <div class="actions">
-            {tracks.rock.mp3 && <button data-listen><span>▶</span>试听摇滚版</button>}
+            {tracks.rock.mp3 && <button data-listen aria-pressed="false"><span>▶</span>试听摇滚版</button>}
             <a href={root+'film/'+first.slug+'/'}>观看 MV →</a>
           </div>
         </div>
