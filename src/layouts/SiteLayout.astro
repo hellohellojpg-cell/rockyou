@@ -7,14 +7,14 @@ import BrandMark from '../components/BrandMark.astro';
 import '../styles/brand.css';
 import { themeMusic } from '../config/themeMusic';
 import { colorSchemeForScene } from '../config/colorSchemes';
-import { activeWelcome, type WelcomeEdition } from '../config/welcomeEditions';
+import { welcomeChoices, activeWelcome, type WelcomeEdition } from '../config/welcomeEditions';
 interface Props {
   review?: boolean;
   welcomeScene?: WelcomeEdition;
   title?: string;
   reading?: boolean;
 }
-const { review = false, welcomeScene, title = 'ROCKYOU · 个人站', reading = false } = Astro.props;
+const { review = false, welcomeScene, title = 'ROCKYOU', reading = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const scene = welcomeScene ?? activeWelcome;
 const colorScheme = colorSchemeForScene[scene];
@@ -44,24 +44,49 @@ const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined
   <body>
     <div class="shell">
       <header class="site-header">
-        <a class="wordmark wordmark--brand" href={base + '/welcome/' + (welcomeScene ? welcomeScene + '/' : '')} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>
+        <a class="wordmark wordmark--brand" href={base + '/welcome/' + scene + '/'} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>
           <BrandMark variant="horizontal" />
         </a>
-        <div class="site-header-side">
-          <nav class="site-nav" aria-label="栏目导航">
-            <a href={base + '/home/' + scene + '/'} aria-current={current('/home/')}>首页</a>
-            <a href={base + '/articles/' + scene + '/'} aria-current={current('/articles/')}>文章</a>
-            <a href={base + '/updates/' + scene + '/'} aria-current={current('/updates/')}>更新</a>
-          </nav>
-          <span class="site-tagline">个人站</span>
-        </div>
+        <button class="nav-trigger" aria-expanded="false" aria-controls="sections">栏目 ☰</button>
+        <nav class="site-nav" id="sections" aria-label="栏目导航">
+          <a class="hand" href={base + '/welcome/' + scene + '/'} data-astro-reload data-music-transition>Welcome</a>
+          <a href={base + '/home/' + scene + '/'} aria-current={current('/home/')}>首页</a>
+          <a href={base + '/updates/' + scene + '/'} aria-current={current('/updates/')}>更新</a>
+          <a href={base + '/articles/' + scene + '/'} aria-current={current('/articles/')}>文字</a>
+          {['music','film'].map((kind,i) => <a href={base + '/music-cinema/' + scene + '/#' + kind}
+            aria-current={current('/music-cinema/' + scene + '/' + kind + '/')}>{i ? '光影' : '音乐'}</a>)}
+        </nav>
+        <select aria-label="切换主题" class="scenes">
+          {welcomeChoices.map(([key,name]) => <option value={base + path.replace('/'+scene+'/', '/'+key+'/')} selected={key===scene}>{name}</option>)}
+        </select>
       </header>
       <slot />
       <footer class="site-footer">
         <span class="wordmark">ROCKYOU</span>
-        <span>个人站</span>
+  
       </footer>
     </div>
     <ThemeMusic {...themeMusic[scene].inner} />
   </body>
 </html>
+
+<script>
+  function frost() {
+    document.querySelector('.site-header')?.classList.toggle('frost', scrollY > 12);
+  }
+  document.addEventListener('astro:page-load', frost);
+  window.addEventListener('scroll', frost, {passive:true});
+  frost();
+  document.addEventListener('change', e => {
+    const select = e.target;
+    if (select instanceof HTMLSelectElement && select.matches('.scenes'))
+      location.assign(select.value + location.search + location.hash);
+  });
+  document.addEventListener('click', e => {
+    const btn = document.querySelector('.nav-trigger');
+    btn?.setAttribute('aria-expanded', String(e.target === btn && btn.getAttribute('aria-expanded') !== 'true'));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelector('.nav-trigger')?.setAttribute('aria-expanded','false');
+  });
+</script>
