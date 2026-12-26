@@ -1,6 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import BrandMark from '../../components/BrandMark.astro';
 import { articleImageThemeForScene } from '../../config/articleThemes';
 import type { WelcomeEdition } from '../../config/welcomeEditions';
 import { formatEventDate } from '../../lib/dates';
@@ -64,6 +65,9 @@ const mediaStyle = Object.entries(media)
       </div>
       <footer class="article-end">
         <p class="article-endmark" aria-label="文章结束">— 完 —</p>
+        <div class="article-signature">
+          <BrandMark variant="signature" />
+        </div>
       </footer>
     </article>
     <nav class="article-foot" aria-label="文章导航">

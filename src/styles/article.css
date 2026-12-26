@@ -382,6 +382,12 @@
   text-indent: .4em;
 }
 
+.article-signature {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(1.1rem, 2.6vw, 1.9rem);
+}
+
 .article-foot {
   display: flex;
   flex-wrap: wrap;
