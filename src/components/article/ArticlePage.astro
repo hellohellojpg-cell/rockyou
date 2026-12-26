@@ -39,6 +39,8 @@ const mediaStyle = Object.entries(media)
             发布于 <time datetime={entry.data.publishedAt}>{entry.data.publishedAt}</time>
           </span>
         </div>
+        <h1>{entry.data.title}</h1>
+        {entry.data.subtitle && <p class="article-english-title">{entry.data.subtitle}</p>}
         {entry.data.eventDate && (
           <div class="article-event-date">
             <span class="event-label">{eventLabel}</span>
@@ -46,8 +48,6 @@ const mediaStyle = Object.entries(media)
             <span class="event-subtitle">{eventSubtitle}</span>
           </div>
         )}
-        <h1>{entry.data.title}</h1>
-        {entry.data.subtitle && <p class="article-english-title">{entry.data.subtitle}</p>}
         {cover && (
           <figure class="article-cover">
             <img
@@ -59,7 +59,6 @@ const mediaStyle = Object.entries(media)
             />
           </figure>
         )}
-        {entry.data.excerpt && <p class="article-excerpt">{entry.data.excerpt}</p>}
       </header>
       <div class="article-body" style={mediaStyle}>
         <Content />
