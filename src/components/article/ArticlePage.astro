@@ -4,6 +4,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import { articleImageThemeForScene } from '../../config/articleThemes';
 import type { WelcomeEdition } from '../../config/welcomeEditions';
 import { formatEventDate } from '../../lib/dates';
+import { mediaUrl } from '../../lib/media';
 import { articleDetailPath, articleIndexPath, homePath, updatesIndexPath } from '../../lib/paths';
 
 interface Props {
@@ -20,7 +21,7 @@ const cover = media.cover;
 const eventLabel = entry.data.eventLabel ?? '事件日期';
 const eventSubtitle = entry.data.eventSubtitle ?? 'EVENT DATE';
 const mediaStyle = Object.entries(media)
-  .map(([name, src]) => `--article-image-${name}: url("${base}${src}")`)
+  .map(([name, src]) => `--article-image-${name}: url("${mediaUrl(src)}")`)
   .join('; ');
 ---
 <SiteLayout
@@ -49,7 +50,7 @@ const mediaStyle = Object.entries(media)
         {cover && (
           <figure class="article-cover">
             <img
-              src={base + cover}
+              src={mediaUrl(cover)}
               alt={entry.data.coverAlt ?? ''}
               width="1600"
               height="900"

@@ -1,6 +1,6 @@
 # ROCKYOU
 
-个人站的 Astro 工作区。正式站点位于 <https://rockyou.cn/>（根路径）；旧 `/rockyou/` 页面地址会跳转到新的根路径。欢迎页及首页支持按主题配套，默认使用云谷遗迹。
+个人站的 Astro 工作区。正式站点位于 <https://rockyou.cn/>（根路径）。欢迎页及首页支持按主题配套，默认使用云谷遗迹。
 
 - `src/config/exhibits.ts` 保存布展配置与图片登记。主题与首页的对应关系由 `src/config/welcomeEditions.ts` 管理。
 - `src/config/updates.ts` 是更新日志的权威数据源：个人文章不会自动进入这里。首页只展示最新两条，更早的记录按年份归档。
@@ -13,6 +13,7 @@
 - `src/pages/review/` 提供阶段验收页面。
 - `public/images/` 保存首页临时图片。现有参考图来自首页概念图。换用独立图片时，在布展配置登记文件名即可，crop 字段只用于现有参考图。
 - `public/fonts/misans/` 保存文章阅读页使用的 MiSans VF 网页字体，来源与许可见该目录的 `NOTICE.txt`。
+- `public/audio/` 与 `public/images/` 中的媒体默认同源发布；构建时设置 `PUBLIC_MEDIA_BASE` 可切换媒体基础地址（例如 `https://media.rockyou.cn/`），留空则回退到站点同源资源。背景音乐、主题/展陈图片和文章配图统一经 `src/lib/media.ts` 生成地址；字体与 favicon 继续由站点自身发布。
 
 从工程目录运行 `npm ci` 和 `npm run dev`。访问终端显示的本地地址，在 `/review/rock/` 和 `/review/music/` 之间切换。运行 `npm run build` 可生成 `dist/`。
 

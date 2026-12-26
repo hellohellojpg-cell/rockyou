@@ -3,6 +3,7 @@ import MagicTrail from './MagicTrail.astro';
 import ThemeMusic from '../ThemeMusic.astro';
 import { themeMusic } from '../../config/themeMusic';
 import { colorSchemeForScene } from '../../config/colorSchemes';
+import { mediaUrl } from '../../lib/media';
 import '../../styles/themes.css';
 
 interface Props {
@@ -33,7 +34,7 @@ const colorScheme = colorSchemeForScene[scene];
 </head>
 <body data-scene="valley">
   <main class="welcome">
-    <img class="landscape" src={base + '/images/themes/cloud-valley/welcome.webp'} alt="" fetchpriority="high" />
+    <img class="landscape" src={mediaUrl('/images/themes/cloud-valley/welcome.webp')} alt="" fetchpriority="high" />
     <div class="shade" aria-hidden="true"></div>
     <MagicTrail {scene} />
     <div class="welcome-content">
