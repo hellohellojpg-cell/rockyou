@@ -7,11 +7,16 @@ export const sections = [
 export const works = [
   { slug:'feng', title:'风还是那阵风', music:'摇滚版 · 民谣版', film:'摇滚版 MV' }
 ];
-export const localDemo = import.meta.env.PUBLIC_IC_DEMO === '1' && !import.meta.env.PUBLIC_MEDIA_BASE;
-const source = (path?: string) => path ? mediaUrl(path) : '';
+// Interim sleeves from the approved archive frames. Replace cover URLs independently.
+function track(id: string, cover: string) {
+  return {
+    mp3: mediaUrl('/audio/works/feng/feng-'+id+'.mp3'),
+    wav: mediaUrl('/audio/works/feng/feng-'+id+'.wav'),
+    cover, temporaryCover: true,
+  };
+}
 export const tracks = {
-  rock: { mp3: localDemo ? '/demo/rock.mp3' : source(import.meta.env.PUBLIC_FENG_ROCK), wav:source(import.meta.env.PUBLIC_FENG_ROCK_WAV) },
-  folk: { mp3: localDemo ? '/demo/folk.mp3' : source(import.meta.env.PUBLIC_FENG_FOLK), wav:source(import.meta.env.PUBLIC_FENG_FOLK_WAV) }
+  rock: track('rock','/gallery/6.webp'),
+  folk: track('folk','/gallery/8.webp'),
 };
-const movie = import.meta.env.PUBLIC_FENG_MV;
-export const mv = movie?.endsWith('/feng_rock_mv_v3.mp4') ? source(movie) : '';
+export const mv = mediaUrl('/video/works/feng/feng-rock-mv-v3.mp4');

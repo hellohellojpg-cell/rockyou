@@ -87,3 +87,23 @@ body:has(.landscape) .site-header { margin-bottom:calc(-1 * clamp(54px,4vw,68px)
   .landscape { min-height:390px; }
   .caption h1 { font-size:48px; }
 }
+
+.sleeve span { overflow:hidden; }
+.sleeve img { width:100%; height:100%; object-fit:cover; object-position:36% center; }
+.sleeve:has(img[src$="8.webp"]) img { object-position:50% center; }
+.sleeve span:after { content:""; position:absolute; inset:0; box-shadow:inset 4px 0 6px #0005,inset 7px 0 3px #fff2; }
+.notes { display:flex; align-items:center; justify-content:space-between; gap:2em; border-top:1px solid #8886; padding:2em 0; }
+.notes h2 { font-size:1.6em; }
+.notes p + p { margin-top:1em; }
+.notes > div { flex:1; border-left:1px solid #8886; padding-left:2em; }
+.lyrics { margin:1em 0; }
+.lyrics summary { cursor:pointer; padding:.6em 0; }
+.lyrics > div { max-height:14em; overflow-y:auto; overscroll-behavior:contain; white-space:pre-wrap; line-height:2; }
+.lyrics button { display:block; text-align:left; padding:.35em 0; opacity:.65; }
+.lyrics button:hover,.lyrics [aria-current] { opacity:1; font-weight:bold; }
+.collection video { height:72svh; object-fit:contain; }
+@media(max-width:760px) {
+  .notes { display:grid; gap:1em; }
+  .notes > div { padding-left:1em; }
+  .notes .brand-mark { justify-self:end; }
+}

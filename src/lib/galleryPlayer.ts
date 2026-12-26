@@ -30,12 +30,51 @@ function setup() {
       if (error.name !== 'AbortError') status.textContent = '无法播放，请检查媒体连接';
     });
   }
-  function load() {
+  const cover = gallery.querySelector<HTMLImageElement>('[data-cover]');
+  const original = gallery.querySelector<HTMLElement>('[data-original]');
+  const panes = gallery.querySelectorAll<HTMLElement>('[data-lyrics]');
+  let lines: HTMLElement[] = [];
+  let current: HTMLElement | undefined;
+  function follow(force = false) {
+    if (!media) return;
+    const next = lines.findLast(line => Number(line.dataset.time) <= media.currentTime);
+    if (!force && next === current) return;
+    current?.removeAttribute('aria-current');
+    current = next;
+    if (!next) return;
+    next.setAttribute('aria-current','true');
+    const pane = next.parentElement!;
+    pane.scrollTop += next.getBoundingClientRect().top - pane.getBoundingClientRect().top
+      - (pane.clientHeight - next.offsetHeight)/2;
+  }
+  media?.addEventListener('timeupdate', () => follow(), {signal});
+  gallery.querySelector('.lyrics')?.addEventListener('toggle', () => follow(true), {signal});
+  panes.forEach(pane => pane.addEventListener('click', e => {
+    if (media && e.target instanceof HTMLButtonElement) {
+      media.currentTime = Number(e.target.dataset.time);
+      if (media.readyState === 0) start();
+      follow(true);
+    }
+  }, {signal}));
+  function load(keepTime = false) {
+    if (cover) cover.src = tracks[version].cover;
+    if (original) {
+      lines = [];
+      panes.forEach(pane => {
+        pane.hidden = pane.dataset.lyrics !== version;
+        if (!pane.hidden) {
+          lines = Array.from(pane.querySelectorAll<HTMLElement>('[data-time]'));
+          if (!keepTime) pane.scrollTop = 0;
+        }
+      });
+      original.hidden = lines.length > 0;
+    }
     versions.forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.version === version));
       b.disabled = !tracks[b.dataset.version!].mp3;
     });
     if (!(media instanceof HTMLAudioElement)) return;
+    const position = keepTime ? media.currentTime : 0;
     const resume = !media.paused;
     media.pause();
     if (!tracks[version][quality]) quality = 'mp3';
@@ -47,6 +86,8 @@ function setup() {
     const src = tracks[version][quality];
     if (!src) { media.removeAttribute('src'); status.textContent = '此版本待补'; return; }
     media.src = src;
+    if (position) media.currentTime = position;
+    follow(true);
     if (resume) start();
   }
   load();
@@ -60,7 +101,7 @@ function setup() {
   }, {signal}));
   format?.addEventListener('click', () => {
     quality = quality === 'mp3' ? 'wav' : 'mp3';
-    load();
+    load(true);
   }, {signal});
   listen?.addEventListener('click', () => media?.paused ? start() : media?.pause(), {signal});
   gallery.querySelector('[data-share]')?.addEventListener('click', async () => {
