@@ -1,0 +1,60 @@
+---
+import BrandMark from './BrandMark.astro';
+import { welcomeChoices, type WelcomeEdition } from '../config/welcomeEditions';
+import '../styles/header.css';
+interface Props { scene:WelcomeEdition; welcome?:boolean }
+const {scene,welcome=false}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const path=Astro.url.pathname.slice(base.length);
+const current = (prefix:string) => path.startsWith(prefix) ? 'page' : undefined;
+function target(key:string) {
+  if (path.startsWith('/review/')) return base+'/home/'+key+'/';
+  if (welcome) return base+'/welcome/'+key+'/';
+  if (path.includes('/'+scene+'/')) return base+path.replace('/'+scene+'/', '/'+key+'/');
+  return base+path+key+'/';
+}
+---
+      <header class="site-header">
+        {!welcome && <>
+        <a class="wordmark wordmark--brand" href={base + '/welcome/' + scene + '/'} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>
+          <BrandMark variant="horizontal" />
+        </a>
+        <button class="nav-trigger" aria-expanded="false" aria-controls="sections">栏目 ☰</button>
+        <nav class="site-nav" id="sections" aria-label="栏目导航">
+          <a class="hand" href={base + '/welcome/' + scene + '/'} data-astro-reload data-music-transition>Welcome</a>
+          <a href={base + '/home/' + scene + '/'} aria-current={current('/home/')}>首页</a>
+          <a href={base + '/updates/' + scene + '/'} aria-current={current('/updates/')}>更新</a>
+          <a href={base + '/articles/' + scene + '/'} aria-current={current('/articles/')}>文字</a>
+          {['music','film'].map((kind,i) => <a href={base + '/music-cinema/' + scene + '/#' + kind}
+            aria-current={current('/music-cinema/' + scene + '/' + kind + '/')}>{i ? '光影' : '音乐'}</a>)}
+        </nav></>}
+        <select aria-label="切换主题" class="scenes">
+          {welcomeChoices.map(([key,name]) => <option data-scene={key} value={target(key)} selected={key===scene}>{name}</option>)}
+        </select>
+      </header>
+<script>
+  import { navigate } from 'astro:transitions/client';
+  function frost() {
+    document.querySelector('.site-header')?.classList.toggle('frost', scrollY > 12);
+  }
+  document.addEventListener('astro:page-load', frost);
+  window.addEventListener('scroll', frost, {passive:true});
+  frost();
+  document.addEventListener('change', e => {
+    const select = e.target;
+    if (select instanceof HTMLSelectElement && select.matches('.scenes')) {
+      try { localStorage.setItem('rockyou-scene', select.selectedOptions[0].dataset.scene!); } catch {}
+
+      const destination = select.value + location.search + location.hash;
+      if (document.body.hasAttribute('data-scene')) location.assign(destination);
+      else void navigate(destination);
+    }
+  });
+  document.addEventListener('click', e => {
+    const btn = document.querySelector('.nav-trigger');
+    btn?.setAttribute('aria-expanded', String(e.target === btn && btn.getAttribute('aria-expanded') !== 'true'));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelector('.nav-trigger')?.setAttribute('aria-expanded','false');
+  });
+</script>

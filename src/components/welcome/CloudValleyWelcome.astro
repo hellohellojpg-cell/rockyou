@@ -1,5 +1,6 @@
 ---
 import MagicTrail from './MagicTrail.astro';
+import SiteHeader from '../SiteHeader.astro';
 import ThemeMusic from '../ThemeMusic.astro';
 import BrandMark from '../BrandMark.astro';
 import { themeMusic } from '../../config/themeMusic';
@@ -15,7 +16,7 @@ interface Props {
 }
 const { scene, review = false, replay = false, editions = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const homeUrl = base + '/home/' + (review ? scene + '/' : '');
+const homeUrl = base + '/home/' + scene + '/';
 const welcomeKey = 'rockyou-welcome-seen:' + base;
 const colorScheme = colorSchemeForScene[scene];
 ---
@@ -33,11 +34,15 @@ const colorScheme = colorSchemeForScene[scene];
   <title>ROCKYOU · 欢迎</title>
   {!review && !replay && <script is:inline define:vars={{ homeUrl, welcomeKey }}>
     try {
-      if (localStorage.getItem(welcomeKey) === '1') location.replace(homeUrl);
+      const saved = localStorage.getItem('rockyou-scene');
+      const scene = ['valley','moon','dusk'].includes(saved) ? saved : 'valley';
+      if (localStorage.getItem(welcomeKey) === '1') location.replace('/home/'+scene+'/');
+      else if (scene !== 'valley') location.replace('/welcome/'+scene+'/');
     } catch { /* The entrance remains available. */ }
   </script>}
 </head>
 <body data-scene="valley">
+  <SiteHeader {scene} welcome />
   <main class="welcome">
     <img class="landscape" src={mediaUrl('/images/themes/cloud-valley/welcome.webp')} alt="" fetchpriority="high" />
     <div class="shade" aria-hidden="true"></div>
@@ -48,13 +53,6 @@ const colorScheme = colorSchemeForScene[scene];
       <p>风穿过遗迹，路仍向远方。</p>
       <a class="enter" href={homeUrl} data-welcome-key={welcomeKey} data-music-transition>进入个人站</a>
     </div>
-    {editions.length > 1 && (
-      <nav class="scene-links" aria-label="欢迎场景">
-        {editions.map(([id, name]) => (
-          <a href={base + '/welcome/' + id + '/'} aria-current={scene === id ? 'page' : undefined}>{name}</a>
-        ))}
-      </nav>
-    )}
     <ThemeMusic {...themeMusic[scene].welcome} />
   </main>
 </body>
@@ -123,27 +121,6 @@ const colorScheme = colorSchemeForScene[scene];
   }
   .enter:hover, .enter:focus-visible { background: var(--color-enter-hover-bg); color: var(--color-enter-hover-text); }
   a:focus-visible { outline: 2px solid var(--color-on-image); outline-offset: 4px; }
-  .scene-links {
-    position: absolute;
-    inset-inline: 0;
-    bottom: max(1.2rem, env(safe-area-inset-bottom));
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .35rem .6rem;
-    padding-inline: 1rem;
-  }
-  .scene-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: .75rem;
-    background: var(--color-scene-link-bg);
-    border: 1px solid var(--color-scene-link-border);
-    font-size: .875rem;
-  }
-  .scene-links a:hover { background: var(--color-enter-hover-bg); color: var(--color-enter-hover-text); }
-  .scene-links a[aria-current] { background: var(--color-scene-link-current-bg); color: var(--color-scene-link-current-text); border-color: var(--color-scene-link-current-bg); }
   @media (max-width: 40rem) {
     .landscape { object-position: 38% center; }
     .welcome-content { padding-top: 13vh; }

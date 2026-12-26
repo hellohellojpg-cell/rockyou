@@ -3,7 +3,7 @@ import '../styles/site.css';
 import '../styles/article.css';
 import { ClientRouter } from 'astro:transitions';
 import ThemeMusic from '../components/ThemeMusic.astro';
-import BrandMark from '../components/BrandMark.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import '../styles/brand.css';
 import { themeMusic } from '../config/themeMusic';
 import { colorSchemeForScene } from '../config/colorSchemes';
@@ -14,12 +14,10 @@ interface Props {
   title?: string;
   reading?: boolean;
 }
-const { review = false, welcomeScene, title = 'ROCKYOU · 个人站', reading = false } = Astro.props;
+const { review = false, welcomeScene, title = 'ROCKYOU', reading = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const scene = welcomeScene ?? activeWelcome;
 const colorScheme = colorSchemeForScene[scene];
-const path = Astro.url.pathname.slice(base.length);
-const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined;
 ---
 <!doctype html>
 <html
@@ -39,27 +37,15 @@ const current = (prefix: string) => path.startsWith(prefix) ? 'page' : undefined
     {review && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     {reading && <link rel="stylesheet" href={base + '/fonts/misans/misans.css'} />}
-    {(reading || scene === 'valley') && <ClientRouter /> }
+    <ClientRouter />
   </head>
   <body>
+    <SiteHeader {scene} />
     <div class="shell">
-      <header class="site-header">
-        <a class="wordmark wordmark--brand" href={base + '/welcome/' + (welcomeScene ? welcomeScene + '/' : '')} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>
-          <BrandMark variant="horizontal" />
-        </a>
-        <div class="site-header-side">
-          <nav class="site-nav" aria-label="栏目导航">
-            <a href={base + '/home/' + scene + '/'} aria-current={current('/home/')}>首页</a>
-            <a href={base + '/articles/' + scene + '/'} aria-current={current('/articles/')}>文章</a>
-            <a href={base + '/updates/' + scene + '/'} aria-current={current('/updates/')}>更新</a>
-          </nav>
-          <span class="site-tagline">个人站</span>
-        </div>
-      </header>
       <slot />
       <footer class="site-footer">
         <span class="wordmark">ROCKYOU</span>
-        <span>个人站</span>
+
       </footer>
     </div>
     <ThemeMusic {...themeMusic[scene].inner} />

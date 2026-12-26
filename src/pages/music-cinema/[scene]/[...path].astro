@@ -1,0 +1,104 @@
+---
+import BrandMark from '../../../components/BrandMark.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
+import { sections, works, tracks, mv } from '../../../config/gallery';
+import '../../../styles/gallery.css';
+import original from '../../../lyrics/feng.txt?raw';
+const lyrics = import.meta.glob('../../../lyrics/*.lrc', { query:'?raw', import:'default', eager:true });
+const timed = Object.entries(lyrics).map(([file,raw])=>({
+  version:file.split('/').pop()!.split('.')[0],
+  lines:String(raw).split(/\r?\n/).flatMap(line=>{
+    const m=line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
+    return m && m[3] ? [{time:Number(m[1])*60+Number(m[2]), text:m[3]}] : [];
+  })
+}));
+
+export function getStaticPaths() {
+  return welcomeChoices.flatMap(([scene]) =>
+    [undefined, ...sections.flatMap(({id}) => [id,...works.map(w=>id+'/'+w.slug)])]
+      .map(path => ({params:{scene,path}})));
+}
+const scene = Astro.params.scene as WelcomeEdition;
+const path = Astro.params.path;
+const base = import.meta.env.BASE_URL.replace(/\/$/,'');
+const root = base + '/music-cinema/'+scene+'/';
+const section = sections.find(s=>s.id===path?.split('/')[0]);
+const work = works.find(w=>w.slug===path?.split('/')[1]);
+const first = works[0];
+---
+<SiteLayout welcomeScene={scene} reading title={(work?.title ?? section?.name ?? '音乐与光影')+' · ROCKYOU'}>
+  <main class="gallery">
+    {!section ? <>
+      <section class="landscape">
+        <img src={base+'/gallery/5.webp'} alt="雾谷高架桥下，行者迎着阳光" fetchpriority="high" />
+        <div class="caption">
+          <p>音乐与光影　／　01</p>
+          <h1>{first.title}</h1>
+          <div class="actions">
+            {tracks.rock.mp3 && <button data-listen aria-pressed="false"><span>▶</span>试听摇滚版</button>}
+            <a href={root+'film/'+first.slug+'/'}>观看 MV →</a>
+          </div>
+        </div>
+      </section>
+      <section class="archive">
+        <h2>作品档案</h2>
+        {sections.map(({id,name,frames},i) =>
+          <div class="strip" id={id}>
+            <h3>0{i+1}<small> ／ {name}</small></h3>
+            <div class="titles">{works.map(w=><a href={root+id+'/'+w.slug+'/'}>{w.title}<small>{w[id]}</small></a>)}</div>
+            <a class="frames" href={root+id+'/'} aria-label={'进入'+name+'列表'}>
+              {frames.map(n=><span><img src={base+'/gallery/'+n+'.webp'} alt="" width="820" height="410" /></span>)}
+              <b>→</b>
+            </a>
+          </div>)}
+      </section>
+    </> : <section class="collection">
+      <a href={root+'#'+section.id}>← 音乐与光影</a>
+      {!work && <><h1>{section.name}</h1>
+        {works.map(w=><a class="entry" href={root+section.id+'/'+w.slug+'/'}>{w.title}　{w[section.id]} →</a>)}</>}
+      {work && section.id==='music' && <div class="record">
+        <div class="sleeve"><div class="vinyl"></div><span><img data-cover alt="风还是那阵风唱片封面" /></span></div>
+        <div>
+          <h1>{work.title}</h1>
+          <div class="versions">
+            <button data-version="rock">摇滚版</button>
+            <button data-version="folk">民谣版</button>
+          </div>
+          <audio data-work controls preload="none" />
+          <button data-format hidden>切换 WAV</button>
+          <button data-share>复制分享链接</button>
+          <details class="lyrics" open>
+            <summary>歌词</summary>
+            <button data-lyric-mode hidden>查看原文</button>
+            {timed.map(({version,lines})=><div hidden data-lyrics={version}>
+              {lines.map(line=><button data-time={line.time}>{line.text}</button>)}
+            </div>)}
+            <div data-original>{original}</div>
+          </details>
+          <a class="entry" href={root+'film/'+work.slug+'/'}>观看 MV →</a>
+
+        </div>
+      </div>}
+      {work && section.id==='music' && <section class="notes">
+        <h2>创作手记</h2>
+        <div><p>开始听的时候，摇滚版辨识度高，<br/>觉得很好听，身子也在跟着晃。</p>
+        <p>后面再听民谣版，故事性更强，<br/>各种细节处理得很到位，<br/>有种人生过目的感觉。</p></div>
+        <BrandMark variant="signature" />
+      </section>}
+      {work && section.id==='film' && <>
+        <video data-work controls playsinline preload="none" src={mv}></video>
+        <h1>{work.title}</h1>
+        <p>摇滚版 MV　<button data-share>复制分享链接</button></p>
+        <a class="entry" href={root+'music/'+work.slug+'/'}>回到音乐作品 →</a>
+      </>}
+    </section>}
+    {!section && tracks.rock.mp3 && <audio data-work preload="none" />}
+    <div data-tracks={JSON.stringify(tracks)} role="status"></div>
+
+  </main>
+</SiteLayout>
+
+<script>
+  import '../../../lib/galleryPlayer';
+</script>
