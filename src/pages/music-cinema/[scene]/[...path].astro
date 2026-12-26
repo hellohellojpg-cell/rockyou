@@ -1,0 +1,51 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { welcomeChoices } from '../../../config/welcomeEditions';
+import { sections, works, tracks } from '../../../config/gallery';
+import '../../../styles/gallery.css';
+
+export function getStaticPaths() {
+  return welcomeChoices.flatMap(([scene]) =>
+    [undefined, ...sections.flatMap(({id}) => [id,...works.map(w=>id+'/'+w.slug)])]
+      .map(path => ({params:{scene,path}})));
+}
+const {scene,path} = Astro.params;
+const base = import.meta.env.BASE_URL.replace(/\/$/,'');
+const root = base + '/music-cinema/'+scene+'/';
+const section = sections.find(s=>s.id===path?.split('/')[0]);
+const work = works.find(w=>w.slug===path?.split('/')[1]);
+const first = works[0];
+---
+<SiteLayout welcomeScene={scene} reading title={(work?.title ?? section?.name ?? '音乐与光影')+' · ROCKYOU'}>
+  <main class="gallery">
+    {!section ? <>
+      <section class="landscape">
+        <img src={base+'/gallery/5.webp'} alt="雾谷高架桥下，行者迎着阳光" fetchpriority="high" />
+        <div class="caption">
+          <p>音乐与光影　／　01</p>
+          <h1>{first.title}</h1>
+          <div class="actions">
+            {tracks.rock.mp3 && <button data-listen><span>▶</span>试听摇滚版</button>}
+            <a href={root+'film/'+first.slug+'/'}>观看 MV →</a>
+          </div>
+        </div>
+      </section>
+      <section class="archive">
+        <h2>作品档案</h2>
+        {sections.map(({id,name,frames},i) =>
+          <div class="strip" id={id}>
+            <h3>0{i+1}<small> ／ {name}</small></h3>
+            <div class="titles">{works.map(w=><a href={root+id+'/'+w.slug+'/'}>{w.title}<small>{w[id]}</small></a>)}</div>
+            <a class="frames" href={root+id+'/'} aria-label={'进入'+name+'列表'}>
+              {frames.map(n=><span><img src={base+'/gallery/'+n+'.webp'} alt="" width="820" height="410" /></span>)}
+              <b>→</b>
+            </a>
+          </div>)}
+      </section>
+    </> : <section class="collection">
+      <a href={root+'#'+section.id}>← 音乐与光影</a>
+      {!work && <><h1>{section.name}</h1>
+        {works.map(w=><a class="entry" href={root+section.id+'/'+w.slug+'/'}>{w.title}　{w[section.id]} →</a>)}</>}
+    </section>}
+  </main>
+</SiteLayout>
