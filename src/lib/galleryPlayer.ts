@@ -32,6 +32,7 @@ function setup() {
   }
   const cover = gallery.querySelector<HTMLImageElement>('[data-cover]');
   const original = gallery.querySelector<HTMLElement>('[data-original]');
+  const mode = gallery.querySelector<HTMLButtonElement>('[data-lyric-mode]');
   const panes = gallery.querySelectorAll<HTMLElement>('[data-lyrics]');
   let lines: HTMLElement[] = [];
   let current: HTMLElement | undefined;
@@ -56,9 +57,16 @@ function setup() {
       follow(true);
     }
   }, {signal}));
+  mode?.addEventListener('click', () => {
+    if (!original) return;
+    original.hidden = !original.hidden;
+    mode.textContent = original.hidden ? '查看原文' : '跟随播放';
+    panes.forEach(pane => { pane.hidden = !original.hidden || pane.dataset.lyrics !== version; });
+    if (original.hidden) follow(true);
+  }, {signal});
   function load(keepTime = false) {
     if (cover) cover.src = tracks[version].cover;
-    if (original) {
+    if (original && mode && !keepTime) {
       lines = [];
       panes.forEach(pane => {
         pane.hidden = pane.dataset.lyrics !== version;
@@ -68,6 +76,8 @@ function setup() {
         }
       });
       original.hidden = lines.length > 0;
+      mode.hidden = !original.hidden;
+      mode.textContent = '查看原文';
     }
     versions.forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.version === version));

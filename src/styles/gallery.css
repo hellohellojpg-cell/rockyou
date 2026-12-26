@@ -109,3 +109,5 @@ body:has(.landscape) .site-header { margin-bottom:calc(-1 * clamp(54px,4vw,68px)
 }
 body:has(.gallery) { background:var(--paper); color:inherit; }
 html:has(.gallery) .shell { width:100%; }
+.lyrics { position:relative; }
+.lyrics [data-lyric-mode] { position:absolute; right:0; top:0; font-size:.9em; }

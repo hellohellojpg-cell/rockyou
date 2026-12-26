@@ -70,6 +70,7 @@ const first = works[0];
           <button data-share>复制分享链接</button>
           <details class="lyrics" open>
             <summary>歌词</summary>
+            <button data-lyric-mode hidden>查看原文</button>
             {timed.map(({version,lines})=><div hidden data-lyrics={version}>
               {lines.map(line=><button data-time={line.time}>{line.text}</button>)}
             </div>)}
