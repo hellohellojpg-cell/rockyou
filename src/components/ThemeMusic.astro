@@ -129,6 +129,7 @@ const controllers = new WeakMap<HTMLElement, {
 const DEFAULT_VOLUME = 0.5;
 const DEFAULT_FADE_IN_MS = 2500;
 const FADE_OUT_MS = 800;
+const AUTO_COLLAPSE_MS = 3000;
 const preloadedTracks = new Set<string>();
 
 function clampVolume(value: number) {
@@ -154,6 +155,7 @@ function initializeMusic() {
     let playRequest = 0;
     let navigating = false;
     let loading = false;
+    let autoCollapseTimer = 0;
 
     function read(storage: Storage, name: string) {
       try { return storage.getItem(name); } catch { return null; }
@@ -178,9 +180,31 @@ function initializeMusic() {
       fab.setAttribute('aria-label', prompt ? '播放背景音乐' : expanded ? '收起音乐控制' : '展开音乐控制');
     }
 
+    function clearAutoCollapse() {
+      if (autoCollapseTimer) {
+        window.clearTimeout(autoCollapseTimer);
+        autoCollapseTimer = 0;
+      }
+    }
+
+    function scheduleAutoCollapse() {
+      clearAutoCollapse();
+      if (player.dataset.expanded !== 'true') return;
+      autoCollapseTimer = window.setTimeout(() => {
+        autoCollapseTimer = 0;
+        if (player.dataset.expanded === 'true') setExpanded(false);
+      }, AUTO_COLLAPSE_MS);
+    }
+
+    function noteActivity() {
+      if (player.dataset.expanded === 'true') scheduleAutoCollapse();
+    }
+
     function setExpanded(expanded: boolean) {
       player.dataset.expanded = String(expanded);
       updateFab();
+      if (expanded) scheduleAutoCollapse();
+      else clearAutoCollapse();
     }
 
     function update() {
@@ -190,7 +214,7 @@ function initializeMusic() {
       toggle.setAttribute('aria-label', busy ? '正在加载背景音乐' : playing ? '暂停背景音乐' : '播放背景音乐');
       label.textContent = busy ? '加载音乐' : playing ? '暂停音乐' : '播放音乐';
       player.dataset.musicState = busy ? 'loading' : playing ? 'playing' : pausedByUser() ? 'paused' : 'prompt';
-      if (player.dataset.musicState === 'prompt') player.dataset.expanded = 'false';
+      if (player.dataset.musicState === 'prompt' && player.dataset.expanded === 'true') setExpanded(false);
       updateFab();
     }
 
@@ -315,6 +339,11 @@ function initializeMusic() {
       audio.volume = volume;
       write(localStorage, key + ':volume', String(volume));
     });
+    player.addEventListener('pointerdown', noteActivity);
+    player.addEventListener('pointermove', noteActivity);
+    player.addEventListener('input', noteActivity);
+    player.addEventListener('keydown', noteActivity);
+    player.addEventListener('focusin', noteActivity);
 
     function handleDocumentClick(event: MouseEvent) {
       const target = event.target as Element | null;
