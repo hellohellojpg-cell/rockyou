@@ -34,7 +34,7 @@ const link = entry.link ? updateLinkPath(entry.link, scene) : undefined;
       {entry.note ? (
         <UpdateNote />
       ) : (
-        entry.body?.map((paragraph) => <p>{paragraph}</p>)
+        entry.body?.map((paragraph, i, body) => <p>{entry.emphasizeLast && i === body.length - 1 ? <strong>{paragraph}</strong> : paragraph}</p>)
       )}
       {link && (
         <p class="update-detail-link">
