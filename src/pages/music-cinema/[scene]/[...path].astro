@@ -31,6 +31,7 @@ const first = works[0];
   <main class="gallery">
     {!section ? <>
       <section class="landscape">
+        {sections.map(({id}) => <span class="section-entry" id={id} aria-hidden="true"></span>)}
         <img src={base+'/gallery/5.webp'} alt="雾谷高架桥下，行者迎着阳光" fetchpriority="high" />
         <img class="film-frame" src={base+'/gallery/world-frame.webp'} alt="世界的取景框，行者站在山巅巨幕前远望群山" />
         <div class="caption">
@@ -45,7 +46,7 @@ const first = works[0];
       <section class="archive">
         <h2>作品档案</h2>
         {sections.map(({id,name,frames},i) =>
-          <div class="strip" id={id}>
+          <div class="strip" data-section={id}>
             <h3>0{i+1}<small> ／ {name}</small></h3>
             <div class="titles">{works.map(w=><a href={root+id+'/'+w.slug+'/'}>{w.title}<small>{w[id]}</small></a>)}</div>
             <a class="frames" href={root+id+'/'} aria-label={'进入'+name+'列表'}>

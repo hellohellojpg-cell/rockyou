@@ -1,4 +1,4 @@
-html { scroll-padding-top: 68px; }
+html { --header-clearance:68px; --frost-start:13px; scroll-padding-top:var(--header-clearance); }
 body > header.site-header {
   position: sticky; top: 0; z-index: 20; height: clamp(54px,4vw,68px);
   padding: 0 2.8%; flex-wrap: nowrap; white-space: nowrap;
