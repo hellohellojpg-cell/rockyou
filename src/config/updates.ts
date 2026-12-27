@@ -25,6 +25,7 @@ export interface UpdateEntry {
   note?: UpdateNoteContent;
   link?: UpdateLink;
   legacy?: boolean;
+  emphasizeLast?: boolean;
 }
 
 export const updateNote: UpdateNoteContent = {
@@ -47,6 +48,20 @@ export const updateNote: UpdateNoteContent = {
  * 云谷遗迹更新说明来自 de56290（2026-12-22），原文保留在 updateNote 中。
  */
 export const updateEntries: ReadonlyArray<UpdateEntry> = [
+  {
+    slug: 'music-and-navigation',
+    date: '2026-12-27',
+    title: '音乐与导航精修',
+    category: '站点',
+    summary: '经过3天的开发，又把网站的版面重新精修了一遍，主要是音乐板块和全站导航。',
+    body: [
+      '现在网站的基本架构已经比较完整了，手机端的适配也越来越好了。',
+      '后续还有好多好多想法等着去实现。',
+      '慢慢折腾，慢慢完善。',
+      '先解决有没有，再考虑好不好。',
+    ],
+    emphasizeLast: true,
+  },
   {
     slug: 'article-reading-system',
     date: '2026-12-25',

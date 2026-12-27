@@ -1,3 +1,4 @@
+import waves from './feng-wave.json';
 import { mediaUrl } from '../lib/media';
 
 export const sections = [
@@ -7,16 +8,15 @@ export const sections = [
 export const works = [
   { slug:'feng', title:'风还是那阵风', music:'摇滚版 · 民谣版', film:'摇滚版 MV' }
 ];
-// Interim sleeves from the approved archive frames. Replace cover URLs independently.
-function track(id: string, cover: string) {
+function track(id: keyof typeof waves, duration: number) {
   return {
     mp3: mediaUrl('/audio/works/feng/feng-'+id+'.mp3'),
     wav: mediaUrl('/audio/works/feng/feng-'+id+'.wav'),
-    cover, temporaryCover: true,
+    duration, wave: waves[id],
   };
 }
 export const tracks = {
-  rock: track('rock','/gallery/6.webp'),
-  folk: track('folk','/gallery/8.webp'),
+  rock: track('rock',318.52),
+  folk: track('folk',328),
 };
 export const mv = mediaUrl('/video/works/feng/feng-rock-mv-v3.mp4');
