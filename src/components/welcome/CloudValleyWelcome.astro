@@ -1,4 +1,6 @@
 ---
+import { themeForScene } from '../../config/themes';
+import WelcomeRedirect from './WelcomeRedirect.astro';
 import VersionCheck from '../VersionCheck.astro';
 import MagicTrail from './MagicTrail.astro';
 import SiteHeader from '../SiteHeader.astro';
@@ -22,7 +24,7 @@ const welcomeKey = 'rockyou-welcome-seen:' + base;
 const colorScheme = colorSchemeForScene[scene];
 ---
 <!doctype html>
-<html lang="zh-CN" data-color-scheme={colorScheme}>
+<html lang="zh-CN" data-theme={themeForScene[scene]} data-color-scheme={colorScheme}>
 <head>
     <VersionCheck />
   <meta charset="utf-8" />
@@ -34,14 +36,7 @@ const colorScheme = colorSchemeForScene[scene];
   <meta name="theme-color" content="#103F43" />
   {(review || replay) && <meta name="robots" content="noindex" />}
   <title>ROCKYOU · 欢迎</title>
-  {!review && !replay && <script is:inline define:vars={{ homeUrl, welcomeKey }}>
-    try {
-      const saved = localStorage.getItem('rockyou-scene');
-      const scene = ['valley','moon','dusk'].includes(saved) ? saved : 'valley';
-      if (localStorage.getItem(welcomeKey) === '1') location.replace('/home/'+scene+'/');
-      else if (scene !== 'valley') location.replace('/welcome/'+scene+'/');
-    } catch { /* The entrance remains available. */ }
-  </script>}
+  {!review && !replay && <WelcomeRedirect {base} {welcomeKey} />}
 </head>
 <body data-scene="valley">
   <SiteHeader {scene} welcome />

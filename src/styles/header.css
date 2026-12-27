@@ -31,7 +31,8 @@ body:has(.site-header) .music-symbol { font-size:23px; }
 body:has(.site-header) .music-state { display:none; }
 body:has(.site-header) .music-toggle[aria-pressed=true] { border-bottom:2px solid; }
 body:has(.site-header) .volume input { width:48px; }
-.site-header .scenes { padding:4px; background:#fcfaf06b; border-radius:4px; }
+/* Group labels must not widen the closed select into the audio controls. */
+.site-header .scenes { width:6.1em; padding:4px; background:#fcfaf06b; border-radius:4px; }
 @media(max-width:1050px){
   .site-header .site-nav { gap:1.6vw; margin-right:70px; }
 }

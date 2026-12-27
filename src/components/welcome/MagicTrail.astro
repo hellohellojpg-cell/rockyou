@@ -1,5 +1,6 @@
 ---
-interface Props { scene: 'dusk' | 'moon' | 'valley' }
+import type { WelcomeEdition } from '../../config/themes';
+interface Props { scene: WelcomeEdition }
 const { scene } = Astro.props;
 ---
 <canvas class="magic-trail" data-magic-trail={scene} aria-hidden="true"></canvas>

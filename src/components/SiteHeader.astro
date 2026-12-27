@@ -1,6 +1,6 @@
 ---
 import BrandMark from './BrandMark.astro';
-import { welcomeChoices, type WelcomeEdition } from '../config/welcomeEditions';
+import { themes, type WelcomeEdition } from '../config/themes';
 import '../styles/header.css';
 interface Props { scene:WelcomeEdition; welcome?:boolean }
 const {scene,welcome=false}=Astro.props;
@@ -29,7 +29,12 @@ function target(key:string) {
             aria-current={current('/'+kind+'/') ?? current('/music-cinema/' + scene + '/' + kind + '/')}>{i ? '光影' : '音乐'}</a>)}
         </nav></>}
         <select aria-label="切换主题" class="scenes">
-          {welcomeChoices.map(([key,name]) => <option data-scene={key} value={target(key)} selected={key===scene}>{name}</option>)}
+          {themes.map(theme => {
+            const options = theme.scenes.map(({id, name}) => (
+              <option data-scene={id} value={target(id)} selected={id===scene}>{name}</option>
+            ));
+            return options.length === 1 ? options : <optgroup label={theme.name}>{options}</optgroup>;
+          })}
         </select>
       </header>
 <script>
