@@ -2,11 +2,6 @@ html:has(.gallery) { width:100%; --paper:#f6f3eb; background:var(--paper); color
 html[data-welcome-scene=dusk]:has(.gallery) { --paper:#f5ebdd; color:#4f3625; }
 html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .gallery, body:has(.gallery) .site-header { font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif; }
-.landscape > .film-frame { opacity:0; object-position:70% 62%; }
-.gallery:has(#film:target) .film-frame { opacity:1; }
-@media(prefers-reduced-motion:no-preference) {
-  .landscape > .film-frame { transition:opacity 600ms ease-in-out; }
-}
 .caption p:after { content:""; display:block; width:2em; margin: .85em 0 1.2em; border-bottom:1px solid; }
 .actions,.actions button { display:flex; align-items:center; gap:.85em; }
 .actions { margin-top:min(2.4vw,4vh); gap:1.7em; }
@@ -19,8 +14,6 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .archive h2:after { content:""; flex:1; border-top:1px solid; opacity:.28; }
 .strip { display:grid; grid-template-columns:12.5% 23% 1fr; align-items:center; padding:1.55vw 0; }
 .strip + .strip { border-top:1px solid #61554255; }
-:is(.gallery:has(#film:target) [data-section="film"], .gallery:has(#music:target) [data-section="music"]) { box-shadow:inset 3px 0 #896c3c; background:linear-gradient(90deg,#b09a681c,transparent 42%); }
-:is(.gallery:has(#film:target) [data-section="film"], .gallery:has(#music:target) [data-section="music"]) h3 { padding-left:.35em; }
 .strip h3 { font:2.4vw Georgia,serif; }
 .strip small { font-size:1.45vw; }
 .titles { border-left:1px solid #61554277; padding-left:2.1vw; font-size:1.9vw; font-weight:600; line-height:1.4; }
@@ -39,7 +32,6 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .entry { display:block; padding:2em 0; border-block:1px solid #8886; font-size:clamp(18px,2vw,32px); }
 .shell:has(.gallery) .site-footer { padding:2rem 5%; }
 @media(max-width:760px){
-  .landscape > .film-frame { object-position:65% center; }
   .caption p:after { margin:.5em 0; }
   .actions { margin-top:1.2em; gap:1em; }
   .actions button + a { padding-left:1em; }
@@ -126,7 +118,7 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .lyrics [data-time] { display:block; width:100%; padding:4px 0; min-height:var(--row); line-height:1.4; font-size:18px; opacity:.35; white-space:normal }
 .lyrics [aria-current]+button,.lyrics button:has(+[aria-current]) { opacity:.65; font-size:20px }
 .lyrics [aria-current] { opacity:1; font-size:clamp(20px,2vw,26px); font-weight:bold }
-.mv-banner { display:flex; align-items:center; justify-content:center; gap:1em; height:clamp(110px,15vw,245px); color:white; background:linear-gradient(#190e0644,#10090087),url(/gallery/sunset.webp) center 69%/cover; font-size:clamp(17px,2vw,26px); letter-spacing:.12em }
+.mv-banner { display:flex; align-items:center; justify-content:center; gap:1em; height:clamp(110px,15vw,245px); color:white; background:linear-gradient(#190e0644,#10090087),var(--poster) center 69%/cover; font-size:clamp(17px,2vw,26px); letter-spacing:.12em }
 .mv-banner span { border:1px solid; border-radius:50%; width:2.4em; line-height:2.4; text-align:center }
 .notes { max-width:840px; margin:6vw auto 0; font-size:clamp(17px,1.7vw,22px); line-height:1.9 }
 .notes h2 { display:flex; align-items:center; justify-content:space-between; font-size:1.5em; border-bottom:1px solid #8887; padding-bottom:.5em }

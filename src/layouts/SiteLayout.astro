@@ -1,4 +1,5 @@
 ---
+import VersionCheck from '../components/VersionCheck.astro';
 import '../styles/site.css';
 import '../styles/landscape.css';
 import '../styles/article.css';
@@ -28,6 +29,7 @@ const colorScheme = colorSchemeForScene[scene];
   data-reading={reading ? 'true' : undefined}
 >
   <head>
+    <VersionCheck />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={base + '/favicon.svg'} />

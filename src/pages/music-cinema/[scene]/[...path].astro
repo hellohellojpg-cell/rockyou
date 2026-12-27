@@ -1,8 +1,10 @@
 ---
+import {asset} from '../../../lib/build';
 import BrandMark from '../../../components/BrandMark.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
-import { sections, works, tracks, mv } from '../../../config/gallery';
+import { visuals } from '../../../config/visual';
+import { sections, works, tracks } from '../../../config/gallery';
 import '../../../styles/gallery.css';
 import original from '../../../lyrics/feng.txt?raw';
 const lyrics = import.meta.glob('../../../lyrics/*.lrc', { query:'?raw', import:'default', eager:true });
@@ -16,7 +18,8 @@ const timed = Object.entries(lyrics).map(([file,raw])=>({
 
 export function getStaticPaths() {
   return welcomeChoices.flatMap(([scene]) =>
-    [undefined, ...sections.flatMap(({id}) => [id,...works.map(w=>id+'/'+w.slug)])]
+    [undefined, 'music', 'film', ...works.map(w=>'music/'+w.slug),
+      ...visuals.filter(v=>v.type==='video').map(v=>'film/'+v.id)]
       .map(path => ({params:{scene,path}})));
 }
 const scene = Astro.params.scene as WelcomeEdition;
@@ -24,54 +27,31 @@ const path = Astro.params.path;
 const base = import.meta.env.BASE_URL.replace(/\/$/,'');
 const root = base + '/music-cinema/'+scene+'/';
 const section = sections.find(s=>s.id===path?.split('/')[0]);
-const work = works.find(w=>w.slug===path?.split('/')[1]);
-const first = works[0];
+const video = visuals.find(v=>v.type==='video' && path==='film/'+v.id);
+const work = works.find(w=>path==='music/'+w.slug);
+
 ---
-<SiteLayout welcomeScene={scene} reading title={(work?.title ?? section?.name ?? '音乐与光影')+' · ROCKYOU'}>
+<SiteLayout welcomeScene={scene} reading title={(work?.title ?? video?.title ?? section?.name ?? '音乐与光影')+' · ROCKYOU'}>
   <main class="gallery">
-    {!section ? <>
-      <section class="landscape">
-        {sections.map(({id}) => <span class="section-entry" id={id} aria-hidden="true"></span>)}
-        <img src={base+'/gallery/5.webp'} alt="雾谷高架桥下，行者迎着阳光" fetchpriority="high" />
-        <img class="film-frame" src={base+'/gallery/world-frame.webp'} alt="世界的取景框，行者站在山巅巨幕前远望群山" />
-        <div class="caption">
-          <p>音乐与光影　／　01</p>
-          <h1>{first.title}</h1>
-          <div class="actions">
-            {tracks.rock.mp3 && <button data-listen aria-pressed="false"><span>▶</span>试听摇滚版</button>}
-            <a href={root+'film/'+first.slug+'/'}>观看 MV →</a>
-          </div>
-        </div>
-      </section>
-      <section class="archive">
-        <h2>作品档案</h2>
-        {sections.map(({id,name,frames},i) =>
-          <div class="strip" data-section={id}>
-            <h3>0{i+1}<small> ／ {name}</small></h3>
-            <div class="titles">{works.map(w=><a href={root+id+'/'+w.slug+'/'}>{w.title}<small>{w[id]}</small></a>)}</div>
-            <a class="frames" href={root+id+'/'} aria-label={'进入'+name+'列表'}>
-              {frames.map(n=><span><img src={base+'/gallery/'+n+'.webp'} alt="" width="820" height="410" /></span>)}
-              <b>→</b>
-            </a>
-          </div>)}
-      </section>
-    </> : <section class="collection">
-      <a href={root+'#'+section.id}>← 音乐与光影</a>
-      {!work && <><h1>{section.name}</h1>
-        {works.map(w=><a class="entry" href={root+section.id+'/'+w.slug+'/'}>{w.title}　{w[section.id]} →</a>)}</>}
+    {!work && !video && <div class="collection" data-legacy={section?.id ?? ''} data-scene={scene}>
+      <a class="entry" href={base+'/music/'+scene+'/'}>音乐 →</a>
+      <a class="entry" href={base+'/film/'+scene+'/'}>光影 →</a>
+    </div>}
+    {(work || video) && section && <section class="collection">
+      <a href={base+'/'+section.id+'/'+scene+'/'}>← {section.name}</a>
       {work && section.id==='music' && <div class="record">
         <div class="album">
           <small>ROCKYOU　 /　 PRIVATE LISTENING ROOM</small>
           <button class="sleeve" data-toggle aria-label="播放">
             <span class="disc"><span class="flip">
-              {['rock','folk'].map(id=><span class="face"><span class="vinyl"><img src={base+'/gallery/'+id+'-label.webp'} alt="" /></span></span>)}
+              {['rock','folk'].map(id=><span class="face"><span class="vinyl"><img src={asset(base+'/gallery/'+id+'-label.webp')} alt="" /></span></span>)}
             </span></span>
-            <span class="jacket"><img src={base+'/gallery/sunset.webp'} alt="风还是那阵风唱片封面"/></span>
+            <span class="jacket"><img src={asset(base+'/gallery/sunset.webp')} alt="风还是那阵风唱片封面"/></span>
           </button>
           <small data-side>RY-001　 /　 SIDE A</small>
         </div>
         <div class="deck">
-          <h1><img src={base+'/gallery/feng-title.png'} alt={work.title} /></h1>
+          <h1><img src={asset(base+'/gallery/feng-title.png')} alt={work.title} /></h1>
           <small>Ｒ Ｏ Ｃ Ｋ Ｙ Ｏ Ｕ</small>
           <div class="versions">
             <button data-version="rock">摇滚版</button>
@@ -107,27 +87,27 @@ const first = works[0];
           </details>
         </div>
       </div>}
-      {work && section.id==='music' && <a class="mv-banner" href={root+'film/'+work.slug+'/'}>
+      {work && section.id==='music' && <a class="mv-banner" style={{'--poster':'url('+asset('/gallery/sunset.webp')+')'}} href={root+'film/'+work.slug+'/'}>
         <span>▶</span>观看摇滚版 MV
       </a>}
       {work && section.id==='music' && <section class="notes">
         <h2>创作手记 <small data-edition>SIDE A / ROCK</small></h2>
         <figure>
-          <img src={base+'/gallery/rock-note.jpg'} alt="公路旁的行人与汽车" />
-          <img src={base+'/gallery/folk-note.jpg'} alt="窗边远望的人" />
+          <img src={asset(base+'/gallery/rock-note.jpg')} alt="公路旁的行人与汽车" />
+          <img src={asset(base+'/gallery/folk-note.jpg')} alt="窗边远望的人" />
         </figure>
         <div><p>开始听的时候，摇滚版辨识度高，<br/>觉得很好听，身子也在跟着晃。</p>
         <p>后面再听民谣版，故事性更强，<br/>各种细节处理得很到位，<br/>有种人生过目的感觉。</p></div>
         <BrandMark variant="signature" />
       </section>}
-      {work && section.id==='film' && <>
-        <video data-work controls playsinline preload="none" src={mv}></video>
-        <h1>{work.title}</h1>
-        <p>摇滚版 MV　<button data-share>复制分享链接</button></p>
-        <a class="entry" href={root+'music/'+work.slug+'/'}>回到音乐作品 →</a>
+      {video && <>
+        <video data-work controls playsinline preload="none" src={video.source}></video>
+        <h1>{video.title}</h1>
+        <p><button data-share>复制分享链接</button></p>
+        {video.music && <a class="entry" href={root+'music/'+video.music+'/'}>回到音乐作品 →</a>}
       </>}
     </section>}
-    {!section && tracks.rock.mp3 && <audio data-work preload="none" />}
+
     <div data-tracks={JSON.stringify(tracks)} role="status"></div>
 
   </main>
@@ -135,4 +115,11 @@ const first = works[0];
 
 <script>
   import '../../../lib/galleryPlayer';
+  import { navigate } from 'astro:transitions/client';
+  document.addEventListener('astro:page-load',()=>{
+    const old = document.querySelector<HTMLElement>('[data-legacy]');
+    if (!old) return;
+    const kind = old.dataset.legacy || (location.hash === '#film' ? 'film' : 'music');
+    void navigate('/'+kind+'/'+old.dataset.scene+'/'+location.search,{history:'replace'});
+  });
 </script>
