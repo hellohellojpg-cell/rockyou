@@ -1,5 +1,6 @@
 ---
 import {asset} from '../../../lib/build';
+import Cinema from '../../../components/Cinema.astro';
 import BrandMark from '../../../components/BrandMark.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
@@ -32,12 +33,12 @@ const work = works.find(w=>path==='music/'+w.slug);
 
 ---
 <SiteLayout welcomeScene={scene} reading title={(work?.title ?? video?.title ?? section?.name ?? '音乐与光影')+' · ROCKYOU'}>
-  <main class="gallery">
-    {!work && !video && <div class="collection" data-legacy={section?.id ?? ''} data-scene={scene}>
+  {video ? <Cinema film={video} scene={scene} /> : <main class="gallery">
+    {!work && <div class="collection" data-legacy={section?.id ?? ''} data-scene={scene}>
       <a class="entry" href={base+'/music/'+scene+'/'}>音乐 →</a>
       <a class="entry" href={base+'/film/'+scene+'/'}>光影 →</a>
     </div>}
-    {(work || video) && section && <section class="collection">
+    {work && section && <section class="collection">
       <a href={base+'/'+section.id+'/'+scene+'/'}>← {section.name}</a>
       {work && section.id==='music' && <div class="record">
         <div class="album">
@@ -100,17 +101,11 @@ const work = works.find(w=>path==='music/'+w.slug);
         <p>后面再听民谣版，故事性更强，<br/>各种细节处理得很到位，<br/>有种人生过目的感觉。</p></div>
         <BrandMark variant="signature" />
       </section>}
-      {video && <>
-        <video data-work controls playsinline preload="none" src={video.source}></video>
-        <h1>{video.title}</h1>
-        <p><button data-share>复制分享链接</button></p>
-        {video.music && <a class="entry" href={root+'music/'+video.music+'/'}>回到音乐作品 →</a>}
-      </>}
     </section>}
 
     <div data-tracks={JSON.stringify(tracks)} role="status"></div>
 
-  </main>
+  </main>}
 </SiteLayout>
 
 <script>

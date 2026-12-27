@@ -47,11 +47,8 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .gallery aside,.gallery [role=status] { text-align:center; font:14px/2 var(--body-font); overflow-wrap:anywhere; }
 .collection button { cursor:pointer; padding:.6em 1em; }
 .collection button:disabled { opacity:.5; cursor:default; }
-.missing,.collection video { width:100%; margin:2em auto; background:#101923; color:#ede1be; }
+.missing { width:100%; margin:2em auto; background:#101923; color:#ede1be; }
 .missing { aspect-ratio:2.4; display:grid; place-items:center; }
-.collection video { max-height:72vh; position:relative; z-index:32; }
-.dim:before { content:""; position:fixed; inset:0; z-index:31; background:#000b; pointer-events:none; }
-.collection video { height:72svh; object-fit:contain }
 .record { display:grid; grid-template-columns:minmax(0,48fr) minmax(0,52fr); gap:5%; margin:4vw 0; align-items:center }
 .album,.deck { text-align:center; min-width:0 }
 .album small,.deck small,.notes small { font:12px Georgia,serif; letter-spacing:.18em }
