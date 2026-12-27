@@ -2,7 +2,7 @@ let active: AbortController | undefined;
 function setup() {
   active?.abort();
   const gallery = document.querySelector<HTMLElement>('.gallery');
-  if (!gallery) return;
+  if (!gallery?.querySelector('[data-tracks]')) return;
   const controller = active = new AbortController();
   const { signal } = controller;
   const config = gallery.querySelector<HTMLElement>('[data-tracks]')!;

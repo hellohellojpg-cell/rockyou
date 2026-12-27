@@ -1,0 +1,60 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
+import { visuals } from '../../../config/visual';
+import { asset } from '../../../lib/build';
+import '../../../styles/gallery.css';
+import '../../../styles/visual.css';
+export function getStaticPaths() {
+  return welcomeChoices.map(([scene]) => ({params:{scene}}));
+}
+const scene = Astro.params.scene as WelcomeEdition;
+---
+<SiteLayout welcomeScene={scene} reading title="光影 · ROCKYOU">
+  <main class="gallery visual">
+    <section class="landscape">
+      <img src={asset('/gallery/world-frame.webp')} alt="世界的取景框" fetchpriority="high"/>
+      <div class="caption"><h1>光影</h1><p>VISUAL ARCHIVE</p></div>
+    </section>
+    <section class="exhibition" aria-label="光影作品">
+      <nav aria-label="作品分类">
+        <button data-kind="all" aria-pressed="true">全部</button>
+        <button data-kind="video" aria-pressed="false">影像</button>
+        <button data-kind="image" aria-pressed="false">光印</button>
+      </nav>
+      <div class="verse" aria-live="polite"></div>
+      <div class="wall">
+        {visuals.map(item=>(
+          <a href={item.type==='video'?'/music-cinema/'+scene+'/film/'+item.id+'/':'?art='+item.id}
+             data-type={item.type} data-id={item.id} data-source={item.source}
+             data-date={item.date} data-description={item.description} data-title={item.title}
+             data-featured={item.featured} data-ratio={item.width/item.height}>
+            <img loading="lazy" decoding="async" src={item.thumbnail} alt={item.title} width={item.width} height={item.height}/>
+            {item.type==='video' && <span class="watch" aria-hidden="true">▶</span>}
+            <span class="work-name" aria-hidden="true">{item.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+    <dialog class="viewer" aria-label="光印浏览">
+      <div class="stage"><img alt="" draggable="false"/></div>
+      <div class="viewer-top">
+        <span data-count></span>
+        <button data-do="zoom-out" aria-label="缩小">−</button>
+        <button data-do="zoom-in" aria-label="放大">＋</button>
+        <button data-do="info" aria-pressed="true">详情</button>
+        <button data-do="copy">分享</button>
+        <button data-do="hide" aria-label="隐藏控件">◫</button>
+        <button autofocus data-do="close" aria-label="退出">×</button>
+      </div>
+      <button class="arrow prev" data-do="prev" aria-label="上一张">‹</button>
+      <button class="arrow next" data-do="next" aria-label="下一张">›</button>
+      <div class="viewer-caption" aria-live="polite">
+        <h2></h2><time></time><p></p><span role="status"></span>
+      </div>
+    </dialog>
+  </main>
+</SiteLayout>
+<script>
+  import '../../../lib/visual';
+</script>

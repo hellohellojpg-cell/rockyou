@@ -1,4 +1,5 @@
 ---
+import {asset} from '../../lib/build';
 import { getCollection } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { activeWelcome, type WelcomeEdition } from '../../config/welcomeEditions';
@@ -21,7 +22,7 @@ const entries = (await getCollection('articles')).sort((a, b) =>
 >
   <main>
     <header class="landscape reading-landscape">
-      <img src={base + '/gallery/wind.webp'} alt="风经过的地方" fetchpriority="high" />
+      <img src={asset(base + '/gallery/wind.webp')} alt="风经过的地方" fetchpriority="high" />
       <div class="caption"><h1>文字</h1></div>
     </header>
     <div class="reading-page">

@@ -1,4 +1,5 @@
 ---
+import VersionCheck from '../VersionCheck.astro';
 import MagicTrail from './MagicTrail.astro';
 import SiteHeader from '../SiteHeader.astro';
 import ThemeMusic from '../ThemeMusic.astro';
@@ -23,6 +24,7 @@ const colorScheme = colorSchemeForScene[scene];
 <!doctype html>
 <html lang="zh-CN" data-color-scheme={colorScheme}>
 <head>
+    <VersionCheck />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href={base + '/favicon.svg'} />

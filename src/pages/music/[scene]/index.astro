@@ -1,0 +1,45 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
+import { works, sections, tracks } from '../../../config/gallery';
+import { asset } from '../../../lib/build';
+import '../../../styles/gallery.css';
+
+export function getStaticPaths() {
+  return welcomeChoices.map(([scene]) => ({params:{scene}}));
+}
+const scene = Astro.params.scene as WelcomeEdition;
+const root = '/music-cinema/'+scene+'/';
+const first = works[0];
+---
+<SiteLayout welcomeScene={scene} reading title="音乐 · ROCKYOU">
+  <main class="gallery">
+    <section class="landscape">
+      <img src={asset('/gallery/5.webp')} alt="雾谷高架桥下，行者迎着阳光" fetchpriority="high" />
+      <div class="caption">
+        <p>音乐　／　01</p>
+        <h1><a href={root+'music/'+first.slug+'/'}>{first.title}</a></h1>
+        <div class="actions">
+          <button data-listen aria-pressed="false"><span>▶</span>试听摇滚版</button>
+          <a href={root+'music/'+first.slug+'/'}>私人唱片室 →</a>
+        </div>
+      </div>
+    </section>
+    <section class="archive">
+      <h2>作品档案</h2>
+      <div class="strip">
+        <h3>01<small> ／ 音乐</small></h3>
+        <div class="titles">{works.map(w=><a href={root+'music/'+w.slug+'/'}>{w.title}<small>{w.music}</small></a>)}</div>
+        <a class="frames" href={root+'music/'+first.slug+'/'} aria-label="进入私人唱片室">
+          {sections[0].frames.map(n=><span><img src={asset('/gallery/'+n+'.webp')} alt="" width="820" height="410" /></span>)}
+          <b>→</b>
+        </a>
+      </div>
+    </section>
+    <audio data-work preload="none"></audio>
+    <div data-tracks={JSON.stringify(tracks)} role="status"></div>
+  </main>
+</SiteLayout>
+<script>
+  import '../../../lib/galleryPlayer';
+</script>
