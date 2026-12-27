@@ -2,8 +2,8 @@ import { mediaUrl } from '../lib/media';
 import { asset } from '../lib/build';
 import { mv } from './gallery';
 
-interface Visual {
-  id:string; title:string; type:'image'|'video'; date:string; description:string;
+export interface Visual {
+  id:string; title:string; type:'image'|'video'; date:string; description?:string; notes?:string; titleArt?:string; edition?:string;
   thumbnail:string; source:string; width:number; height:number;
   featured?:boolean; series?:string; music?:string;
 }
@@ -13,7 +13,7 @@ const valley = (key:string) => asset(mediaUrl('/images/themes/cloud-valley/'+key
 // Display order follows this list. Dates are first publication on the site.
 export const visuals: Visual[] = [
   {id:'feng',title:'风还是那阵风 · 摇滚版 MV',type:'video',date:'2026-12-26',
-    description:'摇滚版音乐影像',thumbnail:preview('sunset'),source:mv,width:1254,height:705,featured:true,music:'feng'},
+    titleArt:asset('/gallery/feng-title.png'),edition:'摇滚版 MV',thumbnail:preview('sunset'),source:mv,width:1254,height:705,featured:true,music:'feng'},
   {id:'cloud-valley',title:'云谷远眺',type:'image',date:'2026-12-22',series:'云谷巨构',
     description:'从草坡望向云谷，远处的高架桥细得像一条线。',thumbnail:preview('home'),source:valley('home'),width:1672,height:941},
   {id:'walker',title:'黄昏行者',type:'image',date:'2026-12-26',

@@ -18,7 +18,6 @@ function setup() {
   function sync() {
     const playing = !!media && !media.paused && !media.ended && !media.error;
     gallery.classList.toggle('playing', playing);
-    gallery.classList.toggle('dim', playing && media instanceof HTMLVideoElement);
     if (deck && media) {
       if (playing && !gallery.classList.contains('open-disc')) {
         gallery.classList.add('open-disc');
@@ -252,10 +251,6 @@ function setup() {
       if (type === 'error') status.textContent = '媒体暂时无法播放';
       sync();
     }, {signal});
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && media instanceof HTMLVideoElement) media.pause();
-    sync();
-  }, {signal});
   function stop() {
     media?.pause();
     sync();
