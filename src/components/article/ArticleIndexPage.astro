@@ -19,24 +19,29 @@ const entries = (await getCollection('articles')).sort((a, b) =>
   welcomeScene={scene}
   title="文字 · ROCKYOU"
 >
-  <main class="reading-page">
-    <header class="reading-head">
-      <h1>文字</h1>
-      <p>个人长文与较完整的记录。站点本身的更新与变化在「更新」里。</p>
+  <main>
+    <header class="landscape reading-landscape">
+      <img src={base + '/gallery/wind.webp'} alt="风经过的地方" fetchpriority="high" />
+      <div class="caption"><h1>文字</h1></div>
     </header>
-    <ul class="article-list">
-      {entries.map((entry) => (
-        <li>
-          <p class="reading-meta">
-            <time datetime={entry.data.publishedAt}>{entry.data.publishedAt}</time>
-            <span class="reading-category">{entry.data.category}</span>
-          </p>
-          <h2><a href={base + articleDetailPath(scene, entry.id)}>{entry.data.title}</a></h2>
-          {entry.data.excerpt && <p class="article-list-summary">{entry.data.excerpt}</p>}
-          <a class="reading-link" href={base + articleDetailPath(scene, entry.id)}>阅读全文 <span aria-hidden="true">→</span></a>
-        </li>
-      ))}
-    </ul>
-    <a class="back-link" href={base + homePath(scene)}>← 回到首页</a>
+    <div class="reading-page">
+      <div class="reading-head">
+        <p>个人长文与较完整的记录。站点本身的更新与变化在「更新」里。</p>
+      </div>
+      <ul class="article-list">
+        {entries.map((entry) => (
+          <li>
+            <p class="reading-meta">
+              <time datetime={entry.data.publishedAt}>{entry.data.publishedAt}</time>
+              <span class="reading-category">{entry.data.category}</span>
+            </p>
+            <h2><a href={base + articleDetailPath(scene, entry.id)}>{entry.data.title}</a></h2>
+            {entry.data.excerpt && <p class="article-list-summary">{entry.data.excerpt}</p>}
+            <a class="reading-link" href={base + articleDetailPath(scene, entry.id)}>阅读全文 <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+      <a class="back-link" href={base + homePath(scene)}>← 回到首页</a>
+    </div>
   </main>
 </SiteLayout>
