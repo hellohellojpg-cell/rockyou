@@ -1,14 +1,19 @@
 import PixelWelcome from '../components/welcome/WelcomeScreen.astro';
 import CloudValleyWelcome from '../components/welcome/CloudValleyWelcome.astro';
+import { byScene, sceneIds, type ThemeId } from './themes';
 
-export const welcomeEditions = {
-  valley: { name: '云谷遗迹', Screen: CloudValleyWelcome, homeExhibit: 'valley' },
-  dusk: { name: '山谷余晖', Screen: PixelWelcome, homeExhibit: 'rock' },
-  moon: { name: '蓝色月夜', Screen: PixelWelcome, homeExhibit: 'rock' },
-} as const;
+export { activeWelcome, type WelcomeEdition } from './themes';
 
-export type WelcomeEdition = keyof typeof welcomeEditions;
-export const activeWelcome: WelcomeEdition = 'valley';
+const screens = {
+  'cloud-valley': CloudValleyWelcome,
+  classic: PixelWelcome,
+} satisfies Record<ThemeId, unknown>;
 
-export const welcomeChoices: ReadonlyArray<[string, string]> = Object.entries(welcomeEditions)
-  .map(([id, edition]) => [id, edition.name]);
+export const welcomeEditions = byScene((theme, scene) => ({
+  theme: theme.id,
+  name: scene.name,
+  Screen: screens[theme.id],
+  homeExhibit: theme.homeExhibit,
+}));
+
+export const welcomeChoices: ReadonlyArray<[string, string]> = sceneIds.map(id => [id, welcomeEditions[id].name]);
