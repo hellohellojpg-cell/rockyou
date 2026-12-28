@@ -3,14 +3,16 @@ function setupVisual() {
   if (!root || root.dataset.ready) return;
   root.dataset.ready = 'true';
   const get = <T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
-  const cards = [...root.querySelectorAll<HTMLAnchorElement>('.wall a')];
-  const photos = cards.filter(a=>a.dataset.type==='image');
+  const cards = [...root.querySelectorAll<HTMLElement>('.wall .work')];
+  const photos = cards.filter(card=>card.dataset.type==='image');
   const tabs = root.querySelectorAll<HTMLButtonElement>('[data-kind]');
   const verse = get('.verse');
   const dialog = get<HTMLDialogElement>('.viewer');
   const stage = get('.stage');
   const img = get<HTMLImageElement>('.stage img');
   const caption = get('.viewer-caption');
+  const authorLine = caption.querySelector<HTMLElement>('.viewer-author')!;
+  const description = caption.querySelector<HTMLElement>('.viewer-description')!;
   const url = new URL(location.href);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, scale = 1, x = 0, y = 0, position = 0;
@@ -21,11 +23,11 @@ function setupVisual() {
   }
   function filter(kind:string) {
     tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
-    const visible = cards.filter(a=>{
-      a.hidden = kind!=='all' && a.dataset.type!==kind;
-      a.className = '';
-      a.style.setProperty('--ratio',a.dataset.ratio!);
-      return !a.hidden;
+    const visible = cards.filter(card=>{
+      card.hidden = kind!=='all' && card.dataset.type!==kind;
+      card.classList.remove('pair','solo','large','wide');
+      card.style.setProperty('--ratio',card.dataset.ratio!);
+      return !card.hidden;
     });
     // Keep entire rows together, including a featured work and two smaller neighbours.
     for (let i=0;i<visible.length;) {
@@ -36,9 +38,9 @@ function setupVisual() {
       const large = count===3 && (i===0 || lead.dataset.featured==='true');
       const ratio = large ? Number(lead.dataset.ratio) :
         row.reduce((sum,a)=>sum+Number(a.dataset.ratio),0)/count;
-      row.forEach(a=>{
-        a.style.setProperty('--shape',String(ratio));
-        if (count===2) a.classList.add('pair');
+      row.forEach(card=>{
+        card.style.setProperty('--shape',String(ratio));
+        if (count===2) card.classList.add('pair');
       });
       if (count===1) lead.classList.add('solo');
       if (large) lead.classList.add('large');
@@ -46,7 +48,7 @@ function setupVisual() {
       i+=count;
     }
     // Mixed portrait collections flow at natural aspect ratios.
-    get('.wall').classList.toggle('mixed',visible.some(a=>Number(a.dataset.ratio)<=1.2));
+    get('.wall').classList.toggle('mixed',visible.some(card=>Number(card.dataset.ratio)<=1.2));
     verse.textContent = kind==='video'?'让时间再走一遍。':kind==='image'?'把时间留在这一刻。':'';
     if (!reduced.matches) verse.animate([{opacity:0},{opacity:.8}],{duration:380});
   }
@@ -84,15 +86,34 @@ function setupVisual() {
     get('[data-count]').textContent = (index+1)+' / '+photos.length;
     get('.viewer-caption h2').textContent = data.title!;
     get('.viewer-caption time').textContent = data.date!;
-    get('.viewer-caption p').textContent = data.description!;
+    const author = data.author;
+    authorLine.replaceChildren();
+    authorLine.hidden = !author;
+    if (author) {
+      const label = author + (data.authorCountry ? ' · '+data.authorCountry : '');
+      if (data.authorUrl) {
+        const link = document.createElement('a');
+        link.href = data.authorUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label;
+        authorLine.append(link);
+      } else {
+        authorLine.textContent = label;
+      }
+    }
+    description.textContent = data.description ?? '';
+    description.hidden = !data.description;
     get('.viewer-caption [role=status]').textContent = '';
     save('art',data.id);
   }
-  photos.forEach((a,i)=>a.addEventListener('click',e=>{
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    show(i);
-  }));
+  photos.forEach((card,i)=>{
+    card.querySelector<HTMLAnchorElement>('.work-open')!.addEventListener('click',e=>{
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      show(i);
+    });
+  });
   dialog.addEventListener('close',()=>{
     if (!dialog.isConnected) return;
     save('art');

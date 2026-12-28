@@ -11,6 +11,7 @@ import '../styles/brand.css';
 import { themeMusic } from '../config/themeMusic';
 import { colorSchemeForScene } from '../config/colorSchemes';
 import { activeWelcome, type WelcomeEdition } from '../config/welcomeEditions';
+import { contactEmail } from '../config/contact';
 interface Props {
   review?: boolean;
   welcomeScene?: WelcomeEdition;
@@ -50,7 +51,7 @@ const colorScheme = colorSchemeForScene[scene];
       <slot />
       <footer class="site-footer">
         <span class="wordmark">ROCKYOU</span>
-
+        {contactEmail && <a class="site-contact" href={'mailto:'+contactEmail}>联系我</a>}
       </footer>
     </div>
     <ThemeMusic {...themeMusic[scene].inner} />

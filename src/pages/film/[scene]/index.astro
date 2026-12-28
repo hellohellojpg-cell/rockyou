@@ -2,6 +2,7 @@
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
 import { visuals } from '../../../config/visual';
+import { contactEmail } from '../../../config/contact';
 import { asset } from '../../../lib/build';
 import '../../../styles/gallery.css';
 import '../../../styles/visual.css';
@@ -25,17 +26,35 @@ const scene = Astro.params.scene as WelcomeEdition;
       <div class="verse" aria-live="polite"></div>
       <div class="wall">
         {visuals.map(item=>(
-          <a href={item.type==='video'?'/music-cinema/'+scene+'/film/'+item.id+'/':'?art='+item.id}
-             data-type={item.type} data-id={item.id} data-source={item.source}
-             data-date={item.date} data-description={item.description} data-title={item.title}
-             data-featured={item.featured} data-ratio={item.width/item.height}>
-            <img loading="lazy" decoding="async" src={item.thumbnail} alt={item.title} width={item.width} height={item.height}/>
-            {item.type==='video' && <span class="watch" aria-hidden="true">▶</span>}
-            <span class="work-name" aria-hidden="true">{item.title}</span>
-          </a>
+          <article class="work"
+            data-type={item.type} data-id={item.id} data-source={item.source}
+            data-date={item.date} data-description={item.description ?? ''} data-title={item.title}
+            data-featured={item.featured} data-ratio={item.width/item.height}
+            data-author={item.author} data-author-country={item.authorCountry} data-author-url={item.authorUrl}>
+            <a class="work-open" href={item.type==='video'?'/music-cinema/'+scene+'/film/'+item.id+'/':'?art='+item.id} aria-label={item.title}>
+              <img loading="lazy" decoding="async" src={item.thumbnail} alt={item.title} width={item.width} height={item.height}/>
+              {item.type==='video' && <span class="watch" aria-hidden="true">▶</span>}
+            </a>
+            <div class="work-caption">
+              <span class="work-name" aria-hidden="true">{item.title}</span>
+              {item.author && (
+                <span class="work-author">
+                  {item.authorUrl
+                    ? <a href={item.authorUrl} target="_blank" rel="noopener noreferrer">{item.author}{item.authorCountry ? ' · '+item.authorCountry : ''}</a>
+                    : <>{item.author}{item.authorCountry ? ' · '+item.authorCountry : ''}</>}
+                </span>
+              )}
+            </div>
+          </article>
         ))}
       </div>
     </section>
+    {contactEmail && (
+      <aside class="guangyin-note" aria-label="光印作品说明">
+        <p>这里收藏着一些我所喜爱的视觉作品，也包括我自己的创作。</p>
+        <p>所收录作品的著作权归各自权利人所有。如有署名、版权或其他相关问题，欢迎<a href={'mailto:'+contactEmail}>与我联系</a>。</p>
+      </aside>
+    )}
     <dialog class="viewer" aria-label="光印浏览">
       <div class="stage"><img alt="" draggable="false"/></div>
       <div class="viewer-top">
@@ -50,7 +69,10 @@ const scene = Astro.params.scene as WelcomeEdition;
       <button class="arrow prev" data-do="prev" aria-label="上一张">‹</button>
       <button class="arrow next" data-do="next" aria-label="下一张">›</button>
       <div class="viewer-caption" aria-live="polite">
-        <h2></h2><time></time><p></p><span role="status"></span>
+        <div class="viewer-heading"><h2></h2><time></time></div>
+        <p class="viewer-author" hidden></p>
+        <p class="viewer-description"></p>
+        <span role="status"></span>
       </div>
     </dialog>
   </main>
