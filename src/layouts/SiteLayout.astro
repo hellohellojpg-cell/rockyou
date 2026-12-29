@@ -7,6 +7,7 @@ import '../styles/article.css';
 import { ClientRouter } from 'astro:transitions';
 import ThemeMusic from '../components/ThemeMusic.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import AmberKeys from '../components/AmberKeys.astro';
 import '../styles/brand.css';
 import { themeMusic } from '../config/themeMusic';
 import { colorSchemeForScene } from '../config/colorSchemes';
@@ -55,5 +56,6 @@ const colorScheme = colorSchemeForScene[scene];
       </footer>
     </div>
     <ThemeMusic {...themeMusic[scene].inner} />
+    <AmberKeys />
   </body>
 </html>
