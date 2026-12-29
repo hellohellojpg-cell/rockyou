@@ -4,6 +4,7 @@ import {
   handcraftCategories,
   handcraftCountOf,
   handcraftFeaturedWorks,
+  handcraftImage,
 } from '../../config/handcraft';
 import HandcraftNav from './HandcraftNav.astro';
 import HandcraftTile from './HandcraftTile.astro';
@@ -19,7 +20,7 @@ const allHref = base + 'all/';
 <div class="handcraft">
   <HandcraftNav {scene} active="home" />
   <div id="home" class="hc-home">
-    <img src="/images/handcraft/hero.png" alt="一个人做点东西，愿得你心。木偶指尖停着纸蝴蝶。" />
+    <img src={handcraftImage('/images/handcraft/hero.png')} alt="一个人做点东西，愿得你心。木偶指尖停着纸蝴蝶。" />
     <main>
       <div class="bar">
         <span>手作　/　新品与精选</span>

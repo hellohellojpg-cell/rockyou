@@ -11,6 +11,13 @@
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { asset } from '../lib/build';
+import { mediaUrl } from '../lib/media';
+
+const mediaBase = 'https://media.rockyou.cn';
+const handcraftImageBase = mediaBase + '/images/handcraft/';
+
+/** 手作图片统一经 PUBLIC_MEDIA_BASE（正式 https://media.rockyou.cn）并沿用 ?v=版本。 */
+export const handcraftImage = (path: string) => asset(mediaUrl(path));
 
 /** 四分类的 id 与固定顺序。`all` 不进这里：它是动态汇总。 */
 export const handcraftCategoryIds = ['software', 'localization', 'mods', 'experiments'] as const;
@@ -57,6 +64,8 @@ export interface HandcraftRelease {
   compatibility: string;
   sizeBytes: number;
   sha256: string;
+  /** 官方 R2 直链：仅允许 https://media.rockyou.cn/downloads/handcraft/<slug>/…zip */
+  downloadUrl: string;
   /** 版本记录与历史版本（来自包内说明） */
   notes: readonly string[];
   /** 来源核实记录（包内说明 / 版权声明），不用于页面展示 */
@@ -84,7 +93,7 @@ export interface HandcraftWork {
   release: HandcraftRelease | null;
 }
 
-const img = (path: string) => asset(path);
+const img = handcraftImage;
 
 export const handcraftCategories: readonly HandcraftCategory[] = [
   {
@@ -173,6 +182,7 @@ export const handcraftWorks: readonly HandcraftWork[] = [
       compatibility: 'Windows 10 / 11 · x64 · 免安装',
       sizeBytes: 62321755,
       sha256: 'a598b095057fc72a69c210b1e9135fd2a9d8c16d91ff2fbb80eab3b3c5519231',
+      downloadUrl: 'https://media.rockyou.cn/downloads/handcraft/mangareader/MangaReader-1.1.3-zh-CN-win-x64.zip',
       notes: [
         '1.1.3：新增「关于」窗口及文件属性署名；继续支持 Windows 10 / 11 x64 单文件运行。',
         '1.1.2 → 1.1.3：退出程序，先将旧 MangaReader.exe 另存到备份文件夹，再仅替换 MangaReader.exe。无需增加任何运行文件。保留漫画、配置和个人文件，切勿覆盖。',
@@ -224,6 +234,7 @@ export const handcraftWorks: readonly HandcraftWork[] = [
       compatibility: 'Windows Steam 1.0.8 · Build 27473172',
       sizeBytes: 33622938,
       sha256: 'f1780003e9c7ec631103e04fb7540272a3974bcad70f1824a8158dd1186fd91d',
+      downloadUrl: 'https://media.rockyou.cn/downloads/handcraft/underkeep/Underkeep-zh-steam-1.0.8-v0.8.1-MiSans-ROCKYOU.zip',
       notes: [
         'v0.8.1 新增安装与回退的 BAT 入口，更新资源校验和备份兼容性。汉化内容和字体未变，已安装 v0.8 的玩家无需重装。',
         '从 v0.8 升级时，请另行解压新包，保留旧包和备份。使用旧备份回退时，按 M 选择相应备份文件夹中的 restore.json。',
@@ -315,18 +326,44 @@ const assetPath = (value: string) => value.split(/[?#]/, 1)[0];
 const nonEmpty = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
-function assertLocalAsset(value: string, where: string) {
+function assertImageAsset(value: string, where: string) {
   if (!nonEmpty(value)) throw new Error(`手作数据：失效资源（空路径）· ${where}`);
   const path = assetPath(value);
   if (/^(?:https?:)?\/\//.test(path)) {
-    // 目前手作素材都随站点发布；如将来改 R2，应在此明确登记。
-    throw new Error(`手作数据：失效资源（未登记的远程地址）· ${where} → ${value}`);
+    // 手作图片已迁至 R2；只登记正式媒体域下的手作原 key。
+    if (!path.startsWith(handcraftImageBase)) {
+      throw new Error(`手作数据：失效资源（未登记的远程地址）· ${where} → ${value}`);
+    }
+    const local = resolve(publicRoot, '.' + path.slice(mediaBase.length));
+    if (!existsSync(local) || !statSync(local).isFile() || statSync(local).size === 0) {
+      throw new Error(`手作数据：失效资源 · ${where} → ${value}`);
+    }
+    return;
   }
   if (!path.startsWith('/')) throw new Error(`手作数据：失效资源（必须为站内绝对路径）· ${where} → ${value}`);
   const file = resolve(publicRoot, '.' + path);
   if (!existsSync(file) || !statSync(file).isFile() || statSync(file).size === 0) {
     throw new Error(`手作数据：失效资源 · ${where} → ${value}`);
   }
+}
+
+/** 下载只允许正式 R2 媒体域、本作品 slug 目录下的 .zip 直链，不能带查询串/片段。 */
+function assertDownloadUrl(value: string, slug: string, where: string) {
+  if (!nonEmpty(value)) throw new Error(`手作数据：发行信息缺失（${where}.downloadUrl）`);
+  const pathPrefix = `/downloads/handcraft/${slug}/`;
+  const invalid = () => new Error(
+    `手作数据：非法下载地址（${where}.downloadUrl 仅允许 https://media.rockyou.cn/downloads/handcraft/${slug}/<文件>.zip）`,
+  );
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw invalid();
+  }
+  if (url.origin !== mediaBase || url.username || url.password || url.search || url.hash) throw invalid();
+  if (!url.pathname.startsWith(pathPrefix)) throw invalid();
+  const filename = url.pathname.slice(pathPrefix.length);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.zip$/.test(filename) || filename.includes('..')) throw invalid();
 }
 
 /**
@@ -361,7 +398,7 @@ export function validateHandcraftData(
     if (!Array.isArray(category.quote) || category.quote.length === 0 || category.quote.some(line => !nonEmpty(line))) {
       throw new Error(`手作数据：分类「${category.id}」缺少引言行`);
     }
-    assertLocalAsset(category.banner, `categories.${category.id}.banner`);
+    assertImageAsset(category.banner, `categories.${category.id}.banner`);
   });
 
   if (!Array.isArray(all.quote) || all.quote.length === 0 || all.quote.some(line => !nonEmpty(line))) {
@@ -370,7 +407,7 @@ export function validateHandcraftData(
   for (const key of ['number', 'name', 'english'] as const) {
     if (!nonEmpty(all[key])) throw new Error(`手作数据：全部作品卡缺少 ${key}`);
   }
-  assertLocalAsset(all.banner, 'all.banner');
+  assertImageAsset(all.banner, 'all.banner');
 
   const slugs = new Set<string>();
   const numbers = new Set<string>();
@@ -406,7 +443,7 @@ export function validateHandcraftData(
 
     if (work.cover.kind === 'image') {
       if (!nonEmpty(work.cover.alt)) throw new Error(`手作数据：作品 ${label} 的封面图缺少 alt`);
-      assertLocalAsset(work.cover.src, `works.${label}.cover.src`);
+      assertImageAsset(work.cover.src, `works.${label}.cover.src`);
     } else if (work.cover.kind === 'paper') {
       if (!nonEmpty(work.cover.eyebrow) || !nonEmpty(work.cover.note)) {
         throw new Error(`手作数据：作品 ${label} 的字卡封面缺少文字`);
@@ -423,7 +460,7 @@ export function validateHandcraftData(
       if (!nonEmpty(shot.alt) || !nonEmpty(shot.caption)) {
         throw new Error(`手作数据：${where} 缺少 alt 或 caption`);
       }
-      assertLocalAsset(shot.src, where);
+      assertImageAsset(shot.src, where);
     }
 
     if (work.release === undefined) {
@@ -444,9 +481,7 @@ export function validateHandcraftData(
           throw new Error(`手作数据：发行信息缺失（${label}.release.${key}）`);
         }
       }
-      if ('downloadUrl' in (release as object)) {
-        throw new Error(`手作数据：发行下载保持关闭，不得登记下载链接（${label}）`);
-      }
+      assertDownloadUrl(release.downloadUrl, work.slug, `works.${label}.release`);
     }
   }
 }

@@ -2,8 +2,8 @@
  * 手作数据自检（不生成页面）：
  *   npm run check:handcraft
  *
- * 正式数据会在这里重新校验一次，并用四类负例确认守门确实生效：
- * 重复 slug、未知分类、失效资源、发行信息缺失。
+ * 正式数据会在这里重新校验一次，并用负例确认守门确实生效：
+ * 重复 slug、未知分类、失效资源、发行信息缺失、非法下载地址。
  * Astro 构建时 src/config/handcraft.ts 模块加载也会自动校验正式数据。
  */
 import { createServer } from 'vite';
@@ -39,6 +39,22 @@ try {
       '发行信息缺失',
       () => h.validateHandcraftData({ works: [{ ...first, release: { ...first.release, sha256: '' } }, ...works.slice(1)] }),
       '发行信息缺失',
+    ],
+    [
+      '非法下载地址',
+      () =>
+        h.validateHandcraftData({
+          works: [{ ...first, release: { ...first.release, downloadUrl: 'https://example.com/downloads/handcraft/mangareader/x.zip' } }, ...works.slice(1)],
+        }),
+      '非法下载地址',
+    ],
+    [
+      '越界下载路径',
+      () =>
+        h.validateHandcraftData({
+          works: [{ ...first, release: { ...first.release, downloadUrl: 'https://media.rockyou.cn/downloads/handcraft/underkeep/x.zip' } }, ...works.slice(1)],
+        }),
+      '非法下载地址',
     ],
   ];
 

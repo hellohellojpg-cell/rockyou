@@ -11,6 +11,7 @@ interface Props {
 const { scene, work } = Astro.props;
 const base = `/handcraft/${scene}/`;
 const release = work.release;
+const downloadName = release?.downloadUrl.split('/').pop() ?? '';
 ---
 <div class="handcraft">
   <HandcraftNav {scene} active={work.category} />
@@ -38,9 +39,14 @@ const release = work.release;
     </details>
 
     <aside id="handcraft-release" data-handcraft-release>
-      <small>下载与版本　 /　 预览</small>
+      <small>下载与版本</small>
       {release ? (
-        <p>下载暂未开放。当前版本 {release.version} · {release.compatibility} · {release.sizeBytes} 字节 · SHA256 {release.sha256}</p>
+        <>
+          <div>
+            <a class="btn amber-key handcraft-download" href={release.downloadUrl} download={downloadName}>立即下载</a>
+          </div>
+          <p>当前版本 {release.version} · {release.compatibility} · {release.sizeBytes} 字节 · SHA256 {release.sha256}</p>
+        </>
       ) : (
         <p>下载暂未开放。版本信息待核验。</p>
       )}

@@ -13,7 +13,7 @@
 - `src/pages/review/` 提供阶段验收页面。
 - `public/images/` 保存首页临时图片。现有参考图来自首页概念图。换用独立图片时，在布展配置登记文件名即可，crop 字段只用于现有参考图。
 - `public/fonts/misans/` 保存文章阅读页使用的 MiSans VF 网页字体，来源与许可见该目录的 `NOTICE.txt`。
-- `public/audio/` 与 `public/images/` 中的媒体默认同源发布；构建时设置 `PUBLIC_MEDIA_BASE` 可切换媒体基础地址（例如 `https://media.rockyou.cn/`），留空则回退到站点同源资源。背景音乐、主题/展陈图片和文章配图统一经 `src/lib/media.ts` 生成地址；字体与 favicon 继续由站点自身发布。
+- `public/audio/` 与 `public/images/` 中的媒体默认同源发布；构建时设置 `PUBLIC_MEDIA_BASE` 可切换媒体基础地址（例如 `https://media.rockyou.cn/`），留空则回退到站点同源资源。背景音乐、主题/展陈图片、文章配图和手作图片统一经 `src/lib/media.ts` 生成地址；字体与 favicon 继续由站点自身发布。
 
 从工程目录运行 `npm ci` 和 `npm run dev`。访问终端显示的本地地址，在 `/review/rock/` 和 `/review/music/` 之间切换。运行 `npm run build` 可生成 `dist/`。
 
@@ -46,7 +46,7 @@
 - 页面与路由 helper 在 `src/lib/paths.ts`（`handcraftIndexPath`、`handcraftCollectionPath`、`handcraftWorkPath`）；页面在 `src/pages/handcraft/`；导航入口在 `src/components/SiteHeader.astro` 的「手作」链接。
 - 页面外层用 `src/layouts/HandcraftLayout.astro` 包 `SiteLayout`。其中 `html:has(.handcraft) .shell{width:100%}` 与 `.handcraft{width:100%}` 是手作专属的宽度集成修正：`warm-valley` 的 `.shell` 上限（78rem）比 `cloud-valley`（88rem）小，没有这段修正时 dusk/moon 在 1440 会只有 1280 宽；不要删除。
 - 展示与放大组件、手作样式在 `src/components/handcraft/` 与 `src/styles/handcraft.css`（WorkBuddy 负责；样式的龙藏体只用于分类横幅引言）。
-- 定稿图片随站点发布在 `public/images/handcraft/`（横幅 `categories/`：`software.png` `localization.png` `mods.png` `experiments.png` `all.png`；首图 `hero.png`；详情截图 `screenshots/`）。图片字节不得随意替换或压缩；「保留定稿图序，不自动追加或替换」。
+- 定稿图片的源文件保留在 `public/images/handcraft/`（横幅 `categories/`：`software.png` `localization.png` `mods.png` `experiments.png` `all.png`；首图 `hero.png`；详情截图 `screenshots/`）；线上经 `mediaUrl()` 使用 `https://media.rockyou.cn/images/handcraft/...` 原 key 加 `?v=` 版本。图片字节不得随意替换或压缩；「保留定稿图序，不自动追加或替换」。
 - `题图/木偶初醒，蝶落指尖.png` 与上一层五张补充截图未进入定稿图序，不用于页面。
 
 ### 新增一件作品
@@ -59,8 +59,8 @@
    - 文案：`title` `subtitle` `excerpt`（首页精选段落）`summary`（详情开头）`actionLabel`（按钮文案）`instructions`（操作说明）。
    - `cover`：`{ kind: 'image', src, alt }` 或 `{ kind: 'paper', eyebrow, note }`（无图时可用印刷字卡样式）。
    - `screenshots`：按定稿顺序写 `{ src, alt, caption }`，数组顺序就是页面图序。
-   - `release`：可空。`null` 表示发行信息未核实，只预览；有值时必须填全 `version` `compatibility` `sizeBytes` `sha256`（小写 64 位）`notes`（更新记录）`source`（来源核验）；缺一项构建失败。**下载保持关闭**：不要写下载 URL / `downloadUrl`，页面没有下载链接。
-3. 在 `public/images/handcraft/` 放好引用到的资源（`src` 要经 `asset()` 生成带 `?v=` 的最终 URL，像现有条目一样用 `img('/images/handcraft/screenshots/xxx.png')`）。
+   - `release`：可空。`null` 表示发行信息未核实，只预览；有值时必须填全 `version` `compatibility` `sizeBytes` `sha256`（小写 64 位）`notes`（更新记录）`source`（来源核验）和 `downloadUrl`（官方 R2 直链）；缺一项构建失败。`downloadUrl` 只接受 `https://media.rockyou.cn/downloads/handcraft/<slug>/<文件名>.zip`，不得用外部域名、查询串或跨作品目录；详情页显示琥珀「立即下载」按钮。发行 ZIP 不入 Git。
+3. 在 `public/images/handcraft/` 放好引用到的资源（`src` 要经 `img()` 走 `mediaUrl()` 与 `asset()` 生成最终 URL，像现有条目一样用 `img('/images/handcraft/screenshots/xxx.png')`）。
 4. `npm run build`。模块加载时 `validateHandcraftData()` 会自动校验重复 slug、未知分类、失效资源、发行信息缺失等；任何一条不过会直接中止构建并给出具体路径。
 5. 构建后本地 `npm run preview` 检查三场景与列表/计数/详情；得到批准前不要推送、合并或发布。
 
