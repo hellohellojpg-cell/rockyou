@@ -114,9 +114,9 @@ html[data-welcome-scene="moon"], body[data-scene="moon"] { --amber-ink: 19 31 71
   box-shadow: var(--amber-depth), 0 0 19px color-mix(in srgb, var(--amber-tone) 33%, transparent), 0 5px 12px #00152b44;
 }
 
-/* 弱化（分享 / 返回 / 翻页）：不改底色 alpha，只减字重与字号层级 */
+/* 弱化（分享 / 返回 / 翻页）：不改底色 alpha，只减字重；字号由各栏目按框体
+   比例设定（SZ-03 反馈：返回键文字过小，不再统一 ×.88）。 */
 .amber-key.amber-key.amber-quiet {
-  font-size: .88em;
   font-weight: 500;
 }
 

@@ -23,7 +23,7 @@ const bannerHref = collection === 'all' ? allHref : base + collection + '/';
 <div class="handcraft is-browse">
   <HandcraftNav {scene} active={collection} />
   <main id="view">
-    <div class="bar"><a class="amber-key amber-quiet" href={galleryHref}>← 分类馆藏</a></div>
+    <div class="bar"><a class="amber-key amber-quiet" href={galleryHref}><span>← 分类</span><span>馆藏</span></a></div>
     <div id="heroSlot">
       <HandcraftTile
         cat={collection}

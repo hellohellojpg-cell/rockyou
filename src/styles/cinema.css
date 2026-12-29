@@ -35,7 +35,7 @@ html[data-welcome-scene=moon] .cinema h1 img { filter:brightness(0) invert(.93) 
 .cine-icons { position:absolute }
 .cine-back,.cine-info,.cine-music,.cine-copy { width:min(90%,1220px); margin:auto }
 .cine-back { display:block; padding-top:12px; font-size:14px }
-.cine-back.amber-key { display:flex; width:fit-content; max-width:90%; margin:12px max(5%, calc((100% - 1220px) / 2)) 0; padding:.45em 1em; font-size:14px; white-space:nowrap; --amber-key-shadow: 0 1px 4px #0008; }
+.cine-back.amber-key { display:flex; width:fit-content; max-width:90%; margin:12px max(5%, calc((100% - 1220px) / 2)) 0; padding:.5em 1.1em; font-size:17px; letter-spacing:.04em; white-space:nowrap; --amber-key-shadow: 0 1px 4px #0008; }
 .projection { position:relative; outline-offset:-3px }
 .screen { position:relative; display:grid; place-items:center; padding:24px 0 14px; isolation:isolate }
 .screen::before { background:radial-gradient(ellipse 86% 50% at 50% 50%,var(--night) 8%,transparent 100%) }
