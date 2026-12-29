@@ -1,0 +1,74 @@
+---
+import type { WelcomeEdition } from '../../config/welcomeEditions';
+import {
+  handcraftCategories,
+  handcraftCountOf,
+  handcraftFeaturedWorks,
+  handcraftImage,
+} from '../../config/handcraft';
+import HandcraftNav from './HandcraftNav.astro';
+import HandcraftTile from './HandcraftTile.astro';
+import HandcraftArt from './HandcraftArt.astro';
+import '../../styles/handcraft.css';
+
+interface Props { scene: WelcomeEdition; }
+const { scene } = Astro.props;
+const base = `/handcraft/${scene}/`;
+const galleryHref = base + '#gallery';
+const allHref = base + 'all/';
+---
+<div class="handcraft">
+  <HandcraftNav {scene} active="home" />
+  <div id="home" class="hc-home">
+    <img src={handcraftImage('/images/handcraft/hero.png')} alt="一个人做点东西，愿得你心。木偶指尖停着纸蝴蝶。" />
+    <main>
+      <div class="bar">
+        <span>手作　/　新品与精选</span>
+        <span><a class="amber-key amber-quiet" href={galleryHref}><span>分类</span><span>馆藏 ↓</span></a></span>
+      </div>
+
+      {handcraftFeaturedWorks.map((work, index) => {
+        const href = base + work.slug + '/';
+        const label = handcraftCategories.find((category) => category.id === work.category)?.featuredLabel ?? '';
+        return (
+          <article>
+            {index % 2 === 0 && <HandcraftArt cover={work.cover} title={work.title} {href} />}
+            <div>
+              <small>{work.number}　/　{label}</small>
+              <h2>{work.title}</h2>
+              <b>{work.subtitle}</b>
+              <p>{work.excerpt}</p>
+              <a class="btn amber-key" {href}>{work.actionLabel}</a>
+            </div>
+            {index % 2 === 1 && <HandcraftArt cover={work.cover} title={work.title} {href} />}
+          </article>
+        );
+      })}
+
+      <div id="gallery" class="bar">
+        <span>分类馆藏　/　COLLECTIONS</span>
+        <a class="amber-key amber-quiet" href={allHref}><span>全部</span><span>作品 ↗</span></a>
+      </div>
+
+      <div class="grid" id="tiles">
+        {handcraftCategories.map((category) => (
+          <HandcraftTile
+            cat={category.id}
+            href={base + category.id + '/'}
+            number={category.number}
+            name={category.name}
+            english={category.english}
+            count={handcraftCountOf(category.id)}
+            quote={category.quote}
+            banner={category.banner}
+          />
+        ))}
+      </div>
+
+    </main>
+  </div>
+  <footer class="hc-footer">
+    <span>ROCKYOU　 /　 手作 · 离线预览</span>
+    <a class="amber-key amber-quiet" href={base}><span>返回</span><span>手作 ↑</span></a>
+  </footer>
+</div>

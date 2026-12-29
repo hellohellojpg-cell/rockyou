@@ -1,0 +1,53 @@
+---
+import type { WelcomeEdition } from '../../config/welcomeEditions';
+import type { HandcraftCollectionId } from '../../config/handcraft';
+import { handcraftCollection, handcraftCountOf, handcraftWorksOf } from '../../config/handcraft';
+import HandcraftNav from './HandcraftNav.astro';
+import HandcraftTile from './HandcraftTile.astro';
+import HandcraftArt from './HandcraftArt.astro';
+import '../../styles/handcraft.css';
+
+interface Props {
+  scene: WelcomeEdition;
+  collection: HandcraftCollectionId;
+}
+const { scene, collection } = Astro.props;
+const base = `/handcraft/${scene}/`;
+const galleryHref = base + '#gallery';
+const allHref = base + 'all/';
+const info = handcraftCollection(collection);
+const works = handcraftWorksOf(collection);
+const count = handcraftCountOf(collection);
+const bannerHref = collection === 'all' ? allHref : base + collection + '/';
+---
+<div class="handcraft is-browse">
+  <HandcraftNav {scene} active={collection} />
+  <main id="view">
+    <div class="bar"><a class="amber-key amber-quiet" href={galleryHref}><span>← 分类</span><span>馆藏</span></a></div>
+    <div id="heroSlot">
+      <HandcraftTile
+        cat={collection}
+        href={bannerHref}
+        wide
+        number={info.number}
+        name={info.name}
+        english={info.english}
+        count={count}
+        quote={info.quote}
+        banner={info.banner}
+      />
+    </div>
+    <div class="list">
+      {works.map((work) => {
+        const href = base + work.slug + '/';
+        return (
+          <div>
+            <HandcraftArt cover={work.cover} title={work.title} {href} />
+            <a {href}><h2>{work.title}</h2>{work.subtitle}　↗</a>
+          </div>
+        );
+      })}
+    </div>
+    {!works.length && <a class="btn amber-key" href={allHref}>浏览已有作品 ↗</a>}
+  </main>
+</div>

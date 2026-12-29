@@ -13,7 +13,7 @@
 - `src/pages/review/` 提供阶段验收页面。
 - `public/images/` 保存首页临时图片。现有参考图来自首页概念图。换用独立图片时，在布展配置登记文件名即可，crop 字段只用于现有参考图。
 - `public/fonts/misans/` 保存文章阅读页使用的 MiSans VF 网页字体，来源与许可见该目录的 `NOTICE.txt`。
-- `public/audio/` 与 `public/images/` 中的媒体默认同源发布；构建时设置 `PUBLIC_MEDIA_BASE` 可切换媒体基础地址（例如 `https://media.rockyou.cn/`），留空则回退到站点同源资源。背景音乐、主题/展陈图片和文章配图统一经 `src/lib/media.ts` 生成地址；字体与 favicon 继续由站点自身发布。
+- `public/audio/` 与 `public/images/` 中的媒体默认同源发布；构建时设置 `PUBLIC_MEDIA_BASE` 可切换媒体基础地址（例如 `https://media.rockyou.cn/`），留空则回退到站点同源资源。背景音乐、主题/展陈图片、文章配图和手作图片统一经 `src/lib/media.ts` 生成地址；字体与 favicon 继续由站点自身发布。
 
 从工程目录运行 `npm ci` 和 `npm run dev`。访问终端显示的本地地址，在 `/review/rock/` 和 `/review/music/` 之间切换。运行 `npm run build` 可生成 `dist/`。
 
@@ -35,3 +35,47 @@
 新增文章：在 `src/content/articles/` 放一个 MDX 文件，frontmatter 包含 `title`、`category`、`publishedAt`（发布日期）、可选的 `subtitle`、`eventDate`（事件日期，显示在标题后）、`eventLabel` / `eventSubtitle`（事件日期说明，可选）、`excerpt`（可选，用于文章列表摘要）、`coverAlt` 与 `themeImageMapping`（按文章配图分组列出配图）。配图放 `public/images/articles/<slug>/<theme>/`。正文中用 `<section class="article-section">` + `<h2><span class="section-number">01</span>…</h2>` 组织章节，`<aside class="article-questions">` 放问题，`<ArticleStatement>` 放独立重点句，`<blockquote class="article-highlight">` 放转折强调区，`<ArticleFigure name="…" alt="…" />` 插入图片，`<ArticleCoda>` 收束结尾。原始 .txt 原稿保存在 `_source/`。
 
 新增更新：在 `src/config/updates.ts` 的 `updateEntries` 追加一条，最新两条与历史归档会自动重算。更新详情/归档页同样按场景生成：`/updates/<scene>/` 与 `/updates/<scene>/<slug>/`。
+
+## 手作
+
+手作栏目统一入口为 `/handcraft/{scene}/`（`scene` 为 `valley` / `dusk` / `moon`；`/handcraft/` 使用 `activeWelcome`）。页面：精选首页、`/all/` 全部作品、`/software/` `/localization/` `/mods/` `/experiments/` 四个分类、`/handcraft/{scene}/{slug}/` 作品详情。全部作品和分类计数由 `handcraftWorks` 实时汇总，空分类自动显示「浏览已有作品 ↗」。
+
+### 数据在哪里
+
+- **唯一数据源**：`src/config/handcraft.ts`。分类定义 `handcraftCategories`（四个固定分类、编号、中英文名、逐行引言、横幅）；`handcraftAll` 是全部作品卡；作品 `handcraftWorks`（定稿顺序 `mangareader` → `underkeep`）；固定文案 `handcraftCopy`。组件只读 `handcraftWorks` / `handcraftCategories` / helper，不复制文案。
+- 页面与路由 helper 在 `src/lib/paths.ts`（`handcraftIndexPath`、`handcraftCollectionPath`、`handcraftWorkPath`）；页面在 `src/pages/handcraft/`；导航入口在 `src/components/SiteHeader.astro` 的「手作」链接。
+- 页面外层用 `src/layouts/HandcraftLayout.astro` 包 `SiteLayout`。其中 `html:has(.handcraft) .shell{width:100%}` 与 `.handcraft{width:100%}` 是手作专属的宽度集成修正：`warm-valley` 的 `.shell` 上限（78rem）比 `cloud-valley`（88rem）小，没有这段修正时 dusk/moon 在 1440 会只有 1280 宽；不要删除。
+- 展示与放大组件、手作样式在 `src/components/handcraft/` 与 `src/styles/handcraft.css`（WorkBuddy 负责；样式的龙藏体只用于分类横幅引言）。
+- 定稿图片的源文件保留在 `public/images/handcraft/`（横幅 `categories/`：`software.png` `localization.png` `mods.png` `experiments.png` `all.png`；首图 `hero.png`；详情截图 `screenshots/`）；线上经 `mediaUrl()` 使用 `https://media.rockyou.cn/images/handcraft/...` 原 key 加 `?v=` 版本。图片字节不得随意替换或压缩；「保留定稿图序，不自动追加或替换」。
+- `题图/木偶初醒，蝶落指尖.png` 与上一层五张补充截图未进入定稿图序，不用于页面。
+
+### 新增一件作品
+
+1. 把截图放进 `public/images/handcraft/screenshots/`（文件名小写英文，不要含中文空格），也可以复用已有截图。图注、alt 须据实写。
+2. 在 `src/config/handcraft.ts` 的 `handcraftWorks` 追加一条 `HandcraftWork`（字段见下，照抄 `mangareader` 的结构改值）：
+   - `slug`：稳定小写 kebab（`/^[a-z0-9]+(?:-[a-z0-9]+)*$/`），不得为 `all`、四分类 id；用了就不再改（会影响旧链接）。`number` 同一栏目内唯一，如 `'03'`。
+   - `category`：只能是 `software` / `localization` / `mods` / `experiments` 之一（未知分类会让构建失败）。
+   - `featuredOrder`（可选，非负整数，越小越优先）与 `firstOnline`（`YYYY-MM-DD` 或 `null`）：精选先取有 `featuredOrder` 的，其余按 `firstOnline` 倒序补足，最多 3 条；日期未知就写 `null`（不能把文件时间当上线日期，也不推测首发日期）。同分时保持数组顺序。
+   - 文案：`title` `subtitle` `excerpt`（首页精选段落）`summary`（详情开头）`actionLabel`（按钮文案）`instructions`（操作说明）。
+   - `cover`：`{ kind: 'image', src, alt }` 或 `{ kind: 'paper', eyebrow, note }`（无图时可用印刷字卡样式）。
+   - `screenshots`：按定稿顺序写 `{ src, alt, caption }`，数组顺序就是页面图序。
+   - `release`：可空。`null` 表示发行信息未核实，只预览；有值时必须填全 `version` `compatibility` `sizeBytes` `sha256`（小写 64 位）`notes`（更新记录）`source`（来源核验）和 `downloadUrl`（官方 R2 直链）；缺一项构建失败。`downloadUrl` 只接受 `https://media.rockyou.cn/downloads/handcraft/<slug>/<文件名>.zip`，不得用外部域名、查询串或跨作品目录；详情页显示琥珀「立即下载」按钮。发行 ZIP 不入 Git。
+3. 在 `public/images/handcraft/` 放好引用到的资源（`src` 要经 `img()` 走 `mediaUrl()` 与 `asset()` 生成最终 URL，像现有条目一样用 `img('/images/handcraft/screenshots/xxx.png')`）。
+4. `npm run build`。模块加载时 `validateHandcraftData()` 会自动校验重复 slug、未知分类、失效资源、发行信息缺失等；任何一条不过会直接中止构建并给出具体路径。
+5. 构建后本地 `npm run preview` 检查三场景与列表/计数/详情；得到批准前不要推送、合并或发布。
+
+### 现有两条的版本依据
+
+- **MangaReader** `1.1.3`：Windows 10 / 11 · x64 · 免安装，62321755 字节，SHA256 `a598b095…5519231`。来源为包内《说明与许可/使用与升级说明.md》（Made by ROCKYOU · https://rockyou.cn/）；`firstOnline` 未知（null）。
+- **Underkeep** 非官方中文补丁 `v0.8.1-MiSans`：Windows Steam 1.0.8 · Build 27473172，33622938 字节，SHA256 `f1780003…86fd91d`。来源为包内《使用与升级说明.txt》《非官方中文汉化及版权声明.md》《manifest.json》《validation.json》；新增安装.bat / 回退.bat 入口，更新资源校验与备份兼容性，汉化内容和字体未变，支持从 v0.8 按说明升级回退；包内说明「已在游戏资源副本验证安装与回退，尚未进游戏逐屏检查」，不得写成实机逐屏已验；`firstOnline` 未知（null）。
+- 两项的版本、大小、SHA256 与 SZ-20261229-01 12 月 29 日任务书补充一致（实测校验通过）。发行包本身不进 Git。
+
+### 常用命令
+
+```powershell
+npm ci
+npm run check:handcraft   # 只校验数据：正式数据 + 重复 slug/未知分类/失效资源/发行信息缺失 四个负例
+npm run build             # 校验数据并生成静态页（校验失败会中止）
+npm run preview           # 预览 dist/（默认 http://localhost:4321）
+npm run dev               # 本地开发
+```

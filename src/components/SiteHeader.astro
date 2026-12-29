@@ -19,7 +19,7 @@ function target(key:string) {
         <a class="wordmark wordmark--brand" href={base + '/welcome/' + scene + '/'} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>
           <BrandMark variant="horizontal" />
         </a>
-        <button class="nav-trigger" aria-expanded="false" aria-controls="sections">栏目 ☰</button>
+        <button class="nav-trigger amber-key amber-quiet" aria-expanded="false" aria-controls="sections">栏目 ☰</button>
         <nav class="site-nav" id="sections" aria-label="栏目导航">
           <a class="hand" href={base + '/welcome/' + scene + '/'} data-astro-reload data-music-transition>Welcome</a>
           <a href={base + '/home/' + scene + '/'} aria-current={current('/home/')}>首页</a>
@@ -27,15 +27,18 @@ function target(key:string) {
           <a href={base + '/articles/' + scene + '/'} aria-current={current('/articles/')}>文字</a>
           {['music','film'].map((kind,i) => <a href={base + '/' + kind + '/' + scene + '/'}
             aria-current={current('/'+kind+'/') ?? current('/music-cinema/' + scene + '/' + kind + '/')}>{i ? '光影' : '音乐'}</a>)}
+          <a href={base + '/handcraft/' + scene + '/'} aria-current={current('/handcraft/')}>手作</a>
         </nav></>}
-        <select aria-label="切换主题" class="scenes">
-          {themes.map(theme => {
-            const options = theme.scenes.map(({id, name}) => (
-              <option data-scene={id} value={target(id)} selected={id===scene}>{name}</option>
-            ));
-            return options.length === 1 ? options : <optgroup label={theme.name}>{options}</optgroup>;
-          })}
-        </select>
+        <span class="theme-switch amber-key">
+          <select aria-label="切换主题" class="scenes">
+            {themes.map(theme => {
+              const options = theme.scenes.map(({id, name}) => (
+                <option data-scene={id} value={target(id)} selected={id===scene}>{name}</option>
+              ));
+              return options.length === 1 ? options : <optgroup label={theme.name}>{options}</optgroup>;
+            })}
+          </select>
+        </span>
       </header>
 <script>
   import { navigate } from 'astro:transitions/client';

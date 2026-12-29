@@ -1,0 +1,37 @@
+---
+import HandcraftLayout from '../../../layouts/HandcraftLayout.astro';
+import HandcraftCollection from '../../../components/handcraft/HandcraftCollection.astro';
+import HandcraftDetail from '../../../components/handcraft/HandcraftDetail.astro';
+import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
+import {
+  handcraftCollectionIds,
+  handcraftWorks,
+  type HandcraftCollectionId,
+  type HandcraftWork,
+} from '../../../config/handcraft';
+
+export function getStaticPaths() {
+  return welcomeChoices.flatMap(([scene]) => [
+    ...handcraftCollectionIds.map((collection) => ({
+      params: { scene, slug: collection },
+      props: { kind: 'collection' as const, collection },
+    })),
+    ...handcraftWorks.map((work) => ({
+      params: { scene, slug: work.slug },
+      props: { kind: 'work' as const, work },
+    })),
+  ]);
+}
+
+type Props =
+  | { kind: 'collection'; collection: HandcraftCollectionId }
+  | { kind: 'work'; work: HandcraftWork };
+
+const scene = Astro.params.scene as WelcomeEdition;
+const props = Astro.props as Props;
+---
+<HandcraftLayout {scene}>
+  {props.kind === 'collection'
+    ? <HandcraftCollection {scene} collection={props.collection} />
+    : <HandcraftDetail {scene} work={props.work} />}
+</HandcraftLayout>

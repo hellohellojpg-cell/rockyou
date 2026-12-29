@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "check:handcraft": "node scripts/validate-handcraft.mjs"
   },
   "dependencies": {
     "astro": "7.4.14",

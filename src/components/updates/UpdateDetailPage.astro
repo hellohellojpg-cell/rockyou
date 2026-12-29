@@ -21,7 +21,7 @@ const link = entry.link ? updateLinkPath(entry.link, scene) : undefined;
   title={entry.title + ' · ROCKYOU'}
 >
   <main class="reading-page update-detail">
-    <a class="back-link article-back" href={base + updatesIndexPath(scene)}>← 更新日志</a>
+    <a class="back-link article-back amber-key amber-quiet" href={base + updatesIndexPath(scene)}>← 更新日志</a>
     <header class="reading-head">
       <p class="reading-meta">
         <time datetime={entry.date}>{entry.date}</time>
@@ -43,6 +43,6 @@ const link = entry.link ? updateLinkPath(entry.link, scene) : undefined;
       )}
       {entry.legacy && <p class="update-legacy-note">这条记录来自网站早期，原站只保存了标题与分类。</p>}
     </div>
-    <a class="back-link" href={base + updatesIndexPath(scene)}>← 更新日志</a>
+    <a class="back-link amber-key amber-quiet" href={base + updatesIndexPath(scene)}>← 更新日志</a>
   </main>
 </SiteLayout>

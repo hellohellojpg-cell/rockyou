@@ -1,0 +1,22 @@
+---
+/** 分类横幅卡片：编号、中英文分类、件数为印刷体，仅引言使用龙藏体子集。 */
+interface Props {
+  cat: string;
+  href: string;
+  number: string;
+  name: string;
+  english: string;
+  count: number;
+  quote: readonly string[];
+  banner: string;
+  wide?: boolean;
+}
+const { cat, href, number, name, english, count, quote, banner, wide = false } = Astro.props;
+---
+<a class:list={['tile', { wide }]} data-cat={cat} href={href}>
+  <img alt="" src={banner} />
+  <div class="meta">
+    <b>{number}</b><strong>{name}</strong><em>{english}</em><i>{count} 件作品</i>
+  </div>
+  <span>{quote.map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}</span>
+</a>

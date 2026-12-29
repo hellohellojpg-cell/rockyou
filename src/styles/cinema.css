@@ -35,6 +35,7 @@ html[data-welcome-scene=moon] .cinema h1 img { filter:brightness(0) invert(.93) 
 .cine-icons { position:absolute }
 .cine-back,.cine-info,.cine-music,.cine-copy { width:min(90%,1220px); margin:auto }
 .cine-back { display:block; padding-top:12px; font-size:14px }
+.cine-back.amber-key { display:flex; width:fit-content; max-width:90%; margin:12px max(5%, calc((100% - 1220px) / 2)) 0; padding:.5em 1.1em; font-size:17px; letter-spacing:.04em; white-space:nowrap; --amber-key-shadow: 0 1px 4px #0008; }
 .projection { position:relative; outline-offset:-3px }
 .screen { position:relative; display:grid; place-items:center; padding:24px 0 14px; isolation:isolate }
 .screen::before { background:radial-gradient(ellipse 86% 50% at 50% 50%,var(--night) 8%,transparent 100%) }
@@ -50,14 +51,16 @@ html[data-welcome-scene=moon] .cinema h1 img { filter:brightness(0) invert(.93) 
 .cinema button svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
 .cinema [data-action=play] svg { fill:currentColor }
 .cinema.running [data-action=play] svg { stroke-width:3 }
-.cinema .cine-center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:68px; height:68px; border:1px solid #fff9; background:#1a100a55; backdrop-filter:blur(8px); color:white }
+.cinema .cine-center { position:absolute; inset:0; margin:auto; width:68px; height:68px; color:white }
 .cinema .cine-center svg { width:26px; height:26px }
 .cinema.running .cine-center,.cinema:not(.enhanced) :is(.cine-center,.cine-bar) { display:none }
 .cine-bar { display:flex; align-items:center; gap:10px; margin:auto; width:min(90%,1170px); font:14px Georgia; font-variant-numeric:tabular-nums; transition:opacity .35s }
-.cine-bar button,.cine-bar select { color:#fff2dd; background:linear-gradient(145deg,#ffffff21,#87765a15),#26231fbd; backdrop-filter:blur(8px); border:1px solid #aa967477; flex-shrink:0 }
-.cine-bar [data-action=play] { background:linear-gradient(145deg,#fff4,#876d4b26),#29251ed1 }
+.cine-bar select { color:#fff2dd; background:linear-gradient(145deg,#ffffff21,#87765a15),#26231fbd; backdrop-filter:blur(8px); border:1px solid #aa967477; flex-shrink:0 }
 .cine-bar select { height:36px; padding:0 5px; border-radius:9px; font:14px Georgia }
-.cine-bar button[aria-pressed=true],.cinema button:hover,.cinema button:focus-visible { color:#ffcb84; border-color:#cf8a3b }
+.cine-bar .amber-key { color:#fff2dd; --amber-key-shadow: 0 1px 4px #0009; flex-shrink:0; }
+.cine-bar .amber-key.amber-key[aria-pressed=true] { color:#172a24; }
+.cinema button.amber-key.amber-key { width:44px; height:44px; }
+.cinema .cine-center.amber-key.amber-key { width:68px; height:68px; }
 .cinema :focus-visible { outline:2px solid #cf8a3b; outline-offset:2px }
 .cine-bar input { min-width:0; height:34px; appearance:none; background:linear-gradient(to right,#cf8a3b var(--fill,0%),#92857480 0) center/100% 4px no-repeat; accent-color:#cf8a3b }
 .cine-bar input::-webkit-slider-thumb { appearance:none; background:#f8ebd7; width:12px; height:12px; border-radius:50%; box-shadow:0 1px 4px #0008 }
@@ -84,7 +87,7 @@ html:has(.projection.expanded) { overflow:hidden }
   .screen { padding-top:16px }
   .reel { --room:72svh }
   .cine-bar { display:grid; width:94%; grid-template-columns:auto auto minmax(34px,1fr) repeat(4,auto); gap:4px; font-size:12px }
-  .cine-bar button { width:34px; height:34px }
+  .cine-bar button { width:44px; height:44px }
   .cine-bar [data-position] { width:100%; grid-row:1; grid-column:1/-1 }
   .cine-bar [data-level] { width:100% }
   .cine-time { grid-row:3; grid-column:1/-1; text-align:center }

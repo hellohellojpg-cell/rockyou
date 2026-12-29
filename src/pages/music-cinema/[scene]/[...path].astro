@@ -55,12 +55,12 @@ const work = works.find(w=>path==='music/'+w.slug);
           <h1><img src={asset(base+'/gallery/feng-title.png')} alt={work.title} /></h1>
           <small>Ｒ Ｏ Ｃ Ｋ Ｙ Ｏ Ｕ</small>
           <div class="versions">
-            <button data-version="rock">摇滚版</button>
-            <button data-version="folk">民谣版</button>
+            <button class="amber-key" data-version="rock">摇滚版</button>
+            <button class="amber-key" data-version="folk">民谣版</button>
           </div>
           <audio data-work preload="none"></audio>
           <div class="transport">
-            <button class="play" data-toggle aria-label="播放">▶</button>
+            <button class="play amber-key" data-toggle aria-label="播放">▶</button>
             <div class="timeline">
               <div class="wave">
                 <div data-bars></div>
@@ -70,17 +70,17 @@ const work = works.find(w=>path==='music/'+w.slug);
             </div>
           </div>
           <div class="tools">
-            <button data-mute aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+            <button class="amber-key" data-mute aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
             <input type="range" aria-label="音量" min="0" max="1" value="1" step="0.01" data-volume />
-            <button data-loop aria-label="单曲循环" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V8q0-3 3-3h13m-3-3 3 3-3 3M21 13v3q0 3-3 3H5m3-3-3 3 3 3M10.5 10l2-1v6"/></svg></button>
-            <button data-format title="切换音质">MP3</button>
-            <button data-download aria-label="下载当前音质" title="下载当前音质"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
-            <button data-share aria-label="复制分享链接" title="复制分享链接"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11l7-5M8 13l7 5"/></svg></button>
+            <button class="amber-key" data-loop aria-label="单曲循环" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V8q0-3 3-3h13m-3-3 3 3-3 3M21 13v3q0 3-3 3H5m3-3-3 3 3 3M10.5 10l2-1v6"/></svg></button>
+            <button class="amber-key" data-format title="切换音质">MP3</button>
+            <button class="amber-key is-amber-strong" data-download aria-label="下载当前音质" title="下载当前音质"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+            <button class="amber-key amber-quiet" data-share aria-label="复制分享链接" title="复制分享链接"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11l7-5M8 13l7 5"/></svg></button>
           </div>
           <div role="status" data-feedback></div>
           <details class="lyrics" open>
             <summary>歌词</summary>
-            <button data-lyric-mode hidden>查看原文</button>
+            <button class="amber-key amber-quiet" data-lyric-mode hidden>查看原文</button>
             {timed.map(({version,lines})=><div hidden data-lyrics={version}>
               {lines.map(line=><button data-time={line.time}>{line.text}</button>)}
             </div>)}

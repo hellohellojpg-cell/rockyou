@@ -19,9 +19,9 @@ const scene = Astro.params.scene as WelcomeEdition;
     </section>
     <section class="exhibition" aria-label="光影作品">
       <nav aria-label="作品分类">
-        <button data-kind="all" aria-pressed="true">全部</button>
-        <button data-kind="video" aria-pressed="false">影像</button>
-        <button data-kind="image" aria-pressed="false">光印</button>
+        <button class="amber-key" data-kind="all" aria-pressed="true">全部</button>
+        <button class="amber-key" data-kind="video" aria-pressed="false">影像</button>
+        <button class="amber-key" data-kind="image" aria-pressed="false">光印</button>
       </nav>
       <div class="verse" aria-live="polite"></div>
       <div class="wall">
@@ -59,15 +59,15 @@ const scene = Astro.params.scene as WelcomeEdition;
       <div class="stage"><img alt="" draggable="false"/></div>
       <div class="viewer-top">
         <span data-count></span>
-        <button data-do="zoom-out" aria-label="缩小">−</button>
-        <button data-do="zoom-in" aria-label="放大">＋</button>
-        <button data-do="info" aria-pressed="true">详情</button>
-        <button data-do="copy">分享</button>
-        <button data-do="hide" aria-label="隐藏控件">◫</button>
-        <button autofocus data-do="close" aria-label="退出">×</button>
+        <button class="amber-key" data-do="zoom-out" aria-label="缩小">−</button>
+        <button class="amber-key" data-do="zoom-in" aria-label="放大">＋</button>
+        <button class="amber-key" data-do="info" aria-pressed="true">详情</button>
+        <button class="amber-key amber-quiet" data-do="copy">分享</button>
+        <button class="amber-key amber-quiet" data-do="hide" aria-label="隐藏控件">◫</button>
+        <button class="amber-key amber-quiet" autofocus data-do="close" aria-label="退出">×</button>
       </div>
-      <button class="arrow prev" data-do="prev" aria-label="上一张">‹</button>
-      <button class="arrow next" data-do="next" aria-label="下一张">›</button>
+      <button class="arrow prev amber-key amber-quiet" data-do="prev" aria-label="上一张">‹</button>
+      <button class="arrow next amber-key amber-quiet" data-do="next" aria-label="下一张">›</button>
       <div class="viewer-caption" aria-live="polite">
         <div class="viewer-heading"><h2></h2><time></time></div>
         <p class="viewer-author" hidden></p>

@@ -1,15 +1,14 @@
 ---
 import { activeWelcome, sceneIds } from '../../config/themes';
 
-interface Props { welcomeKey: string; base: string }
-const { welcomeKey, base } = Astro.props;
+interface Props { base: string }
+const { base } = Astro.props;
 ---
-<script is:inline define:vars={{ welcomeKey, base, activeWelcome, sceneIds }}>
+<script is:inline define:vars={{ base, activeWelcome, sceneIds }}>
   try {
     const saved = localStorage.getItem('rockyou-scene');
     const scene = sceneIds.includes(saved) ? saved : activeWelcome;
-    if (localStorage.getItem(welcomeKey) === '1') location.replace(base+'/home/'+scene+'/');
-    else if (scene !== activeWelcome) location.replace(base+'/welcome/'+scene+'/');
+    if (scene !== activeWelcome) location.replace(base+'/welcome/'+scene+'/');
   } catch {
     // Keep the ordinary entrance usable without browser storage.
   }
