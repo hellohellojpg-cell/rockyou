@@ -1,0 +1,10 @@
+---
+import HandcraftLayout from '../../layouts/HandcraftLayout.astro';
+import HandcraftHome from '../../components/handcraft/HandcraftHome.astro';
+import { activeWelcome } from '../../config/welcomeEditions';
+
+const scene = activeWelcome;
+---
+<HandcraftLayout {scene}>
+  <HandcraftHome {scene} />
+</HandcraftLayout>
