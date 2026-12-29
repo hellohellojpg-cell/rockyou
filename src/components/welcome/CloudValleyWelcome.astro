@@ -10,6 +10,7 @@ import { themeMusic } from '../../config/themeMusic';
 import { colorSchemeForScene } from '../../config/colorSchemes';
 import { mediaUrl } from '../../lib/media';
 import '../../styles/themes.css';
+import AmberKeys from '../AmberKeys.astro';
 
 interface Props {
   scene: 'valley';
@@ -47,10 +48,11 @@ const colorScheme = colorSchemeForScene[scene];
       <BrandMark variant="walker" surface="dark" class="welcome-mark" />
       <h1>ROCKYOU</h1>
       <p>风穿过遗迹，路仍向远方。</p>
-      <a class="enter" href={homeUrl} data-music-transition>进入个人站</a>
+      <a class="enter amber-key" href={homeUrl} data-music-transition>启程</a>
     </div>
   </main>
   <ThemeMusic {...themeMusic[scene].welcome} />
+  <AmberKeys />
 </body>
 </html>
 
@@ -105,17 +107,17 @@ const colorScheme = colorSchemeForScene[scene];
   p { margin: 1.6rem 0 1.5rem; font-size: clamp(1rem, 2vw, 1.35rem); letter-spacing: .12em; font-weight: 500; text-shadow: 0 1px 9px var(--color-scene-shadow); }
   a { color: inherit; text-decoration: none; }
   .enter {
-    min-height: 46px;
+    min-height: 64px;
+    min-width: 218px;
     display: inline-flex;
     align-items: center;
-    padding-inline: 1.45rem;
-    border: 1px solid var(--color-enter-border);
-    background: var(--color-enter-bg);
+    justify-content: center;
+    padding-inline: 1.5rem;
+    font-size: 18px;
     font-weight: 600;
-    letter-spacing: .08em;
-    transition: background-color .2s, color .2s;
+    letter-spacing: .2em;
+    --amber-key-shadow: 0 1px 4px #0007;
   }
-  .enter:hover, .enter:focus-visible { background: var(--color-enter-hover-bg); color: var(--color-enter-hover-text); }
   a:focus-visible { outline: 2px solid var(--color-on-image); outline-offset: 4px; }
   @media (max-width: 40rem) {
     .landscape { object-position: 38% center; }
@@ -123,5 +125,4 @@ const colorScheme = colorSchemeForScene[scene];
     h1 { font-size: clamp(3.6rem, 15vw, 6rem); }
     p { letter-spacing: .05em; }
   }
-  @media (prefers-reduced-motion: reduce) { .enter { transition: none; } }
 </style>
