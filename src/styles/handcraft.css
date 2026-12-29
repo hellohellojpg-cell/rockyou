@@ -1,0 +1,411 @@
+/* ============================================================
+   ROCKYOU 手作 V2.4 · 视觉还原样式
+   仅作用于 .handcraft 容器；不改全站布局、导航、字体配置与数据。
+   色值直接映射站点两套配色体系：
+     cloud-valley (#31594C / #E7EAE0 / #344B40) = 原稿 valley
+     warm-valley  (#9A6348 / #F3F0E5 / #303A35) = 原稿 dusk / moon
+   层叠顺序与原稿 手作_V2.4.html 内联 <style> 一致。
+   ============================================================ */
+
+/* 独立字体名：龙藏体字形子集，仅用于分类横幅引言（含全部作品横幅）。
+   编号、中英文分类、件数沿用原稿印刷体，不声明全站字体或预加载。 */
+@font-face {
+  font-family: WorkshopPen;
+  src: url('../components/handcraft/quote.ttf') format('truetype');
+  font-display: swap;
+}
+
+.handcraft {
+  --a: var(--scheme-accent, #31594c);
+  --bg: var(--scheme-bg, #e7eae0);
+  --ink: var(--scheme-text, #344b40);
+  color: var(--ink);
+  background: var(--bg);
+  font: 16px/1.85 system-ui;
+  /* 抵消 SiteLayout .shell 的左右 1rem 边距，回到原稿 body 全宽基准；
+     内部 main 的 88% 与 cqw 字号因此与原稿一致，且不引入横向滚动。 */
+  width: calc(100% + 2rem);
+  max-width: none;
+  margin-left: -1rem;
+  overflow-x: clip;
+}
+
+/* ---- 原稿基础层 ---- */
+.handcraft *,
+.handcraft *::before,
+.handcraft *::after { box-sizing: border-box; }
+
+.handcraft .hc-footer,
+.handcraft .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.handcraft .hc-footer {
+  padding: 18px 6%;
+  background: #122620;
+  color: #ffe8bf;
+}
+.handcraft a { color: inherit; text-decoration: none; }
+.handcraft small,
+.handcraft .bar { font: 12px/1.6 monospace; letter-spacing: 2px; }
+.handcraft .hc-footer a:hover { color: white; }
+.handcraft img { display: block; width: 100%; }
+.handcraft main { width: min(88%, 1140px); margin: auto; }
+.handcraft h1,
+.handcraft h2 {
+  font-family: Georgia, 'Songti SC', serif;
+  font-weight: 400;
+  line-height: 1.15;
+  margin: .42em 0;
+}
+.handcraft h1 { font-size: clamp(36px, 5vw, 74px); }
+.handcraft h2 { font-size: clamp(30px, 4vw, 58px); }
+.handcraft .bar {
+  padding: 32px 0 18px;
+  color: #87562d;
+  border-bottom: 1px solid #bdb5a3;
+}
+.handcraft article {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  align-items: center;
+  padding: 6% 0;
+  border-bottom: 1px solid #cfc6b2;
+}
+.handcraft p { color: #535c52; max-width: 42em; }
+.handcraft .btn {
+  display: inline-block;
+  background: #1b4036;
+  color: white;
+  padding: 10px 23px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.handcraft .btn:hover { background: #92552d; }
+.handcraft .art {
+  overflow: hidden;
+  display: block;
+  background: linear-gradient(125deg, #b8d2ce, #40665f);
+  padding: 8%;
+}
+.handcraft .art img {
+  box-shadow: 0 15px 30px #11251e55;
+  transition: .3s;
+}
+.handcraft .art:hover img { transform: translateY(-4px); }
+.handcraft .paper {
+  background: radial-gradient(ellipse at 60% 20%, #684932, #211f19);
+  color: #f8d29c;
+  text-align: center;
+  min-height: 260px;
+  display: grid;
+  place-content: center;
+  aspect-ratio: 1.5;
+}
+.handcraft .paper strong {
+  font: clamp(36px, 6vw, 88px) Georgia;
+  border-block: 1px solid #d8b88780;
+  margin: 14px 0;
+  padding: 10px;
+}
+.handcraft .paper small { color: #f8d29c; }
+.handcraft small { color: #92552d; }
+.handcraft .hc-footer { margin-top: 5%; font-size: 13px; }
+.handcraft figure { margin: 30px 0; }
+.handcraft figure img {
+  cursor: zoom-in;
+  max-height: 72vh;
+  object-fit: contain;
+  background: #242629;
+}
+.handcraft figcaption {
+  margin-top: 9px;
+  color: #795532;
+  font-size: 14px;
+}
+.handcraft aside {
+  background: #eae4d6;
+  padding: 24px;
+  margin: 24px 0;
+}
+.handcraft details {
+  padding: 15px 0;
+  border-bottom: 1px solid #ccc3af;
+}
+.handcraft summary { cursor: pointer; }
+.handcraft dialog {
+  padding: 0;
+  border: 0;
+  background: none;
+  max-width: 96vw;
+}
+.handcraft dialog::backdrop { background: #07110eee; }
+.handcraft dialog img {
+  max-height: 92vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+.handcraft figure button {
+  background: none;
+  border: none;
+  padding: 0;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .handcraft article { grid-template-columns: 1fr; gap: 22px; padding: 36px 0; }
+  .handcraft .paper { grid-row: 1; min-height: 180px; }
+  .handcraft .hc-cats { gap: 10px; }
+  .handcraft .bar { letter-spacing: 1px; }
+  .handcraft .hc-cats a { font-size: 12px; }
+  .handcraft .hc-footer { font-size: 11px; }
+}
+
+/* ---- 原稿 V2.4 主层 ---- */
+.handcraft .hc-cats a:hover { color: var(--a); text-decoration: underline; }
+.handcraft .hc-cats {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 34px);
+  justify-content: center;
+  padding: 10px 0;
+  border-top: 1px solid #8884;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.handcraft .hc-cats a.active { border-bottom: 2px solid var(--a); }
+.handcraft .btn { background: var(--a); }
+.handcraft small,
+.handcraft .bar { color: var(--a); }
+.handcraft .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 26px auto;
+}
+.handcraft .tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6%;
+  background-size: cover;
+  background-position: center;
+  color: #ffeac8;
+  aspect-ratio: 2.15;
+  transition: transform .25s;
+}
+.handcraft .tile:hover { transform: translateY(-3px); }
+.handcraft .tile em { font: 12px monospace; letter-spacing: 2px; }
+.handcraft .tile strong { font: clamp(23px, 2.3vw, 38px) Georgia, serif; margin: 10px 0; }
+.handcraft .tile span { font-size: 14px; line-height: 1.65; }
+.handcraft .tile i { font: 13px system-ui; margin-top: 16px; }
+.handcraft .wide { aspect-ratio: 3.6; background-position: center 44%; }
+.handcraft .wide strong { font-size: 3em; }
+.handcraft .list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 36px 0;
+}
+.handcraft .list h2 { font-size: 28px; }
+.handcraft .list .paper strong { font-size: 32px; }
+.handcraft .list .paper { min-height: 0; }
+.handcraft .list img { aspect-ratio: 1.5; object-fit: contain; background: #222; }
+.handcraft .list .art { padding: 0; }
+.handcraft .list a:hover { text-decoration: underline; }
+
+@media (max-width: 850px) {
+  .handcraft .grid,
+  .handcraft .list { grid-template-columns: 1fr; }
+  .handcraft .hc-cats { font-size: 12px; gap: 3vw; }
+  .handcraft .tile { min-height: 190px; }
+  .handcraft .tile span { font-size: 12px; }
+  .handcraft .tile strong { font-size: 23px; }
+  .handcraft .tile em { font-size: 10px; }
+  .handcraft .tile i { margin-top: 9px; }
+  .handcraft .tile { background-position: 60% center; }
+  .handcraft .wide { aspect-ratio: auto; }
+}
+
+.handcraft.is-browse .hc-home { display: none; }
+.handcraft .tile {
+  position: relative;
+  isolation: isolate;
+  background: #102222;
+  overflow: hidden;
+}
+.handcraft .tile > img,
+.handcraft .tile::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.handcraft .tile::before {
+  content: "";
+  background: linear-gradient(90deg, #081b19ab, transparent 85%);
+  z-index: -1;
+}
+.handcraft .wide { aspect-ratio: 2.4; padding: 5%; }
+.handcraft .wide > img { object-fit: contain; }
+.handcraft .wide strong { font-size: clamp(24px, 4vw, 56px); }
+@media (max-width: 650px) {
+  .handcraft .wide { min-height: 0; aspect-ratio: 2.4; padding: 3%; }
+  .handcraft .wide span { display: block; font-size: clamp(10px, 2.9vw, 14px); line-height: 1.5; }
+  .handcraft .wide { min-height: 132px; }
+  .handcraft .wide strong { font-size: 20px; }
+  .handcraft .wide strong { margin: 5px 0; }
+  .handcraft .wide i { margin: 0; }
+  .handcraft .wide em { font-size: 8px; letter-spacing: 1px; }
+  .handcraft .tile:not(.wide) > img { object-position: 65% center; }
+}
+
+/* ---- 原稿引言排版层（龙藏体仅用于 .tile > span） ---- */
+.handcraft .tile,
+.handcraft .tile.wide {
+  container-type: inline-size;
+  padding: 0;
+  position: relative;
+}
+.handcraft .tile .meta {
+  display: flex;
+  position: absolute;
+  top: 10%;
+  left: 6%;
+  gap: .85em;
+  align-items: center;
+  white-space: nowrap;
+  font: 500 clamp(10px, 2.35cqw, 15px)/1.4 system-ui, sans-serif;
+  color: #f6e6ce;
+  text-shadow: 0 1px 4px #000;
+}
+.handcraft .tile .meta > * { font: inherit; margin: 0; letter-spacing: .03em; }
+.handcraft .tile .meta b { font-variant-numeric: tabular-nums; }
+.handcraft .tile .meta em { font: normal .87em Arial, sans-serif; letter-spacing: .12em; }
+.handcraft .tile .meta i {
+  border-left: 1px solid #f6e6ce80;
+  padding-left: .85em;
+}
+.handcraft .tile > span,
+.handcraft .tile.wide > span {
+  position: absolute;
+  left: 5.5%;
+  top: 56%;
+  transform: translateY(-50%);
+  font: normal 5.15cqw/1.42 WorkshopPen, KaiTi, cursive;
+  white-space: nowrap;
+  color: #ffe1b1;
+  text-shadow: 0 1px 5px #08150d;
+}
+.handcraft .tile.wide > span { font-size: 4.85cqw; }
+.handcraft .tile[data-cat="all"] > span { font-size: 6cqw; word-spacing: .2em; }
+@media (max-width: 650px) {
+  .handcraft .tile.wide > span,
+  .handcraft .tile > span { font-size: 5.45cqw; }
+  .handcraft .tile[data-cat="all"] > span { font-size: 7.2cqw; }
+  .handcraft .tile .meta { gap: .6em; }
+  .handcraft .tile .meta i { padding-left: .6em; }
+}
+
+.handcraft .tile > span,
+.handcraft .tile.wide > span {
+  left: 5%;
+  top: 58%;
+  width: 42%;
+  font-size: 4.65cqw;
+  line-height: 1.32;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: initial;
+}
+/* 原稿 #tools / #lab 对应接口分类 id software / experiments */
+.handcraft .tile[data-cat="software"] > span { font-size: 4.35cqw; }
+.handcraft .tile[data-cat="experiments"] > span { font-size: 4.5cqw; }
+.handcraft .tile[data-cat="all"] > span { font-size: 6cqw; line-height: 1.18; }
+.handcraft .tile .meta { top: 7%; left: 5.5%; }
+@media (max-width: 650px) {
+  .handcraft .tile:not(.wide) { aspect-ratio: 2.15; min-height: 0; }
+  .handcraft .tile.wide { min-height: 0; aspect-ratio: 2.4; }
+  .handcraft .tile .meta { font-size: clamp(8px, 2.6cqw, 12px); }
+  .handcraft .tile .meta em { letter-spacing: .05em; }
+  .handcraft .tile > img,
+  .handcraft .tile:not(.wide) > img { object-position: 50% center; }
+}
+
+/* ---- 触控 ---- */
+.handcraft figure button { touch-action: manipulation; }
+
+/* ---- SZ-02A：分类吸顶磁吸浮条 ----
+   初始完全沿用 V2.4 全宽单行排版；滚至站点主栏下沿时，.hc-cats 以 sticky
+   自然吸附，::after 浮起居中、内容宽度的轻薄浮条。浮条为伪元素、不占布局，
+   因此吸附切换的高度与位置零跳动。层级 15 低于站点主栏 20 / 音乐 24，
+   dialog 位于 top layer，放大图与主菜单均在浮条之上。 */
+.handcraft .hc-cats {
+  position: sticky;
+  top: var(--hc-sticky-top, var(--header-clearance, 68px));
+  z-index: 15;
+  flex-wrap: nowrap;
+  transition: border-top-color .18s ease;
+}
+.handcraft .hc-cats::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(88%, 1140px);
+  height: calc(100% - 8px);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  box-shadow: 0 6px 18px #0000001c, 0 1px 2px #0000000d;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity .18s ease;
+}
+.handcraft .hc-cats-inner {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  transition: width .18s ease;
+}
+.handcraft .hc-cats-inner > a { flex: 0 0 auto; white-space: nowrap; }
+.handcraft .hc-cats.is-stuck { border-top-color: transparent; }
+.handcraft .hc-cats.is-stuck::after { opacity: 1; }
+.handcraft .hc-cats.is-stuck .hc-cats-inner { width: min(88%, 1140px); }
+
+/* 锚点与返回定位留出「站点主栏 + 吸顶分类条」两栏高度 */
+html:has(.handcraft) {
+  scroll-padding-top: calc(var(--hc-sticky-top, var(--header-clearance, 68px)) + var(--hc-cats-height, 46px) + 12px);
+}
+
+@media (max-width: 720px) {
+  .handcraft .hc-cats-inner {
+    justify-content: safe center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .handcraft .hc-cats.is-stuck .hc-cats-inner { justify-content: flex-start; }
+  .handcraft .hc-cats-inner::-webkit-scrollbar { display: none; }
+  .handcraft .hc-cats.is-stuck {
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handcraft .hc-cats,
+  .handcraft .hc-cats::after,
+  .handcraft .hc-cats-inner { transition: none; }
+}

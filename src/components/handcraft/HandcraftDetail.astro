@@ -1,0 +1,100 @@
+---
+import type { WelcomeEdition } from '../../config/welcomeEditions';
+import type { HandcraftWork } from '../../config/handcraft';
+import HandcraftNav from './HandcraftNav.astro';
+import '../../styles/handcraft.css';
+
+interface Props {
+  scene: WelcomeEdition;
+  work: HandcraftWork;
+}
+const { scene, work } = Astro.props;
+const base = `/handcraft/${scene}/`;
+const release = work.release;
+---
+<div class="handcraft">
+  <HandcraftNav {scene} active={work.category} />
+  <main>
+    <div class="bar">
+      <a href={base}>← 返回手作</a>
+      <a href="#handcraft-release">下载与版本 ↓</a>
+    </div>
+    <h1>{work.title}</h1>
+    <b>{work.subtitle}</b>
+    <p>{work.summary}</p>
+
+    {work.screenshots.map((shot) => (
+      <figure>
+        <button type="button" data-handcraft-zoom>
+          <img src={shot.src} alt={shot.alt} />
+        </button>
+        <figcaption>{shot.caption}　·　点击放大</figcaption>
+      </figure>
+    ))}
+
+    <details open>
+      <summary>操作说明</summary>
+      {work.instructions.split('\n').map((line) => <p>{line}</p>)}
+    </details>
+
+    <aside id="handcraft-release" data-handcraft-release>
+      <small>下载与版本　 /　 预览</small>
+      {release ? (
+        <p>下载暂未开放。当前版本 {release.version} · {release.compatibility} · {release.sizeBytes} 字节 · SHA256 {release.sha256}</p>
+      ) : (
+        <p>下载暂未开放。版本信息待核验。</p>
+      )}
+      <details>
+        <summary>更新记录与历史版本</summary>
+        {release && release.notes?.length ? (
+          release.notes.map((note) => <p>{note}</p>)
+        ) : (
+          <p>暂无已发布版本。</p>
+        )}
+        {release && release.source?.length
+          ? release.source.map((line) => <p>{line}</p>)
+          : null}
+      </details>
+    </aside>
+
+    <a href={base + 'all/'}>← 返回全部作品</a>
+  </main>
+  <dialog data-handcraft-lightbox aria-label="截图放大">
+    <img alt="放大截图" />
+  </dialog>
+</div>
+
+<script>
+  // 事件委托：ClientRouter 切换页面后无需重新绑定，Esc 由原生 <dialog> 处理。
+  function zoomState(open: boolean, src: string) {
+    window.dispatchEvent(new CustomEvent('handcraft:zoom', { detail: { open, src } }));
+  }
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const trigger = target.closest<HTMLButtonElement>('[data-handcraft-zoom]');
+    if (trigger) {
+      const dialog = trigger.closest('.handcraft')?.querySelector<HTMLDialogElement>('dialog[data-handcraft-lightbox]');
+      const thumb = trigger.querySelector('img');
+      const large = dialog?.querySelector('img');
+      if (dialog && thumb && large) {
+        large.src = thumb.src;
+        large.alt = thumb.alt;
+        dialog.showModal();
+        zoomState(true, thumb.getAttribute('src') ?? '');
+      }
+      return;
+    }
+    const dialog = target.closest<HTMLDialogElement>('dialog[data-handcraft-lightbox]');
+    if (dialog?.open) {
+      dialog.close();
+      zoomState(false, dialog.querySelector('img')?.getAttribute('src') ?? '');
+    }
+  });
+  document.addEventListener('close', (event) => {
+    const dialog = event.target;
+    if (dialog instanceof HTMLDialogElement && dialog.matches('dialog[data-handcraft-lightbox]')) {
+      zoomState(false, dialog.querySelector('img')?.getAttribute('src') ?? '');
+    }
+  }, true);
+</script>
