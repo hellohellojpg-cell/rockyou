@@ -54,7 +54,7 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 5px; }
 .section h2 { margin-bottom: 1rem; font: 700 clamp(1.3rem, 3vw, 2rem)/1.2 var(--title-font); }
 .featured-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .feature { display: grid; background: var(--color-card-bg); color: var(--color-card-text); min-width: 0; align-items: end; }
-.feature > * { grid-area: 1 / 1; }
+.feature > * { grid-area: 1 / 1; min-width: 0; max-width: 100%; }
 .feature .artwork { align-self: start; min-height: 7rem; }
 .feature-copy { padding: clamp(.65rem, 2.6vw, 1.5rem); background: transparent; }
 .feature--artwork { background: var(--color-image-card-bg); color: var(--color-image-card-text); }
