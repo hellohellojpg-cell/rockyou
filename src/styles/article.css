@@ -317,6 +317,19 @@
   color: var(--accent);
 }
 
+/* SZ-03：返回键采用全站琥珀玻璃键（材质见 amber.css），仍是轻权重动作 */
+.back-link.amber-key.amber-key {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.05em;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.back-link.amber-key.amber-key:hover {
+  color: var(--accent);
+}
+
 .reading-link {
   display: inline-block;
   color: var(--article-accent);
