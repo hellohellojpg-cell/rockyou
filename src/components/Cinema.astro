@@ -20,26 +20,26 @@ const icons = {
   <svg width="0" height="0" aria-hidden="true" class="cine-icons">
     {Object.entries(icons).map(([id,d])=><symbol id={'cine-'+id} viewBox="0 0 24 24"><path d={d}/></symbol>)}
   </svg>
-  <a class="cine-back" href={'/film/'+scene+'/'}>←　光影</a>
+  <a class="cine-back amber-key amber-quiet" href={'/film/'+scene+'/'}>←　光影</a>
   <div class="projection" tabindex="0" role="region" aria-label="视频播放器">
     <div class="screen">
       <div class="reel">
         <video controls playsinline data-work preload="metadata" src={film.source} aria-label={film.title}></video>
-        <button class="cine-center" data-action="play" aria-label="播放"><svg><use href="#cine-play"/></svg></button>
+        <button class="cine-center amber-key" data-action="play" aria-label="播放"><svg><use href="#cine-play"/></svg></button>
       </div>
     </div>
     <div class="cine-bar">
-      <button data-action="play" aria-label="播放"><svg><use href="#cine-play"/></svg></button>
-      <button data-action="mute" aria-label="静音"><svg><use href="#cine-sound"/></svg></button>
+      <button class="amber-key" data-action="play" aria-label="播放"><svg><use href="#cine-play"/></svg></button>
+      <button class="amber-key" data-action="mute" aria-label="静音"><svg><use href="#cine-sound"/></svg></button>
       <input type="range" data-level min="0" max="1" step=".01" value="1" aria-label="音量"/>
       <div class="cine-time"><span data-elapsed>00:00</span> / <span data-duration>--:--</span></div>
       <input data-position type="range" min="0" max="1" value="0" step=".1" disabled aria-label="视频进度"/>
       <select aria-label="播放速度">
         {[.5,.75,1,1.25,1.5,2].map(rate=><option value={rate} selected={rate===1}>{rate}×</option>)}
       </select>
-      <button data-action="loop" aria-label="单片循环" aria-pressed="false"><svg><use href="#cine-loop"/></svg></button>
-      <button data-action="glow" aria-label="环境映光" aria-pressed="true"><svg><use href="#cine-light"/></svg></button>
-      <button data-action="full" aria-label="全屏"><svg><use href="#cine-expand"/></svg></button>
+      <button class="amber-key" data-action="loop" aria-label="单片循环" aria-pressed="false"><svg><use href="#cine-loop"/></svg></button>
+      <button class="amber-key" data-action="glow" aria-label="环境映光" aria-pressed="true"><svg><use href="#cine-light"/></svg></button>
+      <button class="amber-key" data-action="full" aria-label="全屏"><svg><use href="#cine-expand"/></svg></button>
     </div>
     <span class="cine-message" role="status"></span>
   </div>
@@ -48,7 +48,7 @@ const icons = {
       <h1>{film.titleArt ? <img src={film.titleArt} alt={film.title.split(' · ')[0]}/> : film.title}</h1>
       {film.edition && <small>{film.edition}</small>}
     </div>
-    <button data-action="share" aria-label="复制分享链接"><svg><use href="#cine-share"/></svg></button>
+    <button class="amber-key amber-quiet" data-action="share" aria-label="复制分享链接"><svg><use href="#cine-share"/></svg></button>
   </section>
   {film.music && <a class="cine-music" href={'/music-cinema/'+scene+'/music/'+film.music+'/'}>
     <span style={{'--label':'url('+asset('/gallery/rock-label.webp')+')'}}></span>去听音乐　→
