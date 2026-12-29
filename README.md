@@ -57,7 +57,7 @@
    - `category`：只能是 `software` / `localization` / `mods` / `experiments` 之一（未知分类会让构建失败）。
    - `featuredOrder`（可选，非负整数，越小越优先）与 `firstOnline`（`YYYY-MM-DD` 或 `null`）：精选先取有 `featuredOrder` 的，其余按 `firstOnline` 倒序补足，最多 3 条；日期未知就写 `null`（不能把文件时间当上线日期，也不推测首发日期）。同分时保持数组顺序。
    - 文案：`title` `subtitle` `excerpt`（首页精选段落）`summary`（详情开头）`actionLabel`（按钮文案）`instructions`（操作说明）。
-   - `cover`：`{ kind: 'image', src, alt }` 或 `{ kind: 'paper', eyebrow, note }`（原稿 Underkeep 的印刷字卡样式）。
+   - `cover`：`{ kind: 'image', src, alt }` 或 `{ kind: 'paper', eyebrow, note }`（无图时可用印刷字卡样式）。
    - `screenshots`：按定稿顺序写 `{ src, alt, caption }`，数组顺序就是页面图序。
    - `release`：可空。`null` 表示发行信息未核实，只预览；有值时必须填全 `version` `compatibility` `sizeBytes` `sha256`（小写 64 位）`notes`（更新记录）`source`（来源核验）；缺一项构建失败。**下载保持关闭**：不要写下载 URL / `downloadUrl`，页面没有下载链接。
 3. 在 `public/images/handcraft/` 放好引用到的资源（`src` 要经 `asset()` 生成带 `?v=` 的最终 URL，像现有条目一样用 `img('/images/handcraft/screenshots/xxx.png')`）。
@@ -67,7 +67,7 @@
 ### 现有两条的版本依据
 
 - **MangaReader** `1.1.3`：Windows 10 / 11 · x64 · 免安装，62321755 字节，SHA256 `a598b095…5519231`。来源为包内《说明与许可/使用与升级说明.md》（Made by ROCKYOU · https://rockyou.cn/）；`firstOnline` 未知（null）。
-- **Underkeep** 非官方中文补丁 `v0.8-MiSans`：仅 Windows Steam 1.0.8 · Build 27473172，33620235 字节，SHA256 `46f6621d…c8585fda`。来源为包内《使用与升级说明.txt》《非官方中文汉化及版权声明.md》《manifest.json》；包内说明「已在游戏资源副本验证安装与回退，尚未进游戏逐屏检查」，不得写成实机逐屏已验；`firstOnline` 未知（null）。
+- **Underkeep** 非官方中文补丁 `v0.8.1-MiSans`：Windows Steam 1.0.8 · Build 27473172，33622938 字节，SHA256 `f1780003…86fd91d`。来源为包内《使用与升级说明.txt》《非官方中文汉化及版权声明.md》《manifest.json》《validation.json》；新增安装.bat / 回退.bat 入口，更新资源校验与备份兼容性，汉化内容和字体未变，支持从 v0.8 按说明升级回退；包内说明「已在游戏资源副本验证安装与回退，尚未进游戏逐屏检查」，不得写成实机逐屏已验；`firstOnline` 未知（null）。
 - 两项的版本、大小、SHA256 与 SZ-20261229-01 12 月 29 日任务书补充一致（实测校验通过）。发行包本身不进 Git。
 
 ### 常用命令
