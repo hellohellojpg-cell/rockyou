@@ -1,4 +1,50 @@
 [
-  {"id":"sun-1","title":"阳光下的巨构 · 1","path":"audio/cloud-valley/welcome.mp3"},
-  {"id":"sun-2","title":"阳光下的巨构 · 2","path":"audio/cloud-valley/home.mp3"}
+  {
+    "id": "sun-1",
+    "title": "阳光下的巨构 · 1",
+    "path": "bgm/sun-1-12d9db23dbd7ca8cd3fc.mp3",
+    "sha256": "12d9db23dbd7ca8cd3fc9e98fac3e34a44ec72e24b09aae327d85262c044d660"
+  },
+  {
+    "id": "sun-2",
+    "title": "阳光下的巨构 · 2",
+    "path": "bgm/sun-2-178dbef9773466eb2d27.mp3",
+    "sha256": "178dbef9773466eb2d27e2114128ed62814fc5e1cf10085c2ddb570f770b1e67"
+  },
+  {
+    "id": "0306fe1f6e2b400e6513",
+    "title": "Concrete Hills",
+    "path": "bgm/0306fe1f6e2b400e6513-122a97d289fecd8f551c.mp3",
+    "sha256": "122a97d289fecd8f551cf78e2857660c39f6a56701eb2f0b2d53c9024016b3b1"
+  },
+  {
+    "id": "4428fc34329f1036f7d8",
+    "title": "Ethereal-Horizons",
+    "path": "bgm/4428fc34329f1036f7d8-31cd0544322bed82ddd5.mp3",
+    "sha256": "31cd0544322bed82ddd5abfd34f113af92e3f003402e1a8400c981ba05f420cf"
+  },
+  {
+    "id": "05028080a74d47383c30",
+    "title": "Luminous Precision ",
+    "path": "bgm/05028080a74d47383c30-98cf1d32e65f055f2c94.mp3",
+    "sha256": "98cf1d32e65f055f2c94d39804220b809031afc27a20906320317c130cd8729c"
+  },
+  {
+    "id": "5f3b34ed8f2fc5e53788",
+    "title": "Neon Rural Twilight",
+    "path": "bgm/5f3b34ed8f2fc5e53788-169e87a64fe96576d8ea.mp3",
+    "sha256": "169e87a64fe96576d8eac8002d3bedc74ae60c9e63690f263170ed05502dc671"
+  },
+  {
+    "id": "199e75b2215127a93614",
+    "title": "The Floating Monolith",
+    "path": "bgm/199e75b2215127a93614-5a2eed4e070f7ecbccf9.mp3",
+    "sha256": "5a2eed4e070f7ecbccf99f40021c14a6041e5f6e5aa27950a0286fa2fd01d052"
+  },
+  {
+    "id": "12438cc1c600c15974de",
+    "title": "霓虹余烬",
+    "path": "bgm/12438cc1c600c15974de-3b4623e5aeffef80c143.mp3",
+    "sha256": "3b4623e5aeffef80c143fa8ccf5577f64b6ea939d815f9ff0a7fa69290100dec"
+  }
 ]
