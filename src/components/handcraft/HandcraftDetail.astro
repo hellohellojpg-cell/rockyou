@@ -16,8 +16,8 @@ const release = work.release;
   <HandcraftNav {scene} active={work.category} />
   <main>
     <div class="bar">
-      <a href={base}>← 返回手作</a>
-      <a href="#handcraft-release">下载与版本 ↓</a>
+      <a class="amber-key amber-quiet" href={base}>← 返回手作</a>
+      <a class="amber-key amber-quiet" href="#handcraft-release">下载与版本 ↓</a>
     </div>
     <h1>{work.title}</h1>
     <b>{work.subtitle}</b>
@@ -57,7 +57,7 @@ const release = work.release;
       </details>
     </aside>
 
-    <a href={base + 'all/'}>← 返回全部作品</a>
+    <a class="amber-key amber-quiet" href={base + 'all/'}>← 返回全部作品</a>
   </main>
   <dialog data-handcraft-lightbox aria-label="截图放大">
     <img alt="放大截图" />

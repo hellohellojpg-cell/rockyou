@@ -25,7 +25,7 @@ const items: ReadonlyArray<{ key: 'home' | HandcraftCollectionId; label: string;
     {items.map((item) => (
       <a
         href={item.href}
-        class:list={{ active: item.key === active }}
+        class:list={['amber-key', { active: item.key === active }]}
         aria-current={item.key === active ? 'page' : undefined}
       >{item.label}</a>
     ))}
