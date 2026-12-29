@@ -9,7 +9,9 @@
     "check:handcraft": "node scripts/validate-handcraft.mjs",
     "updates:draft": "node scripts/updates/cli.mjs draft",
     "updates:show": "node scripts/updates/cli.mjs show",
+    "updates:import-copy": "node scripts/updates/cli.mjs import-copy",
     "updates:preview": "node scripts/updates/cli.mjs preview",
+    "updates:verify-release": "node scripts/updates/cli.mjs verify-release",
     "updates:approve": "node scripts/updates/cli.mjs approve",
     "updates:release-record": "node scripts/updates/cli.mjs release-record",
     "updates:test": "node scripts/updates/test.mjs"

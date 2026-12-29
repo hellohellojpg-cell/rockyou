@@ -1,14 +1,13 @@
 /**
- * 更新日志的「可维护规则」。
+ * 更新范围「排除项」规则（GX-20261229-01 复修 / 04A 文案分工）。
  *
- * 分类依据只有两端实际树差异（文件路径 + 新增行信号），不读取提交说明来推断访客效果。
- * 维护方法：
- *   1. 同一条功能线的文件写进一条 feature rule 的 match（正则）里；
- *   2. 只有能说清楚、访客看得懂的变化才写 title / summary / body；
- *   3. 拿不准的不要写规则，未命中任何规则的文件会自动进入「内部待核」；
- *   4. 新增文案保持短句、纯文本，不得写路径、提交号、账号或调试内容。
+ * 按 04A：程序只提取基线至候选的净变化、去重、标注待核项、保存版本与证据。
+ * **程序不再自动生成任何访客文案，也不按路径套用上线模板。** 代码/实测核对与
+ * 事实归纳由执行 Agent 完成，标题/摘要/正文由 GPT 起草，用户最终确认。
  *
- * 注意：feature rule 的第一条命中即归属；exclude 优先于 feature。
+ * classifyFiles 只做「哪些文件属于噪声/内部维护、可以不出现在待核清单」这一件事。
+ * 其余所有净变化文件都进入内部的待核清单（不是访客文案，不会被发布）。
+ * 下架、改标题、改样式、未知功能一视同仁：交给人看代码与实测证据，不做自动推断。
  */
 
 export const EXCLUDES = [
@@ -49,119 +48,39 @@ export const EXCLUDES = [
   },
 ];
 
-export const FEATURE_RULES = [
-  {
-    id: 'handcraft',
-    slug: 'handcraft',
-    match: [
-      /^src\/config\/handcraft\.ts$/,
-      /^src\/components\/handcraft\//,
-      /^src\/pages\/handcraft\//,
-      /^src\/layouts\/HandcraftLayout\.astro$/,
-      /^src\/styles\/handcraft\.css$/,
-      /^public\/images\/handcraft\//,
-      /^src\/lib\/paths\.ts$/,
-    ],
-    title: '手作栏目上线',
-    summary: '新增「手作」栏目，把软件、汉化、模组和实验作品集中在一起，可以按分类浏览、查看详情，并直接下载已开放的作品。',
-    body: [
-      '「手作」栏目按软件、汉化、模组和实验作品整理，作品页里可以查看介绍、截图与发行信息。',
-      '已开放的作品提供官方直接下载；版本、兼容性和校验信息也一并列出。',
-    ],
-  },
-  {
-    id: 'welcome-entry',
-    slug: 'welcome-entry',
-    match: [/^src\/components\/welcome\//],
-    title: '欢迎页入口焕新',
-    summary: '欢迎页的入口按钮换成了「启程」，从根地址进入时每次都会先展示欢迎页。',
-    body: [
-      '从根地址进入时，会先看到当前欢迎页，点击「启程」再进入个人站。',
-      '之前选过的欢迎场景仍然会保留。',
-    ],
-  },
-  {
-    id: 'amber-keys',
-    slug: 'amber-keys',
-    match: [
-      /^src\/components\/AmberKeys\.astro$/,
-      /^src\/lib\/amber\.ts$/,
-      /^src\/styles\/amber\.css$/,
-    ],
-    // 跨文件的同一功能线：改动新增行里出现琥珀按钮的类名/引用，也归到这一组。
-    signal: /(?:amber-key|AmberKeys|amber\.css|lib\/amber|琥珀)/,
-    title: '全站琥珀按钮',
-    summary: '导航、文章、更新、手作、音乐与光影等页面的主要按钮，统一换成了带柔光边缘的琥珀玻璃样式。',
-    body: [
-      '按钮在鼠标靠近、聚焦或点按时会有轻微反馈，键盘操作仍然可用。',
-      '系统开启「减少动态效果」时，流光与吸附效果会关闭。',
-    ],
-  },
-  {
-    id: 'version-check',
-    slug: 'version-check',
-    match: [/^src\/lib\/versionCheck\.ts$/, /^src\/pages\/version\.json\.ts$/, /^src\/components\/VersionCheck\.astro$/],
-    title: '页面更新更顺畅',
-    summary: '网站发现新版本后，会等你停下手头操作、没有在播放声音等空闲时刻再切换，并保留原来的阅读位置。',
-    body: [
-      '更新时不会打断正在进行的阅读、输入、选字和弹窗操作。',
-      '正在播放音乐时不会自动刷新；之后在站内正常浏览，也能看到新内容。',
-    ],
-  },
-];
-
 export function matchesAny(patterns, value) {
   return patterns.some((pattern) => pattern.test(value));
 }
 
 /**
- * 把 diffFiles 的结果分类。
- * @returns {{groups: Array<{rule: object, files: string[]}>, pending: Array<{reason: string, files: string[]}>, excluded: Array<{reason: string, files: string[]}>}}
+ * 只做排除与待核清单：
+ * - groups 永远为空（程序不产出访客条目）
+ * - pending 是所有未排除的净变化文件（按原因归组，去重）
+ * - excluded 是按原因归组的已排除文件
+ *
+ * 第二参数仅为旧调用签名兼容而被接受，不参与任何文案判断。
  */
-export function classifyFiles(files, signalFor) {
-  const groupMap = new Map();
+export function classifyFiles(files) {
   const excludedMap = new Map();
-  const pending = [];
+  const pendingFiles = new Set();
 
   for (const item of files) {
     const file = item.file;
     const excluded = EXCLUDES.find((rule) => matchesAny(rule.patterns, file));
     if (excluded) {
       const list = excludedMap.get(excluded.id) ?? { reason: excluded.reason, files: [] };
-      list.files.push(file);
+      if (!list.files.includes(file)) list.files.push(file);
       excludedMap.set(excluded.id, list);
-      continue;
-    }
-
-    let rule = FEATURE_RULES.find((candidate) => matchesAny(candidate.match, file));
-    if (!rule) {
-      for (const candidate of FEATURE_RULES) {
-        if (candidate.signal && signalFor(file, candidate.signal)) {
-          rule = candidate;
-          break;
-        }
-      }
-    }
-    if (rule) {
-      const list = groupMap.get(rule.id) ?? { rule, files: [] };
-      list.files.push(file);
-      groupMap.set(rule.id, list);
     } else {
-      pending.push({ reason: '未命中分类规则，需人工判断', files: [file] });
+      pendingFiles.add(file);
     }
-  }
-
-  // 待核按文件归并，避免每条待核都重复一句原因。
-  const pendingByReason = new Map();
-  for (const item of pending) {
-    const list = pendingByReason.get(item.reason) ?? { reason: item.reason, files: [] };
-    list.files.push(...item.files);
-    pendingByReason.set(item.reason, list);
   }
 
   return {
-    groups: [...groupMap.values()],
-    pending: [...pendingByReason.values()],
+    groups: [],
+    pending: pendingFiles.size
+      ? [{ reason: '净变化待人工核对（程序不自动生成访客文案）', files: [...pendingFiles] }]
+      : [],
     excluded: [...excludedMap.values()],
   };
 }

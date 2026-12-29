@@ -6,6 +6,7 @@
  *   show           查看草稿、当前指纹与人工改稿状态
  *   preview        以隔离构建预览「拟发布效果」（不写生产数据）
  *   approve        校验指纹与候选代码后，显式写入本地 systemUpdates.json
+ *   verify-release 发布前校验：基线/候选/已审指纹/最终数据/原历史条目
  *   release-record 线上核对成功后登记发布边界（失败不改边界）
  *   init           首次登记已核实的基线
  *
@@ -30,7 +31,6 @@ import {
   isValidDate,
   diffFiles,
   rangeDigest,
-  patchSignal,
   readJSON,
   writeFileAtomic,
   writeJSONAtomic,
@@ -44,8 +44,10 @@ import {
   listPersonalSlugs,
   listSystemEntries,
   git,
+  personalEntriesAt,
+  systemUpdatesAt,
 } from './lib.mjs';
-import { classifyFiles, FEATURE_RULES } from './rules.mjs';
+import { classifyFiles } from './rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -56,8 +58,10 @@ function usage() {
     '  node scripts/updates/cli.mjs init --state-dir <目录> --base <提交> [--note 说明]',
     '  node scripts/updates/cli.mjs draft --state-dir <目录> [--base <提交>] [--head <提交>] [--date YYYY-MM-DD]',
     '  node scripts/updates/cli.mjs show --state-dir <目录> --draft <id> [--json]',
+    '  node scripts/updates/cli.mjs import-copy --state-dir <目录> --draft <id> --file <人工稿.md|.json>',
     '  node scripts/updates/cli.mjs preview --state-dir <目录> --draft <id> [--out <目录>]',
     '  node scripts/updates/cli.mjs approve --state-dir <目录> --draft <id> --fingerprint <指纹> --confirm',
+    '  node scripts/updates/cli.mjs verify-release --state-dir <目录> --candidate <候选提交> --commit <最终提交> [--json]',
     '  node scripts/updates/cli.mjs release-record --state-dir <目录> --commit <已上线提交> --candidate <候选提交> --online-version <线上 version> [--check-url <url>] [--note 说明]',
     '',
     '通用：--repo <仓库目录>（默认从当前目录探测）',
@@ -157,44 +161,6 @@ function candidateProblems(repo, record) {
   return problems;
 }
 
-function slugFor(rule, date, base, head, taken) {
-  const tag = sha256Hex(`${rule.id}\n${base}\n${head}`).slice(0, 4);
-  const stem = `${rule.slug ?? rule.id}-${date.replaceAll('-', '')}-${tag}`;
-  let slug = stem;
-  let n = 2;
-  while (taken.has(slug)) {
-    slug = `${stem}-${n}`;
-    n += 1;
-  }
-  taken.add(slug);
-  return slug;
-}
-
-function buildEntries(repo, classification, { date, base, head }) {
-  const taken = new Set([...listPersonalSlugs(repo), ...listSystemEntries(repo).map((entry) => entry?.slug)]);
-  const entries = [];
-  const deduped = [];
-  const seenContent = new Set();
-  for (const { rule } of classification.groups) {
-    const entry = {
-      slug: slugFor(rule, date, base, head, taken),
-      date,
-      category: SYSTEM_CATEGORY,
-      title: rule.title,
-      summary: rule.summary,
-      body: [...rule.body],
-    };
-    const contentKey = stableStringify([entry.title, entry.summary, entry.body]);
-    if (seenContent.has(contentKey)) {
-      deduped.push({ ruleId: rule.id, reason: '与已有条目文案相同，已去重' });
-      continue;
-    }
-    seenContent.add(contentKey);
-    entries.push(entry);
-  }
-  return { entries, deduped };
-}
-
 function writeNoPublicChange(stateDir, state, record, evidence) {
   const files = draftPaths(stateDir, record.id);
   fs.mkdirSync(path.join(stateDir, 'evidence'), { recursive: true });
@@ -253,12 +219,12 @@ function cmdDraft(flags) {
   const existing = state.drafts[id];
   if (existing && !flags.force) {
     if (existing.status === 'no-public-change') {
-      console.log(`该范围已生成过结果：无公开变化（未生成公告草稿）。未覆盖：${id}`);
+      console.log(`该范围已生成过结果：无可核对的净变化（未生成公告）。未覆盖：${id}`);
     } else {
-      console.log(`草稿已存在：${id}（状态：${existing.status}）。默认不覆盖，人工改稿已保留。`);
+      console.log(`草稿已存在：${id}（状态：${existing.status}）。默认不覆盖。`);
       console.log(`指纹：${existing.fingerprint}`);
       console.log(`Markdown：${existing.markdown ? path.join(stateDir, existing.markdown) : '（无）'}`);
-      console.log('需要查看当前指纹用 show；确要重新生成（会丢弃手改）才加 --force。');
+      console.log('查看当前状态用 show；确要重新提取（会丢弃已导入的人工稿/手改）才加 --force。');
     }
     return;
   }
@@ -270,8 +236,9 @@ function cmdDraft(flags) {
   if (!isValidDate(date)) throw new Error(`--date 不合法：${date}`);
   const createdAt = nowBeijingISO();
 
-  const classification = classifyFiles(files, (file, regex) => patchSignal(repo, base, head, file, regex));
-  const { entries, deduped } = buildEntries(repo, classification, { date, base, head });
+  // 04A：程序只提取净变化、排除内部噪声、标注待核项、保存版本与证据。
+  // 不再按路径/模板自动生成任何访客文案；事实核对与人工稿另行导入。
+  const classification = classifyFiles(files);
   const digest = rangeDigest(files);
   const publishable = Boolean(boundary) && boundary === base;
   const publishBlockReason = publishable
@@ -279,6 +246,7 @@ function cmdDraft(flags) {
     : boundary
       ? `base 不是上次已核实发布边界（当前边界 ${boundary.slice(0, 12)}）。历史回放/越界范围禁止补发。`
       : '尚未登记已核实发布边界';
+  const pendingFiles = classification.pending.reduce((n, list) => n + list.files.length, 0);
 
   const evidence = {
     schema: 1,
@@ -290,22 +258,22 @@ function cmdDraft(flags) {
     rangeDigest: digest,
     files,
     classification: {
-      groups: classification.groups.map((group) => ({ ruleId: group.rule.id, files: group.files })),
+      groups: [],
       pending: classification.pending,
       excluded: classification.excluded,
     },
-    deduped,
-    entries,
+    entries: [],
+    copyOrigin: null,
     publishable,
     publishBlockReason: publishBlockReason ?? null,
-    rules: FEATURE_RULES.map((rule) => ({ id: rule.id, slug: rule.slug, title: rule.title })),
     notes: [
-      '分类只依据 base..head 两端实际树差异；被撤回的中间改动不出现在两端差异中。',
-      '访客字段仅 slug/date/category/title/summary/body；\n文件路径只有在内部待核栏与证据中出现。',
+      '程序只提取 base..head 的两端净变化、去重、排除内部噪声并标注待核项；不生成访客文案。',
+      '事实清单由执行 Agent 核对代码与实测后给出；标题/摘要/正文由 GPT 起草，用户确认后再导入。',
+      '待核文件与证据只在私有 state-dir，不进站点构建，也不进公开仓库。',
     ],
   };
 
-  if (entries.length === 0) {
+  if (pendingFiles === 0) {
     const record = {
       id,
       status: 'no-public-change',
@@ -318,27 +286,25 @@ function cmdDraft(flags) {
       createdAt,
       fingerprint: null,
       publishable: false,
-      publishBlockReason: '无公开变化，不生成公告',
+      publishBlockReason: '无可核对的净变化（空差异或仅排除项）',
       toolVersion: TOOL_VERSION,
     };
     writeNoPublicChange(stateDir, state, record, evidence);
-    console.log(`无公开变化：${id}。不生成空公告，也不写 Markdown 草稿。`);
-    console.log(`待核文件 ${classification.pending.reduce((n, x) => n + x.files.length, 0)} 个；已排除 ${classification.excluded.reduce((n, x) => n + x.files.length, 0)} 个。`);
+    console.log(`无可核对的净变化：${id}。不生成公告。`);
+    console.log(`待核文件 ${pendingFiles} 个；已排除 ${classification.excluded.reduce((n, x) => n + x.files.length, 0)} 个。`);
     console.log(`证据：${draftPaths(stateDir, id).evidence}`);
     return;
   }
 
-  const errors = validatePublicEntries(entries);
-  if (errors.length) throw new Error(`公开条目校验失败：\n- ${errors.join('\n- ')}`);
-  const fingerprint = contentFingerprint({ base, head, entries });
   const paths = draftPaths(stateDir, id);
+  const fingerprint = contentFingerprint({ base, head, entries: [] });
   const markdown = renderDraftMarkdown({
     id,
     base,
     head,
     date,
     createdAt,
-    entries,
+    entries: [],
     pending: classification.pending,
     excluded: classification.excluded,
     publishable,
@@ -346,10 +312,9 @@ function cmdDraft(flags) {
   });
   writeFileAtomic(paths.markdown, markdown);
   writeJSONAtomic(paths.evidence, evidence);
-
   const record = {
     id,
-    status: 'draft',
+    status: 'pending-review',
     base,
     head,
     baseTree: baseInfo.tree,
@@ -358,6 +323,7 @@ function cmdDraft(flags) {
     date,
     createdAt,
     fingerprint,
+    copyOrigin: null,
     publishable,
     publishBlockReason: publishBlockReason ?? null,
     markdown: path.relative(stateDir, paths.markdown).replaceAll('\\', '/'),
@@ -366,16 +332,12 @@ function cmdDraft(flags) {
   };
   state.drafts[id] = record;
   saveState(stateDir, state);
-
-  console.log(`草稿已生成：${id}`);
-  console.log(`条目 ${entries.length} 条；内部待核 ${classification.pending.reduce((n, x) => n + x.files.length, 0)} 个文件；已排除 ${classification.excluded.reduce((n, x) => n + x.files.length, 0)} 个文件。`);
-  console.log(`指纹：${fingerprint}`);
-  console.log(`可入稿：${publishable ? '是（仍需显式 approve）' : '否 — ' + publishBlockReason}`);
+  console.log(`净变化待核工作稿已生成：${id}（pending-review；程序未生成任何访客文案）。`);
+  console.log(`待核文件 ${pendingFiles} 个；已排除 ${classification.excluded.reduce((n, x) => n + x.files.length, 0)} 个。`);
   console.log(`Markdown：${paths.markdown}`);
+  console.log('空稿不可发布。请核对代码/实测后写人工稿；用 import-copy 导入人工稿（绑定 base/head/文案指纹）后再 show → preview → approve。');
   console.log(`证据：${paths.evidence}`);
-  if (deduped.length) console.log(`文案去重：${deduped.map((x) => x.ruleId).join('、')}`);
 }
-
 function readDraftOrThrow(stateDir, state, draftId) {
   const record = state.drafts[draftId];
   if (!record) throw new Error(`找不到草稿：${draftId}`);
@@ -401,6 +363,18 @@ function cmdShow(flags) {
   const current = contentFingerprint({ base: record.base, head: record.head, entries });
   const edited = current !== record.fingerprint;
   const errors = validatePublicEntries(entries);
+  const approvalBlock =
+    record.status === 'entered'
+      ? '已入稿'
+      : record.copyOrigin !== 'manual'
+        ? '尚未导入人工稿（旧自动模板草稿仅供回看，不自动转为待发布稿）'
+        : !record.publishable
+          ? record.publishBlockReason ?? '不在当前发布边界范围'
+          : entries.length === 0
+            ? '空稿不可发布'
+            : errors.length
+              ? '字段校验未通过'
+              : null;
   const output = {
     id,
     status: record.status,
@@ -411,6 +385,9 @@ function cmdShow(flags) {
     fingerprint: current,
     generatedFingerprint: record.fingerprint,
     edited,
+    copyOrigin: record.copyOrigin ?? null,
+    canApprove: approvalBlock === null,
+    approvalBlock,
     publishable: record.publishable,
     publishBlockReason: record.publishBlockReason ?? null,
     entries,
@@ -425,11 +402,95 @@ function cmdShow(flags) {
   console.log(`当前指纹：${current}`);
   console.log(`生成时指纹：${record.fingerprint}`);
   console.log(`人工改稿：${edited ? '是（需按当前指纹重新预览与确认）' : '否'}`);
-  console.log(`可入稿：${record.publishable ? '是（仍需 --confirm）' : '否 — ' + (record.publishBlockReason ?? '')}`);
+  console.log(`文案来源：${record.copyOrigin === 'manual' ? '人工稿（import-copy）' : '尚未导入人工稿（旧自动模板草稿不能直接入稿）'}`);
+  console.log(`可入稿：${approvalBlock === null ? '是（仍需 --confirm）' : '否 — ' + approvalBlock}`);
   console.log(`字段校验：${errors.length ? 'FAIL\n- ' + errors.join('\n- ') : 'PASS'}`);
   console.log('');
-  console.log(entries.map((entry, i) => `[${i + 1}] ${entry.date} · ${entry.title}\n    ${entry.summary}\n    ` + entry.body.join('\n    ')).join('\n'));
+  console.log(
+    entries.length
+      ? entries.map((entry, i) => `[${i + 1}] ${entry.date} · ${entry.title}\n    ${entry.summary}\n    ` + entry.body.join('\n    ')).join('\n')
+      : '（当前没有公开条目；如要公开待核项，请按 Markdown 中的说明手工补写后重新 show。）',
+  );
   console.log(`\n文件：${file}`);
+}
+
+/** 读取人工稿：接受 JSON 数组、{entries:[...]}，或相同条目标记的 Markdown。 */
+function readCopyFile(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  if (/^\s*[\[{]/.test(text)) {
+    const value = JSON.parse(text);
+    const entries = Array.isArray(value) ? value : value?.entries;
+    if (!Array.isArray(entries)) throw new Error('人工稿 JSON 必须是条目数组或 { entries: [...] }。');
+    return entries;
+  }
+  return parseDraftMarkdown(text);
+}
+
+function cmdImportCopy(flags) {
+  const stateDir = stateDirOf(flags);
+  const state = loadState(stateDir);
+  if (!state) throw new Error(`尚未初始化 state：${stateFile(stateDir)}`);
+  const id = requireFlag(flags, 'draft');
+  const file = path.resolve(requireFlag(flags, 'file'));
+  const record = state.drafts[id];
+  if (!record) throw new Error(`找不到草稿：${id}`);
+  if (record.status === 'entered') {
+    throw new Error('该草稿已入稿。改文需先撤回本地 systemUpdates.json 入稿并恢复为未批准状态，再重新导入、预览和确认。');
+  }
+  if (record.status === 'no-public-change') {
+    throw new Error('该范围没有可核对的净变化；如确有访客变化，请新生成一份带基线的草稿。');
+  }
+  if (!fs.existsSync(file)) throw new Error(`人工稿文件不存在：${file}`);
+
+  let entries;
+  try {
+    entries = readCopyFile(file);
+  } catch (error) {
+    throw new Error(`人工稿无法解析：${error.message}`);
+  }
+  if (!Array.isArray(entries) || entries.length === 0) {
+    throw new Error('空稿不可发布：人工稿至少要有 1 条公开条目。');
+  }
+  const errors = validatePublicEntries(entries);
+  if (errors.length) throw new Error(`人工稿校验失败：\n- ${errors.join('\n- ')}`);
+  entries = entries.map((entry) => publicOnly(entry));
+
+  const fingerprint = contentFingerprint({ base: record.base, head: record.head, entries });
+  const paths = draftPaths(stateDir, id);
+  const evidence = readJSON(path.join(stateDir, record.evidence ?? path.relative(stateDir, paths.evidence)));
+  const pending = evidence?.classification?.pending ?? [];
+  const excluded = evidence?.classification?.excluded ?? [];
+  const markdown = renderDraftMarkdown({
+    id,
+    base: record.base,
+    head: record.head,
+    date: record.date,
+    createdAt: record.createdAt,
+    entries,
+    pending,
+    excluded,
+    publishable: record.publishable,
+    publishBlockReason: record.publishBlockReason,
+  });
+  writeFileAtomic(paths.markdown, markdown);
+  evidence.entries = entries;
+  evidence.copyOrigin = 'manual';
+  evidence.copyImportedAt = nowBeijingISO();
+  evidence.copyFile = file;
+  writeJSONAtomic(path.join(stateDir, record.evidence ?? path.relative(stateDir, paths.evidence)), evidence);
+  record.status = 'draft';
+  record.copyOrigin = 'manual';
+  record.copyImportedAt = evidence.copyImportedAt;
+  record.fingerprint = fingerprint;
+  delete record.approvedAt;
+  delete record.approvedFingerprint;
+  delete record.approvedSlugs;
+  delete record.approvedEntries;
+  saveState(stateDir, state);
+  console.log(`人工稿已导入：${id}`);
+  console.log(`条目 ${entries.length} 条；已绑定 base=${record.base.slice(0, 12)} head=${record.head.slice(0, 12)}。`);
+  console.log(`文案指纹：${fingerprint}`);
+  console.log('下一步：show（确认指纹）→ preview（隔离预览）→ 用户确认后 approve --fingerprint <指纹> --confirm。');
 }
 
 function resolveAstroBin(repo) {
@@ -514,6 +575,9 @@ function cmdApprove(flags) {
   if (record.status === 'entered') {
     throw new Error(`该草稿已入稿（${record.approvedAt ?? '未知时间'}）。改稿请先回退本地 systemUpdates.json 或重新生成新草稿。`);
   }
+  if (record.copyOrigin !== 'manual') {
+    throw new Error('该草稿没有导入人工稿。旧自动模板草稿仅供回看，不自动转为待发布稿；请先用 import-copy 导入人工稿，再确认预览与指纹。');
+  }
   if (!record.publishable) throw new Error(`此草稿禁止入稿：${record.publishBlockReason ?? '非当前发布边界范围（历史回放不得补发）'}`);
 
   const current = contentFingerprint({ base: record.base, head: record.head, entries });
@@ -546,6 +610,7 @@ function cmdApprove(flags) {
   record.approvedAt = nowBeijingISO();
   record.approvedFingerprint = current;
   record.approvedSlugs = entries.map((entry) => entry.slug);
+  record.approvedEntries = entries.map((entry) => publicOnly(entry));
   saveState(stateDir, state);
   console.log(`已本地入稿：${entries.length} 条 → ${target}`);
   console.log(`指纹：${current}`);
@@ -559,13 +624,138 @@ async function fetchOnlineVersion(url) {
   return value?.version;
 }
 
+/**
+ * 发布前/发布登记共用的校验核心（只读，不改 state、不改仓库）。
+ * 核对：当前边界、已审候选、已审指纹与快照、最终 systemUpdates.json 的完整内容、
+ * 原个人历史条目是否被删改，以及候选→最终是否只多了已审的更新数据。
+ */
+function verifyReleaseCore(repo, state, stateDir, { commit: commitInput, candidate: candidateInput }) {
+  const boundary = state.boundary?.commit ?? null;
+  if (!boundary) throw new Error('发布校验失败：尚未登记已核实发布边界。');
+  if (!commitInput) throw new Error('发布校验失败：缺少 --commit。');
+  const commit = resolveCommit(repo, commitInput);
+  if (!isAncestor(repo, boundary, commit)) {
+    throw new Error(`发布校验失败：提交 ${commit} 不是当前边界 ${boundary} 的后代。`);
+  }
+  if (commit === boundary) throw new Error('发布校验失败：提交与当前发布边界相同，无可登记的新发布。');
+
+  const entered = Object.values(state.drafts).filter((draft) => draft.status === 'entered' && draft.base === boundary);
+  let candidate;
+  if (candidateInput) candidate = resolveCommit(repo, candidateInput);
+  else if (entered.length === 0) candidate = commit; // 无公告正常发布路径
+  else {
+    throw new Error('发布校验失败：存在已审核草稿，必须用 --candidate 指定已审候选提交（不能省略）。');
+  }
+  if (!isAncestor(repo, candidate, commit)) {
+    throw new Error(`发布校验失败：候选 ${candidate} 不在最终提交 ${commit} 的历史中。`);
+  }
+
+  let approvedEntries = [];
+  let approvedDraftIds = [];
+  let approvedBoundaryEntries = [];
+  if (entered.length > 0) {
+    const forCandidate = entered.filter((draft) => draft.head === candidate);
+    if (forCandidate.length !== 1) {
+      throw new Error(
+        forCandidate.length === 0
+          ? '发布校验失败：候选提交不是当前边界下任何已批准草稿的候选（可能未审批，或候选代码已变化需重新审核）。'
+          : '发布校验失败：同一候选对应多份已审核草稿，状态异常，拒绝登记。',
+      );
+    }
+    const others = entered.filter((draft) => draft.head !== candidate);
+    if (others.length > 0) {
+      throw new Error(`发布校验失败：当前边界下还有其它已审核草稿未纳入本次候选：${others.map((d) => d.id).join('、')}`);
+    }
+    const record = forCandidate[0];
+    if (!Array.isArray(record.approvedEntries) || !record.approvedFingerprint) {
+      throw new Error('发布校验失败：该草稿缺少审批快照（approvedEntries/approvedFingerprint），不能证明经 approve 入稿。');
+    }
+    const recomputed = contentFingerprint({ base: record.base, head: record.head, entries: record.approvedEntries });
+    if (recomputed !== record.approvedFingerprint) {
+      throw new Error('发布校验失败：已审指纹与审批快照不一致，拒绝登记。');
+    }
+    if (record.publishable !== true) throw new Error('发布校验失败：该草稿不是可入稿范围（历史回放不得补发）。');
+    const candidateInfo = commitInfo(repo, record.head);
+    if (candidateInfo.tree !== record.headTree) throw new Error('发布校验失败：候选提交的树与已审记录不一致。');
+    if (rangeDigest(diffFiles(repo, record.base, record.head)) !== record.rangeDigest) {
+      throw new Error('发布校验失败：候选范围的树差异与已审记录不一致。');
+    }
+    // Markdown 是人工审核时的文本；批准后若又被改过，必须重新审核。
+    if (record.markdown) {
+      const mdFile = path.join(stateDir, record.markdown);
+      if (!fs.existsSync(mdFile)) throw new Error(`发布校验失败：已审草稿 Markdown 不存在：${mdFile}`);
+      const mdEntries = parseDraftMarkdown(fs.readFileSync(mdFile, 'utf8'));
+      if (stableStringify(mdEntries) !== stableStringify(record.approvedEntries)) {
+        throw new Error('发布校验失败：草稿 Markdown 在审批后被改动；请重新 show → preview → approve。');
+      }
+    }
+    approvedEntries = record.approvedEntries;
+    approvedDraftIds = [record.id];
+  }
+
+  const boundaryData = systemUpdatesAt(repo, boundary);
+  approvedBoundaryEntries = Array.isArray(boundaryData?.entries) ? boundaryData.entries : [];
+  const finalData = systemUpdatesAt(repo, commit);
+  const actualEntries = Array.isArray(finalData?.entries) ? finalData.entries : [];
+  const expectedEntries = [...approvedBoundaryEntries, ...approvedEntries];
+  if (stableStringify(actualEntries) !== stableStringify(expectedEntries)) {
+    throw new Error(
+      `发布校验失败：最终 src/config/systemUpdates.json 与「边界数据 + 已审批稿」不一致` +
+        `（期望 ${expectedEntries.length} 条，实际 ${actualEntries.length} 条）。` +
+        '常见原因：未审批就添加条目、审批后改字、删掉/重排旧系统条目、审批后新增草稿未重新 approve。',
+    );
+  }
+
+  // 原个人历史条目不能被删、改、重排。
+  const boundaryPersonal = personalEntriesAt(repo, boundary);
+  const finalPersonal = personalEntriesAt(repo, commit);
+  if (stableStringify(boundaryPersonal) !== stableStringify(finalPersonal)) {
+    throw new Error('发布校验失败：原个人历史条目（src/config/updates.ts）被删除、修改或重排。');
+  }
+
+  // approve 只会把已审批稿追加到 systemUpdates.json；候选→最终只允许这一处差异。
+  const extra = diffFiles(repo, candidate, commit)
+    .map((item) => item.file)
+    .filter((file) => file !== 'src/config/systemUpdates.json');
+  if (extra.length > 0) {
+    throw new Error(`发布校验失败：候选到最终提交之间有未经审核的差异：${extra.join('、')}`);
+  }
+
+  return {
+    boundary,
+    candidate,
+    commit,
+    approvedDraftIds,
+    approvedEntries: approvedEntries.length,
+    boundaryEntries: approvedBoundaryEntries.length,
+    totalEntries: actualEntries.length,
+  };
+}
+
+function cmdVerifyRelease(flags) {
+  const repo = repoOf(flags);
+  const stateDir = stateDirOf(flags);
+  const state = loadState(stateDir);
+  if (!state) throw new Error(`尚未初始化 state：${stateFile(stateDir)}`);
+  const result = verifyReleaseCore(repo, state, stateDir, {
+    commit: requireFlag(flags, 'commit'),
+    candidate: flags.candidate,
+  });
+  if (flags.json) {
+    console.log(JSON.stringify({ ok: true, ...result }, null, 2));
+    return;
+  }
+  console.log('PASS 发布前校验通过（verify-release 只读，未改 state/边界）。');
+  console.log(`边界 ${result.boundary.slice(0, 12)} → 候选 ${result.candidate.slice(0, 12)} → 最终 ${result.commit.slice(0, 12)}`);
+  console.log(`已审批稿 ${result.approvedEntries} 条，边界原有系统条目 ${result.boundaryEntries} 条，最终数据 ${result.totalEntries} 条；原个人历史条目未变。`);
+  if (result.approvedDraftIds.length) console.log(`已审批稿：${result.approvedDraftIds.join('、')}`);
+}
+
 async function cmdReleaseRecord(flags) {
   const repo = repoOf(flags);
   const stateDir = stateDirOf(flags);
   const state = loadState(stateDir);
   if (!state) throw new Error(`尚未初始化 state：${stateFile(stateDir)}`);
-  const commit = resolveCommit(repo, requireFlag(flags, 'commit'));
-  const candidate = resolveCommit(repo, requireFlag(flags, 'candidate'));
   const before = state.boundary?.commit ?? null;
   if (!before) throw new Error('尚未登记任何已核实发布边界，不能登记新边界。');
 
@@ -579,21 +769,17 @@ async function cmdReleaseRecord(flags) {
   if (!onlineVersion) throw new Error('缺少 --online-version（或 --check-url）；未核对线上不能登记发布边界。');
   if (!/^[a-f0-9]{40}$/.test(onlineVersion)) throw new Error(`线上 version 不是 40 位小写提交号：${onlineVersion}`);
 
+  // 与 verify-release 完全相同的发布前校验；失败不写 state → 边界保持原样。
+  const verified = verifyReleaseCore(repo, state, stateDir, {
+    commit: requireFlag(flags, 'commit'),
+    candidate: flags.candidate,
+  });
+  const commit = verified.commit;
+  const candidate = verified.candidate;
   const fail = (message) => {
     // 失败不写 state → 边界保持原样。
     throw new Error(`${message}（发布边界保持 ${before}）`);
   };
-  if (!isAncestor(repo, before, commit)) fail(`提交 ${commit} 不是当前边界 ${before} 的后代`);
-  if (commit === before) fail('提交与当前发布边界相同，无需登记');
-  if (!isAncestor(repo, candidate, commit)) fail(`候选 ${candidate} 不在已上线提交 ${commit} 的历史中`);
-  // Approve 写入 src/config/systemUpdates.json 后必然产生一个新提交，所以候选与
-  // 最终提交的树可以不同，但差异只能是被审过的更新日志数据本身；不能用「树完全
-  // 一致」来要求（那会把正常的审核入稿误判为夹带）。这也把候选 SHA 与最终合并
-  // SHA 分开记录，文案里不出现任何提交号，避免自引用。
-  const deltaFiles = diffFiles(repo, candidate, commit).map((item) => item.file);
-  const allowedDelta = new Set(['src/config/systemUpdates.json']);
-  const extra = deltaFiles.filter((file) => !allowedDelta.has(file));
-  if (extra.length) fail(`候选到已上线提交之间有未审核差异：${extra.join('、')}`);
   const commitTree = commitInfo(repo, commit).tree;
   if (onlineVersion !== commit) fail(`线上 version.json（${onlineVersion}）与待登记提交（${commit}）不一致`);
 
@@ -608,6 +794,7 @@ async function cmdReleaseRecord(flags) {
     onlineVersion,
     url: flags['check-url'] ?? null,
     note: flags.note ?? '',
+    approvedEntries: verified.approvedEntries,
   };
   state.releases.push({
     registeredAt: state.boundary.registeredAt,
@@ -617,11 +804,13 @@ async function cmdReleaseRecord(flags) {
     onlineVersion,
     url: flags['check-url'] ?? null,
     note: flags.note ?? '',
+    approvedEntries: verified.approvedEntries,
   });
   saveState(stateDir, state);
   console.log(`发布边界已登记：${before} → ${commit}`);
-  console.log(`候选提交：${candidate}（tree 与上线提交一致）`);
+  console.log(`候选提交：${candidate}（已审；最终提交仅含已审 systemUpdates 数据差异）`);
   console.log(`线上 version.json：${onlineVersion}`);
+  console.log(`发布前校验复用通过：已审 ${verified.approvedEntries} 条 + 边界原有 ${verified.boundaryEntries} 条；原历史条目未变。`);
 }
 
 async function main() {
@@ -633,8 +822,10 @@ async function main() {
   if (command === 'init') return cmdInit(flags);
   if (command === 'draft') return cmdDraft(flags);
   if (command === 'show') return cmdShow(flags);
+  if (command === 'import-copy') return cmdImportCopy(flags);
   if (command === 'preview') return cmdPreview(flags);
   if (command === 'approve') return cmdApprove(flags);
+  if (command === 'verify-release') return cmdVerifyRelease(flags);
   if (command === 'release-record') return cmdReleaseRecord(flags);
   throw new Error(`未知命令：${command}\n\n${usage()}`);
 }

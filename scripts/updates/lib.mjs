@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 export const TOOL_VERSION = '1.0.0';
 export const SYSTEM_CATEGORY = '网站更新';
@@ -145,6 +146,109 @@ export function patchSignal(repo, base, head, file, regex) {
     .split('\n')
     .filter((line) => line.startsWith('+') && !line.startsWith('+++'))
     .some((line) => regex.test(line));
+}
+
+function scanLiteralEnd(text, start) {
+  const open = text[start];
+  const close = open === '[' ? ']' : open === '{' ? '}' : null;
+  if (!close) throw new Error('不是可扫描的 JS 字面量起点');
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (lineComment) {
+      if (ch === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (ch === '*' && next === '/') {
+        blockComment = false;
+        i += 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      lineComment = true;
+      i += 1;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      blockComment = true;
+      i += 1;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === open) depth += 1;
+    else if (ch === close) {
+      depth -= 1;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  throw new Error('字面量没有闭合');
+}
+
+function extractNamedLiteral(text, names, opener) {
+  for (const name of names) {
+    const re = new RegExp(`(?:export\\s+)?const\\s+${name}\\b[\\s\\S]{0,160}?=\\s*(\\${opener})`);
+    const match = re.exec(text);
+    if (match) {
+      const start = match.index + match[0].lastIndexOf(opener);
+      return scanLiteralEnd(text, start);
+    }
+  }
+  return null;
+}
+
+/**
+ * 从 updates.ts 源码取「原个人条目」快照（用于发布前核对历史条目未删除/未改）。
+ * 支持旧版 export const updateEntries = [...] 与当前 personalUpdateEntries = [...]。
+ */
+export function personalEntriesFromSource(text) {
+  const arrayText = extractNamedLiteral(text, ['personalUpdateEntries', 'updateEntries'], '[');
+  if (!arrayText) throw new Error('找不到 personalUpdateEntries/updateEntries 数组字面量');
+  const noteText = extractNamedLiteral(text, ['updateNote'], '{');
+  const context = {};
+  if (noteText) context.updateNote = vm.runInNewContext(`(${noteText})`, {}, { timeout: 1000 });
+  let value;
+  try {
+    value = vm.runInNewContext(`(${arrayText})`, context, { timeout: 1000 });
+  } catch (error) {
+    throw new Error(`无法解析个人更新条目字面量：${error.message}`);
+  }
+  return JSON.parse(JSON.stringify(value));
+}
+
+export function personalEntriesAt(repo, commit) {
+  const source = git(repo, ['show', `${commit}:src/config/updates.ts`], { allowFailure: true });
+  if (!source) throw new Error(`提交 ${commit} 没有 src/config/updates.ts`);
+  return personalEntriesFromSource(source);
+}
+
+export function systemUpdatesAt(repo, commit) {
+  const raw = git(repo, ['show', `${commit}:src/config/systemUpdates.json`], { allowFailure: true });
+  if (raw === null) return null;
+  try {
+    const value = JSON.parse(raw);
+    if (!value || value.schema !== 1 || !Array.isArray(value.entries)) {
+      throw new Error('系统更新数据结构异常');
+    }
+    return value;
+  } catch (error) {
+    throw new Error(`提交 ${commit} 的 src/config/systemUpdates.json 无法解析：${error.message}`);
+  }
 }
 
 export function readJSON(file, fallback = undefined) {
@@ -329,7 +433,6 @@ export function parseDraftMarkdown(markdown) {
     }
   }
   finish();
-  if (entries.length === 0) throw new Error('草稿 Markdown 中没有找到「## 条目 N」块。');
   return entries.map((entry) => publicOnly(entry));
 }
 
@@ -347,6 +450,23 @@ export function renderDraftMarkdown({ id, base, head, date, createdAt, entries, 
   out.push('');
   out.push('> 这份文件是待审中文稿，不是线上内容。审核人可以直接修改下面「条目」的字段：slug、date、category、title、summary 各占一行，body 从 `body:` 的下一行开始、一行写一段。不要添加白名单以外的字段，不要写 HTML 或链接。改完保存后，用 `updates:show` 取新的稿件指纹，再预览、确认并显式入稿。内部待核栏与已排除栏不会入稿。');
   out.push('');
+  if (entries.length === 0) {
+    out.push('> 这份「待核工作稿」目前没有自动生成的公开条目，不会成为任何公告。');
+    out.push('> 如需公开待核中的某一项，请人工补写一个条目块。格式（属性行不带头部标记，按实际核实的内容填写，不要照抄虚构效果）：');
+    out.push('>');
+    out.push('>     ## 条目 1');
+    out.push('>');
+    out.push('>     slug: replace-with-a-unique-slug');
+    out.push('>     date: ' + date);
+    out.push('>     category: 网站更新');
+    out.push('>     title: 这里写经核实的标题');
+    out.push('>     summary: 这里写一句经核实的摘要');
+    out.push('>     body:');
+    out.push('>     - 这里写经核实的正文第一段');
+    out.push('>');
+    out.push('> 补写时把 `## 条目 1` 放到行首（不要带引用符号）。确认 slug 不与现有条目冲突后，再运行 `show` → `preview` → `approve`。');
+    out.push('');
+  }
   entries.forEach((entry, index) => {
     out.push(`## 条目 ${index + 1}`);
     out.push('');

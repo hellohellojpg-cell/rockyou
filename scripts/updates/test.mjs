@@ -17,6 +17,7 @@ import {
   validatePublicEntries,
   readJSON,
 } from './lib.mjs';
+import { classifyFiles } from './rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, 'cli.mjs');
@@ -113,77 +114,121 @@ function writeBaseFiles(repo) {
   put(repo, 'src/components/SiteHeader.astro', '<header>header</header>\n');
 }
 
-function writeFeatureChange(repo) {
+function writeChange(repo) {
   put(repo, 'src/lib/versionCheck.ts', 'export const probe = 2;\n');
-  put(repo, 'src/components/handcraft/HandcraftHome.astro', '<section>handcraft</section>\n');
-  put(repo, 'src/styles/amber.css', '.amber-key { border-radius: 999px; }\n');
-  put(repo, 'src/components/SiteHeader.astro', '<header class="amber-key">header</header>\n');
+  put(repo, 'src/lib/bgm.ts', 'export function bgmProbe() { return 1; }\n');
   put(repo, 'src/whatever/note.txt', 'unclassified\n');
   put(repo, 'README.md', 'docs\n');
   put(repo, 'package.json', '{"name":"fixture"}\n');
   put(repo, 'scripts/validate-handcraft.mjs', '// fixture validation script\n');
 }
 
-async function scenarioDraftEditApprove() {
-  say('\n== 场景 1：草稿生成 → 人工改稿 → 指纹校验 → 显式入稿 ==');
-  const repo = await initRepo('draft-edit');
+function writeManualCopy(name, override = {}) {
+  const file = path.join(TMP, `${name}.json`);
+  const entries = [
+    {
+      slug: 'bgm-manual-20261230',
+      date: '2026-12-30',
+      category: '网站更新',
+      title: '背景音乐相关调整',
+      summary: '网站的背景音乐相关逻辑有调整，具体表现以页面实际显示为准。',
+      body: ['本次更新涉及背景音乐相关逻辑。'],
+      ...override,
+    },
+  ];
+  fs.writeFileSync(file, JSON.stringify(entries, null, 2) + '\n', 'utf8');
+  return file;
+}
+
+function showJson(stateDir, id, repo) {
+  return runCli(['show', '--state-dir', stateDir, '--draft', id, '--json', '--repo', repo]).then((r) => {
+    if (r.code !== 0) throw new Error(`show 失败：${r.all}`);
+    return JSON.parse(r.stdout);
+  });
+}
+
+async function scenarioDraftManualFlow() {
+  say('\n== 场景 1：净变化待核 → 空稿不可发布 → 人工稿导入 → 审批 → 改稿使原批准失效 ==');
+  const repo = await initRepo('draft-manual');
   writeBaseFiles(repo);
   const base = await commit(repo, 'base', BASE_DATE);
-  writeFeatureChange(repo);
-  const head = await commit(repo, 'feature', '2026-12-30T00:30:00+08:00');
-  const stateDir = path.join(TMP, 'state-draft-edit');
+  writeChange(repo);
+  const head = await commit(repo, 'changes', '2026-12-30T00:30:00+08:00');
+  const stateDir = path.join(TMP, 'state-draft-manual');
   let r = await runCli(['init', '--state-dir', stateDir, '--base', base, '--repo', repo]);
   check('init 登记基线', r.code === 0, r.all);
   r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', head]);
-  check('draft 一条命令生成成功', r.code === 0, r.all);
+  check('draft 只提取净变化并成功', r.code === 0, r.all);
+  check('draft 不再自动生成访客文案', r.all.includes('pending-review') && r.all.includes('程序未生成任何访客文案'), r.all);
   const id = `d-${base.slice(0, 8)}-${head.slice(0, 8)}`;
   const mdFile = path.join(stateDir, 'drafts', `${id}.md`);
   const evidenceFile = path.join(stateDir, 'evidence', `${id}.json`);
-  check('生成 Markdown 草稿与证据文件', fs.existsSync(mdFile) && fs.existsSync(evidenceFile));
   const evidence = readJSON(evidenceFile);
-  check('日期按北京时间取候选提交', evidence.entries.every((e) => e.date === '2026-12-30'));
-  check('按功能归并出 3 条条目', evidence.entries.length === 3, JSON.stringify(evidence.entries.map((e) => e.slug)));
-  check('未命中文件只进内部待核', evidence.classification.pending.some((p) => p.files.includes('src/whatever/note.txt')));
+  check('生成待核 Markdown 与证据文件', fs.existsSync(mdFile) && fs.existsSync(evidenceFile));
+  check('证据 entries 为空、待核含三个未排除文件', evidence.entries.length === 0 && evidence.classification.pending[0].files.includes('src/lib/bgm.ts') && evidence.classification.pending[0].files.includes('src/lib/versionCheck.ts') && evidence.classification.pending[0].files.includes('src/whatever/note.txt'));
   check('README/package/校验脚本被排除', ['README.md', 'package.json', 'scripts/validate-handcraft.mjs'].every((f) => evidence.classification.excluded.some((e) => e.files.includes(f))));
-  check(
-    '条目只含白名单字段',
-    evidence.entries.every((e) => Object.keys(e).sort().join(',') === ['slug', 'date', 'category', 'title', 'summary', 'body'].sort().join(',')),
-  );
-  check('条目无路径/提交号泄漏', validatePublicEntries(evidence.entries).length === 0, validatePublicEntries(evidence.entries).join('; '));
-  const state1 = readJSON(path.join(stateDir, 'state.json'));
-  check('入稿资格为可入稿（base=边界）', state1.drafts[id].publishable === true);
+  check('待核 Markdown 没有任何正式条目块', parseDraftMarkdown(fs.readFileSync(mdFile, 'utf8')).length === 0);
+  check('没有任何自动上线模板文案残留', !/(手作栏目上线|全站琥珀按钮|欢迎页入口焕新|页面更新更顺畅)/.test(fs.readFileSync(mdFile, 'utf8') + JSON.stringify(evidence)));
+  const st1 = readJSON(path.join(stateDir, 'state.json')).drafts[id];
+  check('state 为 pending-review 且 copyOrigin 为空', st1.status === 'pending-review' && st1.copyOrigin === null);
 
-  const beforeEdit = fs.readFileSync(mdFile, 'utf8');
-  const show1 = await runCli(['show', '--state-dir', stateDir, '--draft', id, '--json']);
-  const info1 = JSON.parse(show1.stdout);
-  check('初稿指纹与生成记录一致', info1.fingerprint === state1.drafts[id].fingerprint && info1.edited === false);
+  const info0 = await showJson(stateDir, id, repo);
+  check('空稿 show 显示 0 条且无人工稿', info0.entries.length === 0 && info0.copyOrigin === null && info0.edited === false);
+  r = await runCli(['preview', '--state-dir', stateDir, '--repo', repo, '--draft', id]);
+  check('空稿 preview 被拒绝', r.code !== 0 && (r.all.includes('没有公开条目') || r.all.includes('公开条目校验失败')), r.all);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', info0.fingerprint, '--confirm']);
+  check('空稿 approve 被拒绝（未导入人工稿）', r.code !== 0 && r.all.includes('没有导入人工稿'), r.all);
 
-  const edited = beforeEdit.replace('title: 页面更新更顺畅', 'title: 页面更新，更从容');
-  if (edited === beforeEdit) throw new Error('自测夹具找不到期望的 title 行');
-  fs.writeFileSync(mdFile, edited, 'utf8');
+  const empty = path.join(TMP, 'empty-copy.json');
+  fs.writeFileSync(empty, '[]\n', 'utf8');
+  r = await runCli(['import-copy', '--state-dir', stateDir, '--draft', id, '--file', empty]);
+  check('导入空稿被拒绝：空稿不可发布', r.code !== 0 && r.all.includes('空稿不可发布'), r.all);
 
+  const copyFile = writeManualCopy('manual-copy-1');
+  r = await runCli(['import-copy', '--state-dir', stateDir, '--draft', id, '--file', copyFile]);
+  check('未知功能（bgm）人工稿可导入', r.code === 0, r.all);
+  const info1 = await showJson(stateDir, id, repo);
+  check('人工稿绑定 1 条、copyOrigin=manual、指纹生成', info1.entries.length === 1 && info1.copyOrigin === 'manual' && /^sha256:[0-9a-f]{64}$/.test(info1.fingerprint));
+  check('人工稿通过白名单校验', info1.errors.length === 0, info1.errors.join('; '));
+  const mdAfterImport = fs.readFileSync(mdFile, 'utf8');
   r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', head]);
-  check('重复运行不覆盖人工改稿', fs.readFileSync(mdFile, 'utf8') === edited && r.code === 0, r.all);
-  const show2 = await runCli(['show', '--state-dir', stateDir, '--draft', id, '--json']);
-  const info2 = JSON.parse(show2.stdout);
-  check('人工改稿后指纹变化且被识别', info2.fingerprint !== info1.fingerprint && info2.edited === true);
-  const entriesAfterEdit = parseDraftMarkdown(fs.readFileSync(mdFile, 'utf8'));
-  check('解析改稿后保留人工标题', entriesAfterEdit.some((e) => e.title === '页面更新，更从容'));
+  check('重复 draft 不覆盖已导入人工稿', r.code === 0 && fs.readFileSync(mdFile, 'utf8') === mdAfterImport && r.all.includes('草稿已存在'), r.all);
 
-  const beforeApprove = fs.readFileSync(path.join(repo, 'src/config/systemUpdates.json'), 'utf8');
-  r = await runCli(['approve', '--state-dir', stateDir, '--draft', id, '--fingerprint', info1.fingerprint, '--confirm', '--repo', repo]);
-  check('旧指纹（审核过期）被拒绝', r.code !== 0 && r.all.includes('指纹不匹配'), r.all);
-  check('拒绝时不写 systemUpdates.json', fs.readFileSync(path.join(repo, 'src/config/systemUpdates.json'), 'utf8') === beforeApprove);
-  r = await runCli(['approve', '--state-dir', stateDir, '--draft', id, '--fingerprint', info2.fingerprint, '--repo', repo]);
-  check('无 --confirm 被拒绝', r.code !== 0 && r.all.includes('--confirm'), r.all);
-  r = await runCli(['approve', '--state-dir', stateDir, '--draft', id, '--fingerprint', info2.fingerprint, '--confirm', '--repo', repo]);
-  check('当前指纹 + 候选代码通过后显式入稿', r.code === 0, r.all);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', info0.fingerprint, '--confirm']);
+  check('导入后旧空稿指纹被拒绝', r.code !== 0 && r.all.includes('指纹不匹配'), r.all);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', info1.fingerprint, '--confirm']);
+  check('人工稿当前指纹 + --confirm 后入稿成功', r.code === 0, r.all);
   const saved = readJSON(path.join(repo, 'src/config/systemUpdates.json'));
-  check('本地 systemUpdates.json 收到 3 条且保留人工改稿', saved.entries.length === 3 && saved.entries.some((e) => e.title === '页面更新，更从容'));
-  check('入稿条目字段仍是白名单', saved.entries.every((e) => Object.keys(e).length === 6));
-  const state2 = readJSON(path.join(stateDir, 'state.json'));
-  check('state 标记 entered + 批准指纹', state2.drafts[id].status === 'entered' && state2.drafts[id].approvedFingerprint === info2.fingerprint);
-  return { repo, base, head, entriesAfterEdit };
+  check('systemUpdates 收到人工稿条目且白名单字段齐全', saved.entries.length === 1 && saved.entries[0].title === '背景音乐相关调整' && Object.keys(saved.entries[0]).length === 6);
+  const st2 = readJSON(path.join(stateDir, 'state.json')).drafts[id];
+  check('state 记录审批快照和原指纹', st2.status === 'entered' && st2.approvedFingerprint === info1.fingerprint && st2.approvedEntries.length === 1);
+
+  const finalCommit = await commit(repo, 'release: approved manual entry', '2026-12-30T01:00:00+08:00');
+  r = await runCli(['verify-release', '--state-dir', stateDir, '--repo', repo, '--candidate', head, '--commit', finalCommit]);
+  check('审批后的内容是最终提交的数据时 verify-release 通过', r.code === 0, r.all);
+
+  fs.writeFileSync(mdFile, mdAfterImport.replace('title: 背景音乐相关调整', 'title: 背景音乐相关调整二'), 'utf8');
+  r = await runCli(['verify-release', '--state-dir', stateDir, '--repo', repo, '--candidate', head, '--commit', finalCommit]);
+  check('批准后改文案 → 原批准失效（verify-release 拒绝）', r.code !== 0 && r.all.includes('Markdown 在审批后被改动'), r.all);
+  fs.writeFileSync(mdFile, mdAfterImport, 'utf8');
+  r = await runCli(['verify-release', '--state-dir', stateDir, '--repo', repo, '--candidate', head, '--commit', finalCommit]);
+  check('改回原文后 verify-release 再次通过', r.code === 0, r.all);
+}
+
+function scenarioClassificationDirect() {
+  say('\n== 场景 1b：分类器不再按路径/套模板（下架、删除、改标题、样式、首发、未知） ==');
+  const samples = [
+    ['删除手作核心文件', { file: 'src/config/handcraft.ts', status: 'D', added: null, deleted: null }],
+    ['删除 welcome 测试组件', { file: 'src/components/welcome/Test.astro', status: 'D', added: null, deleted: null }],
+    ['仅改 handcraft 标题', { file: 'src/config/handcraft.ts', status: 'M', added: 1, deleted: 1 }],
+    ['仅改 handcraft 样式', { file: 'src/styles/handcraft.css', status: 'M', added: 1, deleted: 1 }],
+    ['手作真实首发一组', { file: 'src/components/handcraft/HandcraftHome.astro', status: 'A', added: 10, deleted: 0 }],
+    ['未知功能 bgm 单文件', { file: 'src/lib/bgm.ts', status: 'A', added: 5, deleted: 0 }],
+  ];
+  for (const [name, file] of samples) {
+    const result = classifyFiles([file], () => false);
+    check(`${name} → 只进待核、无任何自动条目`, result.groups.length === 0 && result.pending.length === 1 && result.pending[0].files.includes(file.file), JSON.stringify(result));
+  }
 }
 
 async function scenarioNoChange() {
@@ -195,113 +240,137 @@ async function scenarioNoChange() {
   await runCli(['init', '--state-dir', stateDir, '--base', base, '--repo', repo]);
 
   let r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', base]);
-  check('空差异不生成空公告', r.code === 0 && r.all.includes('无公开变化'), r.all);
+  check('空差异不出任何公告', r.code === 0 && r.all.includes('无可核对的净变化'), r.all);
   const idEmpty = `d-${base.slice(0, 8)}-${base.slice(0, 8)}`;
   check('空差异无 Markdown 草稿', !fs.existsSync(path.join(stateDir, 'drafts', `${idEmpty}.md`)) && fs.existsSync(path.join(stateDir, 'evidence', `${idEmpty}.json`)));
 
   put(repo, 'README.md', 'docs only\n');
   const internal = await commit(repo, 'docs only', '2026-12-29T11:00:00+08:00');
   r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', internal]);
-  check('仅内部改动不生成公告', r.code === 0 && r.all.includes('无公开变化'), r.all);
+  check('仅内部改动不出公告', r.code === 0 && r.all.includes('无可核对的净变化'), r.all);
 
   put(repo, 'src/components/handcraft/Temp.astro', '<div>temporary</div>\n');
   await commit(repo, 'add then revert (1)', '2026-12-29T12:00:00+08:00');
   fs.rmSync(path.join(repo, 'src/components/handcraft/Temp.astro'));
   const reverted = await commit(repo, 'add then revert (2)', '2026-12-29T13:00:00+08:00');
   r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', internal, '--head', reverted]);
-  check('被撤回的中间改动不进公告', r.code === 0 && r.all.includes('无公开变化'), r.all);
+  check('被撤回的中间改动不进净变化', r.code === 0 && r.all.includes('无可核对的净变化'), r.all);
   const revertEv = readJSON(path.join(stateDir, 'evidence', `d-${internal.slice(0, 8)}-${reverted.slice(0, 8)}.json`));
   check('撤回后两端树差异为空', revertEv.files.length === 0, JSON.stringify(revertEv.files));
 }
 
 async function scenarioStaleReview() {
-  say('\n== 场景 3：候选代码变化 → 审核过期 ==');
+  say('\n== 场景 3：候选代码变化 → 人工稿审核过期 ==');
   const repo = await initRepo('stale-review');
   writeBaseFiles(repo);
   const base = await commit(repo, 'base', BASE_DATE);
-  put(repo, 'src/components/handcraft/HandcraftHome.astro', '<section>handcraft</section>\n');
+  put(repo, 'src/lib/bgm.ts', 'export const bgm = 1;\n');
   const head = await commit(repo, 'candidate', '2026-12-29T14:00:00+08:00');
   const stateDir = path.join(TMP, 'state-stale-review');
   await runCli(['init', '--state-dir', stateDir, '--base', base, '--repo', repo]);
-  const r1 = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', head]);
-  check('先得到可入稿草稿', r1.code === 0 && r1.all.includes('可入稿：是'), r1.all);
+  let r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', head]);
+  check('先得到待核工作稿', r.code === 0 && r.all.includes('pending-review'), r.all);
   const id = `d-${base.slice(0, 8)}-${head.slice(0, 8)}`;
-  const show = JSON.parse((await runCli(['show', '--state-dir', stateDir, '--draft', id, '--json'])).stdout);
+  const copy = writeManualCopy('stale-copy');
+  r = await runCli(['import-copy', '--state-dir', stateDir, '--draft', id, '--file', copy]);
+  check('人工稿导入成功', r.code === 0, r.all);
+  const show = await showJson(stateDir, id, repo);
   const before = fs.readFileSync(path.join(repo, 'src/config/systemUpdates.json'), 'utf8');
   put(repo, 'src/lib/versionCheck.ts', 'export const candidateChangedAgain = true;\n');
   await commit(repo, 'new candidate after review', '2026-12-29T15:00:00+08:00');
-  const r2 = await runCli(['approve', '--state-dir', stateDir, '--draft', id, '--fingerprint', show.fingerprint, '--confirm', '--repo', repo]);
-  check('候选 HEAD 变化后入稿被拒绝', r2.code !== 0 && (r2.all.includes('不是草稿的候选提交') || r2.all.includes('候选代码校验失败')), r2.all);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', show.fingerprint, '--confirm']);
+  check('候选 HEAD 变化后 approve 被拒绝', r.code !== 0 && (r.all.includes('不是草稿的候选提交') || r.all.includes('候选代码校验失败')), r.all);
   check('审核过期拒绝后 systemUpdates.json 未变', fs.readFileSync(path.join(repo, 'src/config/systemUpdates.json'), 'utf8') === before);
 }
 
-async function scenarioReleaseBoundary() {
-  say('\n== 场景 4：发布边界（失败保留 / 成功推进 / 候选与最终 SHA） ==');
-  const repo = await initRepo('release');
+async function setupApprovedRelease(name) {
+  const repo = await initRepo(name);
   writeBaseFiles(repo);
   const base = await commit(repo, 'base', BASE_DATE);
-  put(repo, 'src/lib/versionCheck.ts', 'export const probe = 3;\n');
-  const candidate = await commit(repo, 'candidate code', '2026-12-29T16:00:00+08:00');
-  const stateDir = path.join(TMP, 'state-release');
+  writeChange(repo);
+  const candidate = await commit(repo, 'candidate', '2026-12-30T00:30:00+08:00');
+  const stateDir = path.join(TMP, `state-${name}`);
   await runCli(['init', '--state-dir', stateDir, '--base', base, '--repo', repo]);
-  const draft = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', candidate]);
-  check('候选范围草稿生成', draft.code === 0, draft.all);
+  let r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', candidate]);
+  if (r.code !== 0) throw new Error(r.all);
   const id = `d-${base.slice(0, 8)}-${candidate.slice(0, 8)}`;
-  const show = JSON.parse((await runCli(['show', '--state-dir', stateDir, '--draft', id, '--json'])).stdout);
-  const approved = await runCli(['approve', '--state-dir', stateDir, '--draft', id, '--fingerprint', show.fingerprint, '--confirm', '--repo', repo]);
-  check('审批入稿成功（仅写本地数据）', approved.code === 0, approved.all);
-  const finalCommit = await commit(repo, 'release: approved update entries', '2026-12-29T16:30:00+08:00');
-  check('候选与最终提交不同（区分两个 SHA）', finalCommit !== candidate);
+  const copy = writeManualCopy(`${name}-copy`);
+  r = await runCli(['import-copy', '--state-dir', stateDir, '--draft', id, '--file', copy]);
+  if (r.code !== 0) throw new Error(r.all);
+  const show = await showJson(stateDir, id, repo);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', show.fingerprint, '--confirm']);
+  if (r.code !== 0) throw new Error(r.all);
+  const final = await commit(repo, 'release: approved manual entry', '2026-12-30T01:00:00+08:00');
+  return { repo, stateDir, base, candidate, final, id, fingerprint: show.fingerprint };
+}
 
-  // 线上 version.json 先返回错误版本：应失败且不移动边界。
+async function scenarioReviewConsistency() {
+  say('\n== 场景 4：审核一致性与发布边界（未审批 / 改文 / 删历史 / 夹带 / 无公告路径） ==');
+  const f = await setupApprovedRelease('review-consistency');
+  let r = await runCli(['verify-release', '--state-dir', f.stateDir, '--repo', f.repo, '--candidate', f.candidate, '--commit', f.final]);
+  check('已审指纹/最终数据/历史条目一致 → verify-release PASS', r.code === 0 && r.all.includes('PASS'), r.all);
+
+  // 无公告正常发布路径：新 state，无 entered 草稿，commit 只含普通代码改动。
+  const sNoAnn = path.join(TMP, 'state-no-announce');
+  await runCli(['init', '--state-dir', sNoAnn, '--base', f.base, '--repo', f.repo]);
+  r = await runCli(['verify-release', '--state-dir', sNoAnn, '--repo', f.repo, '--commit', f.candidate]);
+  check('无公告正常发布路径：verify-release 可 PASS', r.code === 0, r.all);
+  r = await runCli(['release-record', '--state-dir', sNoAnn, '--repo', f.repo, '--commit', f.candidate, '--online-version', f.candidate]);
+  check('无公告正常发布路径：release-record 可推进边界', r.code === 0 && readJSON(path.join(sNoAnn, 'state.json')).boundary.commit === f.candidate, r.all);
+
+  // 未审批直接在最终数据加一条格式合法条目（新 state 无 entered）。
+  const sUnapproved = path.join(TMP, 'state-unapproved');
+  await runCli(['init', '--state-dir', sUnapproved, '--base', f.base, '--repo', f.repo]);
+  r = await runCli(['verify-release', '--state-dir', sUnapproved, '--repo', f.repo, '--candidate', f.candidate, '--commit', f.final]);
+  check('未审批直接添加合法格式条目 → 拒绝', r.code !== 0 && r.all.includes('不一致'), r.all);
+
+  // 审批后改一句。
+  const sysFile = path.join(f.repo, 'src/config/systemUpdates.json');
+  const sys = readJSON(sysFile);
+  sys.entries[0].summary = sys.entries[0].summary + '（改）';
+  fs.writeFileSync(sysFile, JSON.stringify(sys, null, 2) + '\n', 'utf8');
+  const tampered = await commit(f.repo, 'tamper summary', '2026-12-30T01:10:00+08:00');
+  r = await runCli(['verify-release', '--state-dir', f.stateDir, '--repo', f.repo, '--candidate', f.candidate, '--commit', tampered]);
+  check('审批后改一句 → verify-release 拒绝', r.code !== 0 && r.all.includes('不一致'), r.all);
+  await runGit(f.repo, ['reset', '--hard', f.final]);
+
+  // 删历史（删掉原个人历史条目）。
+  put(f.repo, 'src/config/updates.ts', 'export const updateEntries = [];\n');
+  const deleted = await commit(f.repo, 'delete history', '2026-12-30T01:20:00+08:00');
+  r = await runCli(['verify-release', '--state-dir', f.stateDir, '--repo', f.repo, '--candidate', f.candidate, '--commit', deleted]);
+  check('删历史条目 → verify-release 拒绝', r.code !== 0 && r.all.includes('原个人历史条目'), r.all);
+  await runGit(f.repo, ['reset', '--hard', f.final]);
+
+  // 候选夹带未审核差异。
+  put(f.repo, 'src/unreviewed-change.txt', 'not reviewed\n');
+  const extra = await commit(f.repo, 'unreviewed extra', '2026-12-30T01:30:00+08:00');
+  r = await runCli(['verify-release', '--state-dir', f.stateDir, '--repo', f.repo, '--candidate', f.candidate, '--commit', extra]);
+  check('候选夹带未审核差异 → verify-release 拒绝', r.code !== 0 && r.all.includes('未经审核的差异'), r.all);
+  await runGit(f.repo, ['reset', '--hard', f.final]);
+
+  let state = readJSON(path.join(f.stateDir, 'state.json'));
+  check('连续拒绝后发布边界仍为 base', state.boundary.commit === f.base && state.releases.length === 0);
+
+  // 线上版本不符 → 失败且边界不动；正确 → 推进。
   let onlineVersion = 'f'.repeat(40);
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ version: onlineVersion }));
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = server.address().port;
-  const url = `http://127.0.0.1:${port}/version.json`;
+  const url = `http://127.0.0.1:${server.address().port}/version.json`;
   try {
-    let r = await runCli([
-      'release-record', '--state-dir', stateDir, '--repo', repo,
-      '--commit', finalCommit, '--candidate', candidate, '--check-url', url,
-    ]);
+    r = await runCli(['release-record', '--state-dir', f.stateDir, '--repo', f.repo, '--commit', f.final, '--candidate', f.candidate, '--check-url', url]);
     check('线上版本不符 → 发布边界登记失败', r.code !== 0 && r.all.includes('不一致'), r.all);
-    let state = readJSON(path.join(stateDir, 'state.json'));
-    check('失败后发布边界保持原样', state.boundary.commit === base && state.releases.length === 0);
+    state = readJSON(path.join(f.stateDir, 'state.json'));
+    check('失败后发布边界保持原样', state.boundary.commit === f.base && state.releases.length === 0);
 
-    onlineVersion = finalCommit;
-    r = await runCli([
-      'release-record', '--state-dir', stateDir, '--repo', repo,
-      '--commit', finalCommit, '--candidate', candidate, '--check-url', url,
-    ]);
-    check('线上核对通过 → 登记成功', r.code === 0, r.all);
-    state = readJSON(path.join(stateDir, 'state.json'));
-    check('边界推进到最终提交并保留候选 SHA', state.boundary.commit === finalCommit && state.boundary.candidate === candidate && state.boundary.onlineVersion === finalCommit);
-    check('发布记录已追加（脱敏、无凭据）', state.releases.length === 1 && JSON.stringify(state.releases).includes('candidate'));
-
-    // 失败后重试：这次把候选换成夹带未审差异的提交，应再次拒绝且不改边界。
-    const extra = path.join(repo, 'src/unreviewed-leak.txt');
-    fs.writeFileSync(extra, 'not reviewed\n');
-    const extraCommit = await commit(repo, 'unreviewed', '2026-12-29T17:00:00+08:00');
-    r = await runCli([
-      'release-record', '--state-dir', stateDir, '--repo', repo,
-      '--commit', extraCommit, '--candidate', finalCommit, '--online-version', extraCommit,
-    ]);
-    check('夹带未审核差异 → 拒绝且边界保持', r.code !== 0 && r.all.includes('未审核差异'), r.all);
-    state = readJSON(path.join(stateDir, 'state.json'));
-    check('拒绝后边界仍为已上线提交', state.boundary.commit === finalCommit);
-
-    // 默认 base 现在应取新边界；HEAD=extraCommit 的未审核差异 → 会出 pending 而不是空。
-    r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo]);
-    const afterDefault = readJSON(path.join(stateDir, 'state.json'));
-    const newestDraftId = `d-${finalCommit.slice(0, 8)}-${extraCommit.slice(0, 8)}`;
-    check(
-      '默认基线从已登记边界出发（非当前日期/最近提交猜测）',
-      r.code === 0 && afterDefault.drafts[newestDraftId]?.base === finalCommit,
-      r.all,
-    );
+    onlineVersion = f.final;
+    r = await runCli(['release-record', '--state-dir', f.stateDir, '--repo', f.repo, '--commit', f.final, '--candidate', f.candidate, '--check-url', url]);
+    check('线上核对通过 → 发布边界登记成功', r.code === 0, r.all);
+    state = readJSON(path.join(f.stateDir, 'state.json'));
+    check('边界推进到最终提交并保留候选 SHA', state.boundary.commit === f.final && state.boundary.candidate === f.candidate && state.boundary.onlineVersion === f.final);
+    check('发布记录已追加（脱敏）', state.releases.length === 1 && JSON.stringify(state.releases).includes('candidate'));
   } finally {
     server.close();
   }
@@ -336,10 +405,11 @@ async function scenarioAncestryAndNoBoundary() {
 
 try {
   say(`临时目录：${TMP}`);
-  await scenarioDraftEditApprove();
+  await scenarioDraftManualFlow();
+  scenarioClassificationDirect();
   await scenarioNoChange();
   await scenarioStaleReview();
-  await scenarioReleaseBoundary();
+  await scenarioReviewConsistency();
   await scenarioAncestryAndNoBoundary();
 } catch (error) {
   failCount += 1;
