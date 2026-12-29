@@ -16,7 +16,6 @@ interface Props { scene: WelcomeId; review?: boolean; replay?: boolean; editions
 const { scene, review = false, replay = false, editions = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const homeUrl = base + '/home/' + scene + '/';
-const welcomeKey = 'rockyou-welcome-seen:' + base;
 const colorScheme = colorSchemeForScene[scene];
 ---
 <!doctype html>
@@ -32,7 +31,7 @@ const colorScheme = colorSchemeForScene[scene];
   <meta name="theme-color" content="#162338" />
   {(review || replay) && <meta name="robots" content="noindex" />}
   <title>ROCKYOU · 欢迎</title>
-  {!review && !replay && <WelcomeRedirect {base} {welcomeKey} />}
+  {!review && !replay && <WelcomeRedirect {base} />}
 </head>
 <body data-scene={scene}>
   <SiteHeader {scene} welcome />
@@ -42,7 +41,7 @@ const colorScheme = colorSchemeForScene[scene];
     <div class="shade" aria-hidden="true"></div>
     <div class="welcome-content">
       <h1 class="welcome-brand" aria-label="ROCKYOU"><BrandMark variant="vertical" surface="dark" /></h1>
-      <a class="enter" href={homeUrl} data-welcome-key={welcomeKey} data-music-transition>进入个人站</a>
+      <a class="enter" href={homeUrl} data-music-transition>进入个人站</a>
     </div>
   </main>
   <ThemeMusic {...themeMusic[scene].welcome} />
@@ -63,12 +62,3 @@ const colorScheme = colorSchemeForScene[scene];
   .enter:hover, .enter:focus-visible { color: var(--color-enter-hover-text); background: var(--color-enter-hover-bg); }
   .enter:focus-visible { outline: 2px solid var(--color-on-image); outline-offset: 5px; }
 </style>
-
-<script>
-  const entry = document.querySelector<HTMLAnchorElement>('a[data-welcome-key]');
-  entry?.addEventListener('click', () => {
-    const key = entry.dataset.welcomeKey;
-    if (!key) return;
-    try { localStorage.setItem(key, '1'); } catch { /* Direct navigation still works. */ }
-  });
-</script>
