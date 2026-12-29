@@ -36,6 +36,36 @@
 
 新增更新：在 `src/config/updates.ts` 的 `updateEntries` 追加一条，最新两条与历史归档会自动重算。更新详情/归档页同样按场景生成：`/updates/<scene>/` 与 `/updates/<scene>/<slug>/`。
 
+### 系统更新草稿与审核入稿
+
+系统更新（`category: '网站更新'`）走单独的审核链：草稿与内部证据放在仓库外的私有 `--state-dir`（例如任务目录的 `private/`），**不进站点构建、不进 Git**；仓库里的 `src/config/systemUpdates.json` 只保存显式入稿的已审条目。原个人条目仍在 `updates.ts` 的 `personalUpdateEntries` 中原样保留；`updateEntries` 是两者合并，按日期倒序；同日固定为个人条目原顺序在前、系统入稿顺序在后。slug 全局重复、白名单外字段或非法文案会让构建失败（`src/config/systemUpdates.ts`）。
+
+```powershell
+# 首次登记已核实发布边界（之后默认 draft 从它到干净 HEAD）
+node scripts/updates/cli.mjs init --state-dir <私有目录> --base <已上线提交>
+
+node scripts/updates/cli.mjs draft --state-dir <私有目录>                         # 默认：边界 → 干净 HEAD
+node scripts/updates/cli.mjs draft --state-dir <私有目录> --base <SHA> --head <SHA> # 显式范围（要求祖先；历史回放不可入稿）
+node scripts/updates/cli.mjs show --state-dir <私有目录> --draft <id> [--json]    # 打印当前指纹；人工改稿后指纹会变
+node scripts/updates/cli.mjs import-copy --state-dir <私有目录> --draft <id> --file <人工稿.md|.json>
+node scripts/updates/cli.mjs preview --state-dir <私有目录> --draft <id>          # 隔离构建，不写生产数据
+node scripts/updates/cli.mjs approve --state-dir <私有目录> --draft <id> --fingerprint <指纹> --confirm
+node scripts/updates/cli.mjs verify-release --state-dir <私有目录> --candidate <候选提交> --commit <最终提交>
+node scripts/updates/cli.mjs release-record --state-dir <私有目录> --commit <上线提交> --candidate <候选提交> --check-url https://rockyou.cn/version.json
+```
+
+- **文案分工（04A）**：程序只提取 base→head 的净变化、去重、排除内部噪声、标注待核项、保存版本/证据；**不自动生成访客文案，也不按路径套用上线模板**。执行 Agent 核对代码与实测并输出内部事实清单；GPT 起草标题/摘要/正文；用户预览后最终确认。净变化里没有可用的分类命中时，人工稿照常通过 `import-copy` 导入。
+- `scripts/updates/rules.mjs` 只保留排除项（部署、依赖、文档、测试、日志自身、内部维护）。未排除的净变化文件全部进 `pending-review` 待核工作稿；**空稿不可发布**（`approve` / `preview` 都会拒绝）。同日顺序、个人条目独立、slug 全局唯一与纯文本白名单校验保持不变。
+- 可编辑/可导入的人工稿在 `--state-dir/drafts/<id>.md`（或 `--file` 指定 JSON 数组 / `{entries:[...]}` / 同格式 Markdown）。`import-copy` 只接受 6 个白名单字段的合法条目，绑定 `base + head + 文案` 的 `sha256` 指纹并设置 `copyOrigin: manual`；没有导入人工稿的草稿（含旧自动模板草稿）只能回看，不能 `approve`。`show` 会重新解析并显示当前指纹、是否人工改稿。
+- `approve` 只在指纹一致、`base` 仍是发布边界、`HEAD` 仍是草稿候选且工作区干净时，才写本地 `src/config/systemUpdates.json`；脚本不执行 commit / push / 部署。改文（Markdown/系统数据）或改代码后旧批准即失效。
+- **发布前**（本地提交之后、push 之前）运行 `verify-release`：核对边界→候选、已审指纹/快照、最终 `systemUpdates.json` 的内容等于「边界原数据 + 已审批稿」、原个人历史条目未删改，候选→最终只允许多出 `src/config/systemUpdates.json`；未审批直接加条目、审批后改一句、删历史、候选夹带修改都会被拒绝。没有公告的普通发布路径（无 entered 草稿，数据与历史均未变）可通过。`release-record` 复用同一校验核心，另加线上 `version.json` 核对后才推进边界；任一失败不改边界。
+- 隔离预览把草稿条目注入独立 `--outDir` 的 Astro 构建（`ROCKYOU_UPDATE_PREVIEW=1` 仅该子进程生效），普通 `npm run build` 不读取草稿。自测：`npm run updates:test`（临时 Git 仓库与夹具，不碰正式数据；含空稿、未知功能人工稿、改稿后旧批准失效与一致性负例）。
+- 不要提交私有 `state-dir`、草稿或证据；如需迁移只迁移脱敏后的 state/发布记录与回退说明。
+
+### 版本检测
+
+`src/components/VersionCheck.astro` 只输出 `rockyou-build` 与检测脚本；`src/pages/version.json.ts` 输出构建版本（`GITHUB_SHA` 优先，否则 `git rev-parse HEAD`）。`src/lib/versionCheck.ts` 会在页面切换、回焦、`pageshow`、可见性变化、`online` 与每 10 分钟检查，60 秒节流、15 秒空闲保护；播放音视频、选字、弹窗、聚焦输入框/展开控件、近期输入时不强刷，安全空闲后带一次性 `_ry` 参数重载并恢复滚动位置。`sessionStorage` 的 `rockyou:upgrade` 记录重试与滚动，`seen` / `latest` 防止旧响应覆盖待更新状态；自然导航到别的构建会作废旧 pending；同一旧版本连续两次被观察到才按「正式回退」接受（单次旧响应不降级）。重试 URL 的 `_rt` 每次递增以绕开上一次部署时差的旧 HTML 缓存。这些键只在标签页会话内有效，不影响站点 HTTP 缓存策略。
+
 ## 手作
 
 手作栏目统一入口为 `/handcraft/{scene}/`（`scene` 为 `valley` / `dusk` / `moon`；`/handcraft/` 使用 `activeWelcome`）。页面：精选首页、`/all/` 全部作品、`/software/` `/localization/` `/mods/` `/experiments/` 四个分类、`/handcraft/{scene}/{slug}/` 作品详情。全部作品和分类计数由 `handcraftWorks` 实时汇总，空分类自动显示「浏览已有作品 ↗」。
