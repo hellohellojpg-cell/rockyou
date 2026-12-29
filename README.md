@@ -26,7 +26,7 @@
 
 云谷遗迹的公开 WebP 位于 public/images/themes/cloud-valley/。原始 PNG 在本地工程旁的独立素材库 ../rockyou网站素材/云谷遗迹/原始素材/，用于保留原始画质和后续制作。该素材库在当前 Git 仓库之外。
 
-主题音乐在 public/audio/cloud-valley/，由 src/config/themeMusic.ts 配置。当前只有云谷遗迹的两首音乐，三个欢迎场景共用：欢迎页模板使用 `welcome.mp3`，所有内页模板（首页、文章、更新、review）使用 `home.mp3`。播放器现在覆盖全部模板，不再区分欢迎页与内页是否渲染。原始音乐与图片一同保存在独立素材库。
+背景音乐 V2.0 由所有主题和页面共享一个播放器。静态清单位于 src/config/bgm.json，资源经 src/config/themeMusic.ts 解析。参见 [音乐扫描、预览、R2 验证与回退](BGM.md)。
 
 ## 文章与更新
 

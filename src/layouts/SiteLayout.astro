@@ -9,7 +9,6 @@ import ThemeMusic from '../components/ThemeMusic.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import AmberKeys from '../components/AmberKeys.astro';
 import '../styles/brand.css';
-import { themeMusic } from '../config/themeMusic';
 import { colorSchemeForScene } from '../config/colorSchemes';
 import { activeWelcome, type WelcomeEdition } from '../config/welcomeEditions';
 import { contactEmail } from '../config/contact';
@@ -55,7 +54,7 @@ const colorScheme = colorSchemeForScene[scene];
         {contactEmail && <a class="site-contact" href={'mailto:'+contactEmail}>联系我</a>}
       </footer>
     </div>
-    <ThemeMusic {...themeMusic[scene].inner} />
+    <ThemeMusic />
     <AmberKeys />
   </body>
 </html>

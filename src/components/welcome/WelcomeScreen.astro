@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import { themeForScene } from '../../config/themes';
 import WelcomeRedirect from './WelcomeRedirect.astro';
 import VersionCheck from '../VersionCheck.astro';
@@ -9,7 +10,6 @@ import ThemeMusic from '../ThemeMusic.astro';
 import BrandMark from '../BrandMark.astro';
 import type { WelcomeId } from '../../config/welcome';
 import { colorSchemeForScene } from '../../config/colorSchemes';
-import { themeMusic } from '../../config/themeMusic';
 import '../../styles/themes.css';
 import AmberKeys from '../AmberKeys.astro';
 
@@ -22,7 +22,8 @@ const colorScheme = colorSchemeForScene[scene];
 <!doctype html>
 <html lang="zh-CN" data-theme={themeForScene[scene]} data-color-scheme={colorScheme}>
 <head>
-    <VersionCheck />
+  <ClientRouter />
+  <VersionCheck />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href={base + '/favicon.svg'} />
@@ -42,10 +43,10 @@ const colorScheme = colorSchemeForScene[scene];
     <div class="shade" aria-hidden="true"></div>
     <div class="welcome-content">
       <h1 class="welcome-brand" aria-label="ROCKYOU"><BrandMark variant="vertical" surface="dark" /></h1>
-      <a class="enter amber-key" href={homeUrl} data-music-transition>启程</a>
+      <a class="enter amber-key" href={homeUrl}>启程</a>
     </div>
   </main>
-  <ThemeMusic {...themeMusic[scene].welcome} />
+  <ThemeMusic />
   <AmberKeys />
 </body>
 </html>

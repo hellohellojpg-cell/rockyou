@@ -16,12 +16,12 @@ function target(key:string) {
 ---
       <header class="site-header">
         {!welcome && <>
-        <a class="wordmark wordmark--brand" href={base + '/welcome/' + scene + '/'} aria-label="ROCKYOU，返回欢迎页" data-astro-reload data-music-transition>
+        <a class="wordmark wordmark--brand" href={base + '/welcome/' + scene + '/'} aria-label="ROCKYOU，返回欢迎页">
           <BrandMark variant="horizontal" />
         </a>
         <button class="nav-trigger amber-key amber-quiet" aria-expanded="false" aria-controls="sections">栏目 ☰</button>
         <nav class="site-nav" id="sections" aria-label="栏目导航">
-          <a class="hand" href={base + '/welcome/' + scene + '/'} data-astro-reload data-music-transition>Welcome</a>
+          <a class="hand" href={base + '/welcome/' + scene + '/'}>Welcome</a>
           <a href={base + '/home/' + scene + '/'} aria-current={current('/home/')}>首页</a>
           <a href={base + '/updates/' + scene + '/'} aria-current={current('/updates/')}>更新</a>
           <a href={base + '/articles/' + scene + '/'} aria-current={current('/articles/')}>文字</a>
@@ -74,8 +74,7 @@ function target(key:string) {
       try { localStorage.setItem('rockyou-scene', select.selectedOptions[0].dataset.scene!); } catch {}
 
       const destination = select.value + location.search + location.hash;
-      if (document.body.hasAttribute('data-scene')) location.assign(destination);
-      else void navigate(destination);
+      void navigate(destination);
     }
   });
   function menuButton(target: EventTarget | null) {
