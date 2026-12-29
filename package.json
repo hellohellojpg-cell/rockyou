@@ -6,7 +6,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check:handcraft": "node scripts/validate-handcraft.mjs"
+    "check:handcraft": "node scripts/validate-handcraft.mjs",
+    "updates:draft": "node scripts/updates/cli.mjs draft",
+    "updates:show": "node scripts/updates/cli.mjs show",
+    "updates:preview": "node scripts/updates/cli.mjs preview",
+    "updates:approve": "node scripts/updates/cli.mjs approve",
+    "updates:release-record": "node scripts/updates/cli.mjs release-record",
+    "updates:test": "node scripts/updates/test.mjs"
   },
   "dependencies": {
     "astro": "7.4.14",

@@ -1,4 +1,5 @@
 import { articleDetailPath, articleIndexPath } from '../lib/paths';
+import { systemUpdateEntries } from './systemUpdates';
 
 export interface UpdateNoteContent {
   intro: string;
@@ -47,7 +48,7 @@ export const updateNote: UpdateNoteContent = {
  * 日期取该提交日期，摘要仅复述原有标题与分类。
  * 云谷遗迹更新说明来自 de56290（2026-12-22），原文保留在 updateNote 中。
  */
-export const updateEntries: ReadonlyArray<UpdateEntry> = [
+const personalUpdateEntries: ReadonlyArray<UpdateEntry> = [
   {
     slug: 'music-and-navigation',
     date: '2026-12-27',
@@ -111,7 +112,28 @@ export const updateEntries: ReadonlyArray<UpdateEntry> = [
   },
 ];
 
-export const sortedUpdates = [...updateEntries].sort((a, b) => b.date.localeCompare(a.date));
+export { personalUpdateEntries };
+
+/**
+ * 更新日志 = 原个人条目（原样保留）+ 显式审核入稿的系统条目。
+ * 系统条目的字段白名单与构建期校验在 systemUpdates.ts；历史链接/特殊排版不动。
+ */
+export const updateEntries: ReadonlyArray<UpdateEntry> = [...personalUpdateEntries, ...systemUpdateEntries];
+
+const seenSlugs = new Set<string>();
+for (const entry of updateEntries) {
+  if (seenSlugs.has(entry.slug)) throw new Error(`更新日志 slug 全局重复：${entry.slug}`);
+  seenSlugs.add(entry.slug);
+}
+
+/**
+ * 日期倒序；同日顺序固定 = 入口数组声明顺序（原个人条目在前，按原顺序；
+ * 系统条目随后，按入稿顺序）。稳定排序不改变个人条目的相对顺序。
+ */
+export const sortedUpdates = updateEntries
+  .map((entry, index) => ({ entry, index }))
+  .sort((a, b) => b.entry.date.localeCompare(a.entry.date) || a.index - b.index)
+  .map(({ entry }) => entry);
 export const latestUpdates = sortedUpdates.slice(0, 2);
 export const archiveUpdates = sortedUpdates.slice(2);
 
