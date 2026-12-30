@@ -54,15 +54,46 @@ const workConfig = work ? {
       {section.id==='music' && <div class="record" data-work-config={JSON.stringify(workConfig)}>
         <div class="album">
           <small>ROCKYOU　 /　 PRIVATE LISTENING ROOM</small>
+          <div class="album-stage">
           <button class="sleeve" data-toggle aria-label="播放">
             <span class="disc"><span class="flip">
               {work.label2
                 ? work.versions.map((v,i)=><span class="face"><span class="vinyl"><img src={asset(i===0?work.label:work.label2!)} alt="" /></span></span>)
                 : <span class="face"><span class="vinyl"><img src={asset(work.label)} alt="" /></span></span>}
+              {!work.label2 && work.reverse && <span class="face"><span class="vinyl">
+                <span class:list={['reverse-label',work.reverse]} aria-hidden="true">
+                  {work.reverse==='sand' ? <svg viewBox="0 0 100 100">
+                    <defs><path id="rim" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0"/></defs>
+                    <text><textPath href="#rim" textLength="222">谢谢你的爱 · 谢谢你的No · RY-003 · B · </textPath></text>
+                    <path d="M39 30H61L50 50L61 70H39L50 50Z" fill="none" stroke="currentColor"/>
+                  </svg> : <span>RY-002　 B</span>}
+                </span>
+              </span></span>}
             </span></span>
             <span class="jacket"><img src={asset(work.cover)} alt={work.title+' 唱片封面'}/></span>
           </button>
-          {work.sideCode && <small data-side>{work.sideCode}　 /　 SIDE A</small>}
+          {work.reverse && <div class:list={['back-print', work.reverse]} hidden data-print>
+            <header>{work.sideCode}　 /　 ROCKYOU</header>
+            <b>{work.title}</b>
+            {work.reverse==='sand' && <svg aria-hidden="true" viewBox="0 0 80 120">
+              <path d="M8 5H72M8 115H72M13 8C13 52 38 47 38 60S13 68 13 112H67C67 68 42 73 42 60S67 52 67 8Z" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path fill="currentColor" d="M22 30Q40 66 58 30ZM17 108Q40 82 63 108Z"/>
+            </svg>}
+            <div class="track-print">{work.versions.map((v,i)=><div>
+              {work.reverse==='road' && <img src={v.noteImage} alt={v.noteAlt}/>}
+              <span>{v.name ? (i?'B':'A')+'　'+v.name : '01　'+work.title}</span>
+              <time>{Math.floor(v.duration/60)}:{String(Math.floor(v.duration%60)).padStart(2,'0')}</time>
+            </div>)}</div>
+            {work.reverse==='road'
+              ? <footer>开始听的时候，摇滚版辨识度高，<br/>觉得很好听，身子也在跟着晃。<br/>ROCKYOU</footer>
+              : <footer>{work.noteParagraphs?.at(-1)?.text}</footer>}
+          </div>}
+          </div>
+          {work.sideCode && <small aria-live="polite" data-side>{work.sideCode}　 /　 SIDE A</small>}
+          {(work.reverse || work.label2) && <div class="turn-keys">
+            <button class="amber-key" data-turn aria-pressed="false">{work.versions.length>1?'唱片翻面 · 换版':'唱片翻面'}</button>
+            {work.reverse && <button class="amber-key" data-cover aria-expanded="false">查看背封</button>}
+          </div>}
         </div>
         <div class="deck">
           <h1 aria-label={work.title}>{work.slug==='thank-you'

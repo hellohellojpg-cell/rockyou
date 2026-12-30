@@ -73,7 +73,7 @@ function setup() {
       const dt = Math.min(60, now - last);
       last = now;
       const running = gallery.classList.contains('playing');
-      speed = Math.max(0, Math.min(1, speed + (running && now >= hold ? dt : -dt) / 700));
+      speed = Math.max(0, Math.min(1, speed + (running && now >= hold ? dt : -dt) / (now < hold ? 300 : 700)));
       angle = (angle + speed * dt * 360 / 14000) % 360;
       get('.flip').style.setProperty('--angle', angle + 'deg');
       frame = running || speed ? requestAnimationFrame(tick) : 0;
@@ -191,8 +191,7 @@ function setup() {
   function load(keepTime = false) {
     const version = cur();
     gallery.classList.toggle('folk', version.id === 'folk');
-    const side = gallery.querySelector<HTMLElement>('[data-side]');
-    if (side) side.textContent = version.id === 'folk' ? 'RY-001　 /　 SIDE B' : 'RY-001　 /　 SIDE A';
+    if (versions.length > 1) showSide(vi === 1);
     const edition = gallery.querySelector<HTMLElement>('[data-edition]');
     if (edition) edition.textContent = version.id === 'folk' ? 'SIDE B / FOLK' : (config.noteEdition ?? '');
     const noteBox = gallery.querySelector<HTMLElement>('[data-note-html]');
@@ -242,15 +241,48 @@ function setup() {
     if (resume) start();
     else sync();
   }
-  load();
-  versionButtons.forEach(b => b.addEventListener('click', () => {
-    const next = versions.findIndex(v => v.id === b.dataset.version);
-    if (next < 0 || next === vi) return;
+  const turn = gallery.querySelector<HTMLButtonElement>('[data-turn]');
+  const cover = gallery.querySelector<HTMLButtonElement>('[data-cover]');
+  const print = gallery.querySelector<HTMLElement>('[data-print]');
+  function showSide(back: boolean) {
+    gallery.classList.toggle('side-b', back);
+    turn?.setAttribute('aria-pressed', String(back));
+    const side = gallery.querySelector<HTMLElement>('[data-side]');
+    if (side) side.textContent = side.textContent!.replace(/SIDE [AB]/, back ? 'SIDE B' : 'SIDE A');
+  }
+  function showCover(open: boolean) {
+    if (!cover || !print) return;
+    print.hidden = !open;
+    cover.textContent = open ? '收起背封' : '查看背封';
+    cover.setAttribute('aria-expanded', String(open));
+    get<HTMLButtonElement>('.sleeve').inert = open;
+  }
+  cover?.addEventListener('click', () => showCover(!!print?.hidden), { signal });
+  let lockedUntil = 0;
+  function turnDisc(next: number) {
+    const now = performance.now();
+    if (now < lockedUntil || next < 0 || (versions.length > 1 && next === vi)) return;
+    showCover(false);
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    lockedUntil = now + (motion ? 1200 : 250);
+    if (motion && turn) {
+      hold = now + 1000;
+      gallery.classList.add('turning');
+      setTimeout(() => gallery.classList.remove('turning'), 1200);
+    }
+    if (versions.length === 1) {
+      showSide(!gallery.classList.contains('side-b'));
+      return;
+    }
     vi = next;
     url.searchParams.set('version', cur().id);
     history.replaceState(history.state, '', url);
-    if (gallery.classList.contains('open-disc')) hold = performance.now() + 850;
     load();
+  }
+  load();
+  turn?.addEventListener('click', () => turnDisc((vi + 1) % versions.length), { signal });
+  versionButtons.forEach(b => b.addEventListener('click', () => {
+    turnDisc(versions.findIndex(v => v.id === b.dataset.version));
   }, { signal }));
   format?.addEventListener('click', () => {
     quality = quality === 'mp3' ? 'wav' : 'mp3';

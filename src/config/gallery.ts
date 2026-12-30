@@ -34,6 +34,7 @@ export interface WorkDef {
   titleArt?: string;
   /** 唱片侧标编号；缺省不显示 */
   sideCode?: string;
+  reverse?: 'road' | 'coast' | 'sand';
   lyricFile: string;
   originalFile: string;
   /** 关联影像（visual id），用于 MV 互链 */
@@ -62,7 +63,7 @@ export const works: WorkDef[] = [
     label: asset(base + '/gallery/rock-label.webp'),
     label2: asset(base + '/gallery/folk-label.webp'),
     titleArt: asset(base + '/gallery/feng-title.png'),
-    sideCode: 'RY-001',
+    sideCode: 'RY-001', reverse: 'road',
     lyricFile: 'rock',
     originalFile: 'feng',
     mvFilm: 'feng',
@@ -89,7 +90,7 @@ export const works: WorkDef[] = [
     ],
   },
   {
-    slug: 'thank-you',
+    slug: 'thank-you', sideCode: 'RY-003', reverse: 'sand',
     banner: mediaUrl('/images/works/thank-you/NO03-banner.webp'),
     title: '谢谢你的爱 谢谢你的No',
     music: 'MP3 · WAV',
@@ -119,7 +120,7 @@ export const works: WorkDef[] = [
     ],
   },
   {
-    slug: 'tides',
+    slug: 'tides', sideCode: 'RY-002', reverse: 'coast',
     banner: mediaUrl('/images/works/tides/TIDE-banner.webp'),
     filmLabel: '观看影像',
     title: '潮汐',
