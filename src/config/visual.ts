@@ -21,14 +21,28 @@ export interface Visual {
   batch?:string;
   /** 作品来源（内部记录，不展示）。 */
   provenance?:string;
+  /** 详情播放器下并排展示的方图（可选，按定稿顺序）。 */
+  gallery?: readonly { src:string; alt:string }[];
+  /** 是否把缩略图作为播放器起播前海报（可选，默认不设置，保持原片原样）。 */
+  poster?:boolean;
 }
 const preview = (key:string) => asset('/gallery/visual/'+key+'-preview.webp');
 const valley = (key:string) => asset(mediaUrl('/images/themes/cloud-valley/'+key+'.webp'));
 const guangyin = (key:string) => asset(mediaUrl('/images/guangyin/20261228/'+key+'.webp'));
+const gy30 = (key:string) => asset(mediaUrl('/images/guangyin/20261230/'+key+'.webp'));
 
 // `date` 是作品页显示的日期；`publishedAt` 才是排序用的实际上线时间。
 // 历史光印作品的上线时间未单独登记，因此按本数组中既有顺序保持稳定。
 const listedVisuals: Visual[] = [
+  {id:'tides',title:'潮汐 · Tides',type:'video',date:'2026-12-30',edition:'MV',
+    thumbnail:mediaUrl('/images/works/tides/tides-1.webp'),source:mediaUrl('/video/works/tides/tides-web-v1.mp4'),
+    width:1080,height:1080,publishedAt:'2026-12-30',batch:'20261230',batchOrder:1,poster:true,
+    gallery:[
+      {src:mediaUrl('/images/works/tides/tides-1.webp'),alt:'蓝紫水球浮在海面，环绕透明水流'},
+      {src:mediaUrl('/images/works/tides/tides-2.webp'),alt:'红日与蓝黑几何拼贴的海岸'},
+      {src:mediaUrl('/images/works/tides/tides-3.webp'),alt:'月下海岸与翻涌的浪'},
+    ],
+    provenance:'素材批次 20261230；原始文件：潮汐定版.mp4、潮汐配图 1/2/3.png；网站所有者提供'},
   {id:'feng',title:'风还是那阵风 · 摇滚版 MV',type:'video',date:'2026-12-26',
     titleArt:asset('/gallery/feng-title.png'),edition:'摇滚版 MV',thumbnail:preview('sunset'),source:mv,width:1254,height:705,featured:true,music:'feng'},
   {id:'cloud-valley',title:'云谷远眺',type:'image',date:'2026-12-22',series:'云谷巨构',author:'ROCKYOU',
@@ -62,6 +76,27 @@ const listedVisuals: Visual[] = [
     thumbnail:guangyin('simon-the-mascot-thumb'),source:guangyin('simon-the-mascot'),width:1920,height:1920,
     publishedAt:'2026-12-28',batch:'20261228',batchOrder:3,
     provenance:'素材批次 20261228；原始文件：Simon Stålenhag-The Mascot.jpg；网站所有者提供；著作权归作者所有'},
+  {id:'brutal-castle-1',title:'Brutal Castle 1',type:'image',date:'2026-12-30',
+    author:'Raphael Lacoste',authorCountry:'法国',authorUrl:'https://raphael-lacoste.com/projects/OGGgzw',
+    thumbnail:gy30('brutal-castle-1-thumb'),source:gy30('brutal-castle-1'),width:1920,height:1343,
+    publishedAt:'2026-12-30',batch:'20261230',batchOrder:3,
+    provenance:'素材批次 20261230；原始文件：Brutal Castle 1.jpg；著作权归作者所有'},
+  {id:'if-zelda-movie-2',title:'If Zelda was a Movie Part II',type:'image',date:'2026-12-30',
+    author:'Raphael Lacoste',authorCountry:'法国',authorUrl:'https://raphael-lacoste.com/projects/Ev9v4v',
+    thumbnail:gy30('if-zelda-movie-2-thumb'),source:gy30('if-zelda-movie-2'),width:1920,height:1254,
+    publishedAt:'2026-12-30',batch:'20261230',batchOrder:4,
+    provenance:'素材批次 20261230；原始文件：If Zelda was a Movie Part II .jpg；著作权归作者所有'},
+  {id:'route66-100-years',title:'Route66 100 Years 100 Stories',type:'image',date:'2026-12-30',
+    author:'Expedia',authorUrl:'https://www.expedia.com/route66/',
+    thumbnail:gy30('route66-thumb'),source:gy30('route66'),width:1882,height:936,
+    publishedAt:'2026-12-30',batch:'20261230',batchOrder:5,
+    provenance:'素材批次 20261230；原始文件：route66.png；来源 Expedia，著作权归作者所有'},
+  {id:'joshpuckett-lil-somethin',title:'Just a lil somethin 🖌️',type:'video',date:'2026-12-30',
+    author:'@joshpuckett',authorUrl:'https://x.com/joshpuckett/status/2135741707866218726',
+    thumbnail:mediaUrl('/images/works/joshpuckett/joshpuckett-lil-somethin-thumb.webp'),
+    source:mediaUrl('/video/works/joshpuckett/joshpuckett-just-a-lil-somethin.mp4'),
+    width:1080,height:1080,publishedAt:'2026-12-30',batch:'20261230',batchOrder:2,
+    provenance:'素材批次 20261230；原始文件：joshpuckett-just-a-lil-somethin.mp4；署名 @joshpuckett，来源 X'},
 ];
 
 function validateVisuals(items: readonly Visual[]) {

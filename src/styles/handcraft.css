@@ -114,6 +114,11 @@
 .handcraft .paper small { color: #f8d29c; }
 .handcraft small { color: #92552d; }
 .handcraft .hc-footer { margin-top: 5%; font-size: 13px; }
+.handcraft .hc-intro-title { margin:.6em 0 .3em; }
+.handcraft .hc-instructions { padding:15px 0; border-bottom:1px solid #ccc3af; }
+.handcraft .hc-instructions h2 { font-size:28px; margin:.4em 0; }
+.handcraft .hc-statements { margin:24px 0; }
+.handcraft .hc-statements p { margin:6px 0; }
 .handcraft figure { margin: 30px 0; }
 .handcraft figure img {
   cursor: zoom-in;

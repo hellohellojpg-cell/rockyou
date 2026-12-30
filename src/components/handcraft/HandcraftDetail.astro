@@ -22,21 +22,32 @@ const downloadName = release?.downloadUrl.split('/').pop() ?? '';
     </div>
     <h1>{work.title}</h1>
     <b>{work.subtitle}</b>
-    <p>{work.summary}</p>
+    {work.introTitle && <h2 class="hc-intro-title">{work.introTitle}</h2>}
+    {work.summary.split(/\n{2,}/).filter(Boolean).map((para) => <p>{para}</p>)}
 
-    {work.screenshots.map((shot) => (
-      <figure>
-        <button type="button" data-handcraft-zoom>
-          <img src={shot.src} alt={shot.alt} />
-        </button>
-        <figcaption>{shot.caption}　·　点击放大</figcaption>
-      </figure>
-    ))}
+    {work.screenshots.length > 0 && (
+      <div class="hc-screenshots">
+        {work.screenshots.map((shot) => (
+          <figure>
+            <button type="button" data-handcraft-zoom>
+              <img src={shot.src} alt={shot.alt} />
+            </button>
+            <figcaption>{shot.caption}　·　点击放大</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
 
     <details open>
       <summary>操作说明</summary>
-      {work.instructions.split('\n').map((line) => <p>{line}</p>)}
+      {work.instructions.split('\n').filter(Boolean).map((line) => <p>{line}</p>)}
     </details>
+
+    {work.statements && work.statements.length > 0 && (
+      <aside class="hc-statements">
+        {work.statements.map((line) => <p>{line}</p>)}
+      </aside>
+    )}
 
     <aside id="handcraft-release" data-handcraft-release>
       <small>下载与版本</small>

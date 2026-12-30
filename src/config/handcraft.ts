@@ -86,9 +86,13 @@ export interface HandcraftWork {
   /** 首次上线日期 YYYY-MM-DD。包内无记载时填 null，不推测。 */
   firstOnline?: string | null;
   cover: HandcraftCover;
-  /** 定稿截图顺序；页面按原数组顺序渲染，不追加、不替换 */
+  /** 定稿截图顺序；页面按原数组顺序渲染，不追加、不替换。 */
   screenshots: readonly HandcraftScreenshot[];
   instructions: string;
+  /** 详情页「写在前面」小标题（可选）。 */
+  introTitle?: string;
+  /** 本机记录、无查询核验、独立工具等保留声明（可选，不展示内部文件名）。 */
+  statements?: readonly string[];
   /** null = 未核实发行信息（仅预览，不能生成下载链接） */
   release: HandcraftRelease | null;
 }
@@ -240,6 +244,60 @@ export const handcraftWorks: readonly HandcraftWork[] = [
         '从 v0.8 升级时，请另行解压新包，保留旧包和备份。使用旧备份回退时，按 M 选择相应备份文件夹中的 restore.json。',
       ],
       source: ['非官方简体中文补丁 · Made by ROCKYOU。补丁不含游戏本体，详见包内《使用与升级说明》和版权声明。'],
+    },
+  },
+  {
+    slug: 'cert-pages',
+    number: '03',
+    category: 'experiments',
+    title: '证书拾页',
+    subtitle: '认证网页表格记录工具',
+    excerpt: '一页一页复制，存进同一份 Excel。',
+    summary: '工作中有时会要求提供电子产品的 CCC 证书详细信息。一两款还好，碰上好几页结果，光是来回翻页找型号，就得花上不少时间。\n\nCCC证书目前可以到国家认监委或中国质量认证中心的网站上查。可选的查询条件不多，有时搜出来的范围又太宽。要是能把结果放进一张 Excel 表里，按型号查找、按厂家分类，不就方便多了？\n\n于是就做了「证书拾页」。每次复制一整页，点一下就能存进同一张表。希望也能帮到有同样需要的朋友。',
+    actionLabel: '看看怎么用　↗',
+    firstOnline: '2026-12-30',
+    introTitle: '写在前面',
+    cover: {
+      kind: 'image',
+      src: img('/images/handcraft/cert-pages/cert-pages-app.webp'),
+      alt: '证书拾页软件运行界面',
+    },
+    screenshots: [
+      {
+        src: img('/images/handcraft/cert-pages/cert-pages-query.webp'),
+        alt: 'CQC 查询页面列出的证书结果',
+        caption: '复制查询结果',
+      },
+      {
+        src: img('/images/handcraft/cert-pages/cert-pages-app.webp'),
+        alt: '证书拾页软件运行界面',
+        caption: '逐页保存',
+      },
+      {
+        src: img('/images/handcraft/cert-pages/cert-pages-table.webp'),
+        alt: '保存后的 Excel 表格',
+        caption: '在 Excel 中查找与分类',
+      },
+    ],
+    instructions:
+      '1. 完整解压后，双击 Start.cmd。\n2. 点「新建批次并命名」，选好保存位置，输入一个新文件名。首次保存时会自动创建 Excel 文件。\n3. 在查询网页上把每页显示条数调到最大。选中整页结果表，按 Ctrl+C，回到软件点一次「读取剪贴板并保存本页」。确认累计行数增加后，再翻页重复。\n4. 全部保存后，点「打开保存目录」即可找到表格。退出软件或切换批次后，不能再向原表追加。\n每页只保存一次，第二页起只复制数据行。保存期间请关闭目标 Excel 文件。',
+    statements: [
+      '软件只在本机记录复制的网页表格文字，长编号和前导零按文本保留。',
+      '不自动查询或核验证书，证书信息以官方查询结果为准。',
+      '独立工具，与认证机构无隶属关系。',
+    ],
+    release: {
+      version: '0.9.0',
+      compatibility: 'Windows x64 · 试用版 0.9.0',
+      sizeBytes: 22060452,
+      sha256: 'ceaa1b2a79fa577e46ea0f698e6772862f8fee6a00e9c9096b924c368298eed8',
+      downloadUrl: 'https://media.rockyou.cn/downloads/handcraft/cert-pages/ROCKYOU-CertPages-0.9.0-win64.zip',
+      notes: [
+        '自定义批次名，每页自动保存，所有单元格按文本写入。',
+      ],
+      source: [
+        '来源：包内使用说明；ROCKYOU 独立工具，与认证机构无隶属关系。',
+      ],
     },
   },
 ];
