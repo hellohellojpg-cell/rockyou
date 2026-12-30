@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
-import { works, sections, tracks } from '../../../config/gallery';
+import { works, sections } from '../../../config/gallery';
 import { asset } from '../../../lib/build';
 import '../../../styles/gallery.css';
 
@@ -11,6 +11,12 @@ export function getStaticPaths() {
 const scene = Astro.params.scene as WelcomeEdition;
 const root = '/music-cinema/'+scene+'/';
 const first = works[0];
+const firstVersion = first.versions[0];
+const config = {
+  slug: first.slug, title: first.title,
+  versions: [{id:firstVersion.id, name:firstVersion.name, mp3:firstVersion.mp3, wav:firstVersion.wav, duration:firstVersion.duration, wave:firstVersion.wave}],
+};
+const listenLabel = firstVersion.name ? '试听'+firstVersion.name : '试听';
 ---
 <SiteLayout welcomeScene={scene} reading title="音乐 · ROCKYOU">
   <main class="gallery">
@@ -20,7 +26,7 @@ const first = works[0];
         <p>音乐　／　01</p>
         <h1><a href={root+'music/'+first.slug+'/'}>{first.title}</a></h1>
         <div class="actions">
-          <button class="amber-key" data-listen aria-pressed="false"><span>▶</span>试听摇滚版</button>
+          <button class="amber-key" data-listen aria-pressed="false"><span>▶</span>{listenLabel}</button>
           <a href={root+'music/'+first.slug+'/'}>私人唱片室 →</a>
         </div>
       </div>
@@ -37,7 +43,7 @@ const first = works[0];
       </div>
     </section>
     <audio data-work preload="none"></audio>
-    <div data-tracks={JSON.stringify(tracks)} role="status"></div>
+    <div data-work-config={JSON.stringify(config)} role="status"></div>
   </main>
 </SiteLayout>
 <script>

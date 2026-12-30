@@ -126,6 +126,7 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .notes figure img+img { opacity:0; object-position:center 79% }
 .folk .notes figure img+img { opacity:1 }
 .notes p+p { margin-top:1em }
+.notes p.strong { font-weight:700 }
 .notes .brand-mark { display:block; margin:5.7em auto 0 0 }
 @media(prefers-reduced-motion:no-preference) {
   .notes figure img { transition:opacity .5s }

@@ -34,7 +34,7 @@ const gy30 = (key:string) => asset(mediaUrl('/images/guangyin/20261230/'+key+'.w
 // `date` 是作品页显示的日期；`publishedAt` 才是排序用的实际上线时间。
 // 历史光印作品的上线时间未单独登记，因此按本数组中既有顺序保持稳定。
 const listedVisuals: Visual[] = [
-  {id:'tides',title:'潮汐 · Tides',type:'video',date:'2026-12-30',edition:'MV',
+  {id:'tides',title:'潮汐 · Tides',type:'video',date:'2026-12-30',edition:'MV',music:'tides',
     thumbnail:mediaUrl('/images/works/tides/tides-1.webp'),source:mediaUrl('/video/works/tides/tides-web-v1.mp4'),
     width:1080,height:1080,publishedAt:'2026-12-30',batch:'20261230',batchOrder:1,poster:true,
     gallery:[
@@ -43,6 +43,10 @@ const listedVisuals: Visual[] = [
       {src:mediaUrl('/images/works/tides/tides-3.webp'),alt:'月下海岸与翻涌的浪'},
     ],
     provenance:'素材批次 20261230；原始文件：潮汐定版.mp4、潮汐配图 1/2/3.png；网站所有者提供'},
+  {id:'thank-you',title:'谢谢你的爱 谢谢你的No',type:'video',date:'2026-12-30',edition:'影像',music:'thank-you',
+    thumbnail:mediaUrl('/images/works/thank-you/thumb.webp'),source:mediaUrl('/video/works/thank-you/thank-you.mp4'),
+    width:1080,height:1086,publishedAt:'2026-12-30',batch:'20261230',batchOrder:6,poster:true,
+    provenance:'素材批次 20261230；原始文件：谢谢你的爱 谢谢你的no.mp4；网站所有者提供'},
   {id:'feng',title:'风还是那阵风 · 摇滚版 MV',type:'video',date:'2026-12-26',
     titleArt:asset('/gallery/feng-title.png'),edition:'摇滚版 MV',thumbnail:preview('sunset'),source:mv,width:1254,height:705,featured:true,music:'feng'},
   {id:'cloud-valley',title:'云谷远眺',type:'image',date:'2026-12-22',series:'云谷巨构',author:'ROCKYOU',
