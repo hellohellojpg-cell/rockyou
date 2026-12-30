@@ -223,3 +223,4 @@ html:has(.gallery) .shell { width:100% }
   .back-print:not([hidden]) { animation:turn-print .45s ease-out }
   @keyframes turn-print { from { transform:perspective(900px) rotateY(-85deg) } }
 }
+[data-art="sand"] .face:first-child .vinyl:after { inset:47.8% }

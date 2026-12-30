@@ -54,7 +54,7 @@ const workConfig = work ? {
       {section.id==='music' && <div class="record" data-work-config={JSON.stringify(workConfig)}>
         <div class="album">
           <small>ROCKYOU　 /　 PRIVATE LISTENING ROOM</small>
-          <div class="album-stage">
+          <div class="album-stage" data-art={work.reverse}>
           <button class="sleeve" data-toggle aria-label="播放">
             <span class="disc"><span class="flip">
               {work.label2
