@@ -95,22 +95,29 @@ export function initBgm() {
       .querySelectorAll<HTMLElement>('[data-id]')
       .forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === id)));
   }
+  function cancelFade() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
   function stop() {
     token++;
     pending = false;
     clearTimeout(timeout);
-    cancelAnimationFrame(frame);
+    cancelFade();
     audio.pause();
   }
   function fade(to: number, ms: number, done?: () => void) {
-    cancelAnimationFrame(frame);
+    cancelFade();
     const from = audio.volume,
       begin = performance.now();
     function tick(now: number) {
       const fraction = Math.max(0, Math.min(1, (now - begin) / ms));
       audio.volume = from + (to - from) * fraction;
       if (fraction < 1) frame = requestAnimationFrame(tick);
-      else done?.();
+      else {
+        frame = 0;
+        done?.();
+      }
     }
     frame = requestAnimationFrame(tick);
   }
@@ -167,7 +174,9 @@ export function initBgm() {
     const request = token;
     pending = true;
     audio.muted = muted;
-    audio.volume = Math.min(volume, 0.01);
+    // Background tabs throttle requestAnimationFrame, so a fade-in would stall at 1%.
+    // Hidden playback starts at the user's volume directly; foreground keeps its fade-in.
+    audio.volume = document.hidden ? volume : Math.min(volume, 0.01);
     if (loaded !== id || audio.error) {
       loaded = id;
       audio.src = tracks[ids.indexOf(id)].src;
@@ -185,7 +194,11 @@ export function initBgm() {
       started(q, id, backwards);
       backwards = false;
       failures.clear();
-      fade(volume, 1600);
+      // play() resolves asynchronously: the tab may have been hidden since it started.
+      if (document.hidden) {
+        cancelFade();
+        audio.volume = volume;
+      } else fade(volume, 1600);
     } catch (error) {
       if (request !== token) return;
       if ((error as Error).name === 'NotAllowedError') {
@@ -287,7 +300,7 @@ export function initBgm() {
   slider.oninput = () => {
     volume = Number(slider.value);
     if (!held) {
-      cancelAnimationFrame(frame);
+      cancelFade();
       audio.volume = volume;
     }
     save();
@@ -322,6 +335,11 @@ export function initBgm() {
     if (document.hidden) {
       save();
       if (held) stop();
+      else {
+        // Cancel an unfinished foreground fade-in and restore the configured volume.
+        cancelFade();
+        audio.volume = volume;
+      }
     }
   });
   audio.volume = volume;
