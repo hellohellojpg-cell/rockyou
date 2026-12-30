@@ -157,3 +157,16 @@ html:has(.gallery) .shell { width:100% }
 .actions .amber-key.amber-key { padding:0 1.05em 0 .4em; gap:.55em; }
 .actions .amber-key.amber-key > span { width:1.9em; border:0; background:transparent; }
 .actions .amber-key.amber-key:hover > span { background:transparent; }
+
+@font-face { font-family:GalleryNote; src:url('/fonts/gallery-note.ttf') format('truetype'); font-display:swap }
+.deck .title-line { display:block; white-space:nowrap; font-size:min(9vw,48px); line-height:1.28 }
+.notes figure:has(img:only-child) { aspect-ratio:auto }
+.notes figure img:only-child { display:block; position:static; height:auto }
+.notes .note-copy p:last-child {
+  margin-top:1.8em; font:400 clamp(21px,5.6vw,34px)/1.65 GalleryNote,KaiTi,sans-serif;
+  font-synthesis:none; text-wrap:balance;
+}
+.mv-banner.art-banner {
+  background:linear-gradient(90deg,transparent,#17202942,transparent),var(--poster) center/cover;
+  text-shadow:0 1px 5px #181211; height:auto; aspect-ratio:5.3; min-height:84px;
+}

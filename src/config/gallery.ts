@@ -27,6 +27,7 @@ export interface WorkDef {
   music: string;
   /** MV 横幅文案；缺省不显示横幅 */
   filmLabel?: string;
+  banner?: string;
   cover: string;
   label: string;
   label2?: string;
@@ -89,6 +90,7 @@ export const works: WorkDef[] = [
   },
   {
     slug: 'thank-you',
+    banner: mediaUrl('/images/works/thank-you/NO03-banner.webp'),
     title: '谢谢你的爱 谢谢你的No',
     music: 'MP3 · WAV',
     filmLabel: '观看影像',
@@ -107,6 +109,8 @@ export const works: WorkDef[] = [
     versions: [
       {
         id: 'main', name: '', lyricFile: 'thank-you',
+        noteImage: mediaUrl('/images/works/thank-you/NO03-note-hat.webp'),
+        noteAlt: '云上露天影院的红椅上留着黑帽',
         mp3: mediaUrl('/audio/works/thank-you/thank-you.mp3'),
         wav: mediaUrl('/audio/works/thank-you/thank-you.wav'),
         duration: 66.0,
@@ -116,6 +120,8 @@ export const works: WorkDef[] = [
   },
   {
     slug: 'tides',
+    banner: mediaUrl('/images/works/tides/TIDE-banner.webp'),
+    filmLabel: '观看影像',
     title: '潮汐',
     music: 'MP3 · WAV',
     cover: mediaUrl('/images/works/tides/tides-1.webp'),
@@ -133,6 +139,8 @@ export const works: WorkDef[] = [
     versions: [
       {
         id: 'main', name: '', lyricFile: 'tides',
+        noteImage: mediaUrl('/images/works/tides/TIDE-note-v2.webp'),
+        noteAlt: '戴黑帽的短发人物',
         mp3: mediaUrl('/audio/works/tides/tides.mp3'),
         wav: mediaUrl('/audio/works/tides/tides.wav'),
         duration: 210.0,

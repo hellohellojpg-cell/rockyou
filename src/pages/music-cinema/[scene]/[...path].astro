@@ -65,7 +65,9 @@ const workConfig = work ? {
           {work.sideCode && <small data-side>{work.sideCode}　 /　 SIDE A</small>}
         </div>
         <div class="deck">
-          <h1>{work.titleArt ? <img src={work.titleArt} alt={work.title} /> : work.title}</h1>
+          <h1 aria-label={work.title}>{work.slug==='thank-you'
+            ? work.title.split(' ').map(line=><span class="title-line">{line}</span>)
+            : work.titleArt ? <img src={work.titleArt} alt={work.title} /> : work.title}</h1>
           <small>Ｒ Ｏ Ｃ Ｋ Ｙ Ｏ Ｕ</small>
           {work.versions.length > 1 && <div class="versions">
             {work.versions.map(v=><button class="amber-key" data-version={v.id}>{v.name}</button>)}
@@ -104,7 +106,7 @@ const workConfig = work ? {
           </details>
         </div>
       </div>}
-      {work.mvFilm && <a class="mv-banner" style={{'--poster':'url('+asset(works.find(w=>w.slug===work.mvFilm)?.cover ?? '')+')'}} href={root+'film/'+work.mvFilm+'/'}>
+      {work.mvFilm && <a class:list={['mv-banner', {'art-banner':work.banner}]} style={{'--poster':'url('+asset(work.banner ?? work.cover)+')'}} href={root+'film/'+work.mvFilm+'/'}>
         <span>▶</span>{work.filmLabel ?? '观看 MV'}
       </a>}
       {section.id==='music' && <section class="notes">
@@ -114,7 +116,7 @@ const workConfig = work ? {
         </figure>}
         {work.versions.some(v=>v.noteHtml)
           ? <div data-note-html set:html={work.versions.find(v=>v.noteHtml)!.noteHtml!} />
-          : <div>
+          : <div class="note-copy">
               {work.noteParagraphs?.map(p=><p class:list={{strong:p.strong}}>{p.text}</p>)}
             </div>}
         <BrandMark variant="signature" />
