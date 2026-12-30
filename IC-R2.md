@@ -1,0 +1,3 @@
+# Ic R2 一次设置
+仅在 machine-id 为 Ic 时执行。只配置 rockyou-media，不改 DNS、MCP、源码或全局 Agent 规则。先看本机是否已有同名凭据和可用 rclone，若已有则先验，不主动覆盖。把本分支根目录三个 ps1 放入本机 D:\Rockyou网站\DSH\r2-auth，已有文件先比对，保留旧版。使用本机已有 rclone（PATH 或 bin/rclone.exe）。同一 Windows 用户运行 pwsh -NoProfile -File .\Set-R2Credential.ps1，由用户在本机窗口输入 Ic 单桶对象读写凭据，禁止向聊天发送。无原密钥时单独创建 Ic 读写对象令牌，仅 rockyou-media，不动 Rock。
+用 Invoke-R2.ps1 lsd rockyoumedia:rockyou-media 验读。用唯一临时无敏感测试文件在该桶写入、读回比对，仅清理自己新建的测试对象。复核另一同用户 Agent 能调用该入口。只回报结果和路径。此入口供同用户进程共享，隔离账户和沙盒不保证可读；依赖 AWS 环境变量的上传脚本需用独立进程临时映射或直接调用本包装器，勿全局明文保存。
