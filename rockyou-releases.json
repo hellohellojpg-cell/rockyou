@@ -124,5 +124,12 @@
     "candidate": "daf755293ddde569318bfe1577da9f558a2fc134",
     "registeredAt": "2026-12-31T16:27:52.967+08:00",
     "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "daf755293ddde569318bfe1577da9f558a2fc134",
+    "commit": "b5383eadc53a994cd8d7b400c40323f4c50eddda",
+    "candidate": "b5383eadc53a994cd8d7b400c40323f4c50eddda",
+    "registeredAt": "2026-12-31T23:03:43.518+08:00",
+    "approvedEntries": 0
   }
 ]
