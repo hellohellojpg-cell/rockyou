@@ -104,7 +104,7 @@
 
 ## 8. Rock 端下次开机同步说明
 
-完整脱敏说明在 GitHub 分支 **`handoff/WFL-0006-Ic-20261231`** 的 `handoff/WFL-0006-Ic-20261231.md`（commit `a3fb5e8091d980656cc8a38e52c296e2d3120ece`；未合入 main），同时保存在 Ic 本地 `D:\Rockyou网站\00_协同报告\WFL-0006_Rock下次开机同步说明.md`。要点：
+完整脱敏说明在 GitHub 分支 **`handoff/WFL-0006-Ic-20261231`** 的 `handoff/WFL-0006-Ic-20261231.md`（同分支另附本报告副本；未合入 main），同时保存在 Ic 本地 `D:\Rockyou网站\00_协同报告\WFL-0006_Rock下次开机同步说明.md`。要点：
 
 1. 判机：`D:\dsh-data\machine-id` 必须为 `Rock`。
 2. 在 Rock 自己的正式克隆 `git fetch origin`，核对 `origin/main` 已含/超过 `b5383ea…`；本地 main 干净时 `git merge --ff-only origin/main`，分叉即停；保留既有本地修改和历史。
@@ -127,6 +127,6 @@
 
 - 报告：`D:\Rockyou网站\00_协同报告\WFL-0006_Ic_正式发布报告_Ro.md`
 - 证据目录：`D:\Rockyou网站\00_协同报告\WFL-0006_Ic_正式发布证据\`（npm-ci.log、check-handcraft.log、test-bgm.log、grade-test.log、updates-test.log、build-candidate.log、smoke-candidate.log、dist-compare.log、rollback-*.log、smoke-rollback.log、live-verify.log、grade.log、prepare.log、check.log、push.log、pages-run.json、pr-after.json、local-main-ff.log、record-attempt1.log、record.log、sync-verify.log、handoff-*.log、grade-ledger-final-entry.json、post-release-npm-ci.log、post-release-grade-test.log、post-release-formal-build.log、final-state.txt 等）
-- 远端 handoff：`origin/handoff/WFL-0006-Ic-20261231`（commit a3fb5e80…，未合入 main）
+- 远端 handoff：`origin/handoff/WFL-0006-Ic-20261231`（含 handoff 说明与完整报告副本，未合入 main；当前 HEAD 以远端为准）
 - 私有状态：`D:\Rockyou网站\DSH\rockyou-release-state\state.json`（boundary b5383ea，releases 17）、`grade-ledger.jsonl`（2 条）、`state.json.1798723621541.bak`
 - 本地私有绑定：`git config --local rockyou.updateState = D:\Rockyou网站\DSH\rockyou-release-state`（仅 Ic 本地，不提交）
