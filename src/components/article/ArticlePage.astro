@@ -21,8 +21,8 @@ const media = entry.data.themeImageMapping?.[articleTheme] ?? {};
 const cover = media.cover;
 const eventLabel = entry.data.eventLabel ?? '事件日期';
 const eventSubtitle = entry.data.eventSubtitle ?? 'EVENT DATE';
-// 朋友来稿配图随仓库同源发布，不依赖外部媒体站对象；自有文章沿用原媒体地址解析
-const resolveMedia = (src: string) => (entry.data.author ? base + src : mediaUrl(src));
+const ratio5x3 = entry.data.coverRatio === '5:3';
+const resolveMedia = (src: string) => mediaUrl(src);
 const mediaStyle = Object.entries(media)
   .map(([name, src]) => `--article-image-${name}: url("${resolveMedia(src)}")`)
   .join('; ');
@@ -33,7 +33,7 @@ const mediaStyle = Object.entries(media)
   title={entry.data.title + ' · ROCKYOU'}
 >
   <main class="article-page">
-    <article class="editorial-article">
+    <article class:list={['editorial-article', ratio5x3 && 'article-ratio-5x3']}>
       <header class="article-header">
         <div class="article-meta">
           <span class="article-category">{entry.data.category}</span>
@@ -56,8 +56,8 @@ const mediaStyle = Object.entries(media)
             <img
               src={resolveMedia(cover)}
               alt={entry.data.coverAlt ?? ''}
-              width="1600"
-              height="900"
+              width={ratio5x3 ? 1280 : 1600}
+              height={ratio5x3 ? 768 : 900}
               fetchpriority="high"
             />
           </figure>

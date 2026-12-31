@@ -17,6 +17,7 @@ const articles = defineCollection({
     publishedAt: isoDate,
     excerpt: z.string().optional(),
     coverAlt: z.string().optional(),
+    coverRatio: z.string().optional(),
     themeImageMapping: z.record(z.string(), z.record(z.string(), z.string())).optional(),
   }),
 });
