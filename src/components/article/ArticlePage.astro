@@ -21,8 +21,10 @@ const media = entry.data.themeImageMapping?.[articleTheme] ?? {};
 const cover = media.cover;
 const eventLabel = entry.data.eventLabel ?? '事件日期';
 const eventSubtitle = entry.data.eventSubtitle ?? 'EVENT DATE';
+// 朋友来稿配图随仓库同源发布，不依赖外部媒体站对象；自有文章沿用原媒体地址解析
+const resolveMedia = (src: string) => (entry.data.author ? base + src : mediaUrl(src));
 const mediaStyle = Object.entries(media)
-  .map(([name, src]) => `--article-image-${name}: url("${mediaUrl(src)}")`)
+  .map(([name, src]) => `--article-image-${name}: url("${resolveMedia(src)}")`)
   .join('; ');
 ---
 <SiteLayout
@@ -52,7 +54,7 @@ const mediaStyle = Object.entries(media)
         {cover && (
           <figure class="article-cover">
             <img
-              src={mediaUrl(cover)}
+              src={resolveMedia(cover)}
               alt={entry.data.coverAlt ?? ''}
               width="1600"
               height="900"
