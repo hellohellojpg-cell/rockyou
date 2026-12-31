@@ -14,6 +14,7 @@ type PlaylistItem = {
   slug: string;
   title: string;
   url: string;
+  version?: string;
   versions: Array<{ id: string; name: string }>;
 };
 type WorkConfig = {
@@ -91,9 +92,9 @@ function setup() {
   }
 
   const url = new URL(location.href);
-  let wi = Math.max(0, playlist.findIndex(item => item.slug === config.slug));
-  const memory = readVersions();
   const versionParam = url.searchParams.get('version');
+  let wi = Math.max(0, playlist.findIndex(item => item.slug === config.slug && (!versionParam || item.version === versionParam)));
+  const memory = readVersions();
   let vi = Math.max(0, versions.findIndex(v => v.id === versionParam));
   if (vi === 0 && versionParam === null && memory[config.slug])
     vi = Math.max(0, versions.findIndex(v => v.id === memory[config.slug]));
@@ -344,6 +345,8 @@ function setup() {
     }
     vi = next;
     rememberVersion(config.slug, cur().id);
+    const queueIndex = playlist.findIndex(p => p.slug === config.slug && p.version === cur().id);
+    if (queueIndex >= 0) wi = queueIndex;
     const nextUrl = new URL(location.href);
     nextUrl.searchParams.set('version', cur().id);
     history.replaceState(history.state, '', nextUrl);
@@ -481,7 +484,7 @@ function setup() {
       const doc = await workDoc(index);
       if (token !== navToken) return;
       const item = playlist[index];
-      const wanted = opts.versionId ?? readVersions()[item.slug] ?? item.versions[0]?.id;
+      const wanted = opts.versionId ?? item.version ?? readVersions()[item.slug] ?? item.versions[0]?.id;
       const targetVi = item.versions.findIndex(v => v.id === wanted);
       vi = Math.max(0, targetVi);
       rememberVersion(item.slug, item.versions[vi].id);
@@ -680,7 +683,10 @@ function setup() {
     window.addEventListener('popstate', e => {
       if (e.state !== null) return;
       const targetUrl = new URL(location.href);
-      const match = playlist.find(item => targetUrl.pathname === new URL(item.url, location.href).pathname);
+      const targetVersion = targetUrl.searchParams.get('version');
+      const match = playlist.find(item =>
+        targetUrl.pathname === new URL(item.url, location.href).pathname &&
+        (!targetVersion || item.version === targetVersion));
       if (!match) return;
       e.stopImmediatePropagation();
       flushDeferred();

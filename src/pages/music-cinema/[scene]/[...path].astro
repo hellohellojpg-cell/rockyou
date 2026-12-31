@@ -40,12 +40,13 @@ const workConfig = work ? {
     id:v.id, name:v.name, mp3:v.mp3, wav:v.wav, duration:v.duration, wave:v.wave,
     lyricFile:v.lyricFile, noteImage:v.noteImage, noteAlt:v.noteAlt, noteHtml:v.noteHtml,
   })),
-  playlist: works.map(w=>({
+  playlist: works.flatMap(w=>w.versions.map(v=>({
     slug: w.slug,
     title: w.title,
     url: root + 'music/' + w.slug + '/',
-    versions: w.versions.map(v=>({ id:v.id, name:v.name })),
-  })),
+    version: v.id,
+    versions: w.versions.map(x=>({ id:x.id, name:x.name })),
+  }))),
 } : null;
 ---
 <SiteLayout welcomeScene={scene} reading title={(work?.title ?? video?.title ?? section?.name ?? '音乐与光影')+' · ROCKYOU'}>
