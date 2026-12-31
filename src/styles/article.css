@@ -79,6 +79,18 @@
   overflow-wrap: anywhere;
 }
 
+.article-author {
+  margin: 10px 0 0;
+  color: var(--article-accent);
+  line-height: 1.4;
+}
+
+/* 复用全站现有英文手写体 .hand（Segoe Script），保持署名可选中 */
+.article-author .hand {
+  font-size: 1.45em;
+  letter-spacing: .02em;
+}
+
 .article-english-title {
   margin: 12px 0 24px;
   font-size: 14px;

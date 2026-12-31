@@ -40,6 +40,7 @@ const mediaStyle = Object.entries(media)
           </span>
         </div>
         <h1>{entry.data.title}</h1>
+        {entry.data.author && <p class="article-author"><span class="hand">{entry.data.author}</span></p>}
         {entry.data.subtitle && <p class="article-english-title">{entry.data.subtitle}</p>}
         {entry.data.eventDate && (
           <div class="article-event-date">

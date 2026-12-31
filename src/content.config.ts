@@ -8,6 +8,7 @@ const articles = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/articles' }),
   schema: z.object({
     title: z.string(),
+    author: z.string().optional(),
     subtitle: z.string().optional(),
     category: z.string(),
     eventDate: isoDate.optional(),

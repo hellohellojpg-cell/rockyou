@@ -37,6 +37,7 @@ const entries = (await getCollection('articles')).sort((a, b) =>
               <span class="reading-category">{entry.data.category}</span>
             </p>
             <h2><a href={base + articleDetailPath(scene, entry.id)}>{entry.data.title}</a></h2>
+            {entry.data.author && <p class="article-author"><span class="hand">{entry.data.author}</span></p>}
             {entry.data.excerpt && <p class="article-list-summary">{entry.data.excerpt}</p>}
             <a class="reading-link" href={base + articleDetailPath(scene, entry.id)}>阅读全文 <span aria-hidden="true">→</span></a>
           </li>
