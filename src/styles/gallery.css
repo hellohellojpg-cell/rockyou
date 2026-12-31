@@ -105,7 +105,7 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .tools input { min-width:30px; width:20%; flex:1; accent-color:#254937; cursor:pointer }
 .tools button { padding:0; height:40px; min-width:36px; display:grid; place-items:center }
 .tools svg { width:21px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
-.tools svg[hidden] { display:none }
+.tools svg[hidden],[data-loop-icon][hidden] { display:none }
 .tools [data-loop],.tools [data-format] { min-width:41px }
 .tools [data-format] { width:62px; font:bold 14px Georgia }
 [data-feedback] { min-height:28px }

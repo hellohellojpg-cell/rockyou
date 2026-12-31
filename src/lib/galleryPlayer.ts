@@ -252,11 +252,11 @@ function setup() {
     if (!loop) return;
     const info = MODE_INFO[mode];
     loop.dataset.mode = mode;
-    loop.setAttribute('aria-label', `${info.label}，点击切换为${info.next}（L）`);
+    loop.setAttribute('aria-label', `播放模式：${info.label}，点击切换为${info.next}（L）`);
     loop.title = `${info.label}，点击切换为${info.next}（L）`;
     loop.setAttribute('aria-pressed', info.pressed);
     loop.querySelectorAll<SVGElement>('[data-loop-icon]').forEach(icon => {
-      icon.hidden = icon.dataset.loopIcon !== info.icon;
+      icon.toggleAttribute('hidden', icon.dataset.loopIcon !== info.icon);
     });
   }
   function showSide(back: boolean) {
@@ -350,8 +350,8 @@ function setup() {
     load();
   }
 
-  function isReadingNotes() {
-    if (document.hidden) return false;
+  let readingBeforeHide = false;
+  function measureReadingNotes() {
     const notes = document.querySelector<HTMLElement>('.collection .notes');
     if (!notes) return false;
     const selection = document.getSelection();
@@ -360,11 +360,18 @@ function setup() {
     const rect = notes.getBoundingClientRect();
     return rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.25;
   }
+  function isReadingNotes() {
+    // Hidden tabs must keep the reading state captured before hiding.
+    if (document.hidden) return readingBeforeHide;
+    readingBeforeHide = measureReadingNotes();
+    return readingBeforeHide;
+  }
   function updateToast() {
     if (!toast) return;
     toast.hidden = !deferredDoc;
     if (deferredDoc) {
       const item = playlist[wi];
+      toast.textContent = `正在播放《${item.title}》 · 查看当前作品`;
       toast.title = `当前播放：${item.title}`;
       toast.setAttribute('aria-label', `正在播放《${item.title}》，点击同步至播放区`);
     }
@@ -380,6 +387,7 @@ function setup() {
     const doc = deferredDoc;
     deferredDoc = null;
     applyNotes(doc);
+    readingBeforeHide = measureReadingNotes();
     loadNoteVisuals();
     updateToast();
   }
@@ -410,8 +418,11 @@ function setup() {
     const versionNav = gallery.querySelector<HTMLElement>('.deck .versions');
     const nextVersionNav = doc.querySelector<HTMLElement>('.deck .versions');
     if (nextVersionNav) {
-      if (versionNav) versionNav.replaceWith(document.importNode(nextVersionNav, true));
-      else heading?.after(document.importNode(nextVersionNav, true));
+      const imported = document.importNode(nextVersionNav, true);
+      if (versionNav) versionNav.replaceWith(imported);
+      // Insert next to a live node: the old heading has just been detached.
+      else (gallery.querySelector<HTMLElement>('.deck h1 + small')
+        ?? gallery.querySelector<HTMLElement>('.deck h1'))?.after(imported);
     } else versionNav?.remove();
     const lyrics = gallery.querySelector<HTMLElement>('details.lyrics');
     const nextLyrics = doc.querySelector<HTMLElement>('details.lyrics');
@@ -484,7 +495,7 @@ function setup() {
         else history.replaceState(null, '', nextUrl);
       }
       wi = index;
-      applyWorkDoc(doc, item, !!(opts.auto && isReadingNotes()));
+      applyWorkDoc(doc, item, !!(opts.auto && (deferredDoc || isReadingNotes())));
       load(false, { shouldPlay });
     } catch {
       if (token !== navToken) return;
@@ -689,10 +700,21 @@ function setup() {
     if (document.hidden) return;
     progress();
     sync();
-    if (!isReadingNotes() && deferredDoc) flushDeferred();
+    // Keep notes deferred after returning from a hidden tab; the toast now names
+    // the actual current work and syncs notes + player when clicked.
+    if (deferredDoc && !readingBeforeHide && !measureReadingNotes()) flushDeferred();
     else updateToast();
   }
-  document.addEventListener('visibilitychange', recoverVisible, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      readingBeforeHide = measureReadingNotes() || readingBeforeHide;
+      return;
+    }
+    recoverVisible();
+  }, { signal });
+  window.addEventListener('scroll', () => {
+    if (!document.hidden && !deferredDoc) readingBeforeHide = measureReadingNotes();
+  }, { signal, passive: true });
   window.addEventListener('pageshow', e => {
     if (e.persisted) setup();
     else recoverVisible();
