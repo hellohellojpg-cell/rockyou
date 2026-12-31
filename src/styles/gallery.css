@@ -87,8 +87,10 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .versions .amber-key.amber-key { font-weight:400; }
 .versions .amber-key.amber-key[aria-pressed=true] { border-bottom:1px solid var(--amber-rim); font-weight:700; }
 .transport,.tools,.clock,[data-bars] { display:flex; align-items:center; justify-content:space-between; gap:4% }
-.deck .play { width:clamp(48px,5vw,70px); aspect-ratio:1; padding:0; border-radius:50%; font:22px Arial }
-.timeline { flex:1 }
+.transport { gap:clamp(5px,1.1vw,14px) }
+.deck .play { width:clamp(48px,5vw,70px); aspect-ratio:1; padding:0; border-radius:50%; font:22px Arial; flex:0 0 auto }
+.transport .skip { width:clamp(30px,3vw,42px); aspect-ratio:1; padding:0; border-radius:50%; font:15px Arial; flex:0 0 auto; display:grid; place-items:center }
+.timeline { flex:1; min-width:0 }
 .wave { position:relative; height:56px; color:#c4b9a9 }
 [data-bars] { height:100%; gap:2px }
 [data-bars] i { flex:1; border-radius:6px; }
@@ -103,6 +105,7 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
 .tools input { min-width:30px; width:20%; flex:1; accent-color:#254937; cursor:pointer }
 .tools button { padding:0; height:40px; min-width:36px; display:grid; place-items:center }
 .tools svg { width:21px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.tools svg[hidden],[data-loop-icon][hidden] { display:none }
 .tools [data-loop],.tools [data-format] { min-width:41px }
 .tools [data-format] { width:62px; font:bold 14px Georgia }
 [data-feedback] { min-height:28px }
@@ -141,8 +144,17 @@ html[data-welcome-scene=moon]:has(.gallery) { --paper:#e6ecf0; color:#172f45; }
   .lyrics button[data-time] { font-size:16px }
   .lyrics button[aria-current] { font-size:19px }
   .wave i:nth-child(even) { display:none }
+  .transport { gap:6px }
+  .transport .skip { width:32px; font:13px Arial }
+  .deck .play { width:48px; font:20px Arial }
   .notes { font-size:17px }
 }
+.reading-toast {
+  position:fixed; left:50%; bottom:22px; translate:-50% 0; z-index:60;
+  padding:.65em 1.2em; font:14px/1.5 var(--body-font); white-space:nowrap;
+  box-shadow:0 8px 28px #24120038;
+}
+.reading-toast[hidden] { display:none }
 body:has(.gallery) { background:var(--paper); color:inherit }
 html:has(.gallery) .shell { width:100% }
 .gallery:has(.record) .collection { max-width:1480px; margin:auto }

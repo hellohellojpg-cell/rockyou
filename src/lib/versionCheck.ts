@@ -83,6 +83,8 @@ function apply() {
   const busy = navigating || Date.now()-lastInput < 15000 ||
     document.querySelector('dialog[open], [aria-expanded="true"], :is(input,textarea,select,[contenteditable]):focus') ||
     document.getSelection()?.toString() ||
+    document.documentElement.dataset.ryWorkBusy === '1' ||
+    !!document.querySelector('audio[data-work][data-ry-active="1"]') ||
     Array.from(document.querySelectorAll('audio,video')).some(m=>!(m as HTMLMediaElement).paused);
   if (busy) {
     timer = window.setTimeout(apply,15000);
