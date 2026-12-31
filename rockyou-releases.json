@@ -103,5 +103,19 @@
     "candidate": "0623153ad99f5b8f3eefa0a9102d7b5df0928941",
     "registeredAt": "2026-12-31T12:30:16.929+08:00",
     "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "0623153ad99f5b8f3eefa0a9102d7b5df0928941",
+    "commit": "743c04ebfe32653491a3f5e43e10c2478c6cf1fc",
+    "candidate": "4cb7fda3b3a51d694db4326d8aff135a4ea64f15",
+    "registeredAt": "2026-12-31T13:02:57.275+08:00",
+    "approvedEntries": 1,
+    "approval": {
+      "at": "2026-12-31T13:00:54.986+08:00",
+      "fingerprint": "sha256:d10eb9304c89078a9bae9b5f41d5d22a1f0460192fd35cf15ad06f3b485dd331",
+      "slugs": [
+        "music-next"
+      ]
+    }
   }
 ]
