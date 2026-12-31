@@ -2,12 +2,16 @@
 
 每轮任务书明确要求阅读本文件。各执行者独立分支，默认串行。开工先 git fetch origin，基于最新 origin/main。开发者交付改前、改后、访客影响、测试证据与未验证项。仅发布负责人操作下列私有状态，其他执行者交给负责人整合。
 
+## Rock / Ic 分级发布 WFL-0006 V1.1
+
+所有执行者先读 [分级规则](docs/release-grade.md)。发布人在 prepare 前运行 node scripts/updates/grade.mjs origin/main HEAD --log，记录实际等级与证据。仅换题图 L1 免交叉审核，局部行为 L2 独立复核，底层配置 L3 完整审核。Astra 不可用时由 DSH 接管，无需等待指定模型。不得跳过用户授权及以下流程。
+
 ## 一次配置
 发布克隆使用 Node 24。核对仓库外既有 state.json 的 boundary.commit 与线上 version.json、origin/main 一致。若不符先核查上次部署及登记，执行 node scripts/updates/release.mjs sync 核对远端正式记录（prepare 和 check 也自动执行）。只允许从既有已核实边界顺序补齐，保留本地草稿及备份。release-state 限发布负责人追加，不合入 main，不写入私有文件或未发布内容，不得强制初始化或跳过历史。用 git config --local rockyou.updateState "<私有目录绝对路径>" 配置此克隆，或使用 ROCKYOU_UPDATE_STATE 环境变量。原 CLI 不读取 git config，调用时显式传 --state-dir 或设置同一环境变量。多机交接先核验发布记录，勿提交私有目录。
 
 ## 每轮交付
 1. 在干净整合候选执行 node scripts/updates/release.mjs prepare。记录完整候选 SHA 和草稿 ID，结合差异与实测提交事实清单，待核不等于已实现。只做内部维护也要报告。不得自动套写文案。
-2. GPT 起草，用户决定发公告或跳过。发公告依 README 使用 import-copy、show、preview，用户确认具体预览后才 approve 并单独提交公告。跳过不改系统条目。个人动态独立。代码或稿件改变重新审核。
+2. 指定 Agent 起草，用户决定发公告或跳过。发公告依 README 使用 import-copy、show、preview，用户确认具体预览后才 approve 并单独提交公告。跳过不改系统条目。个人动态独立。代码或稿件改变重新审核。
 3. 用户明确授权上线后，本地生成最终提交，保留候选祖先关系。再次 git fetch origin，在最终提交执行 node scripts/updates/release.mjs check <完整候选SHA> publish 或将 publish 换为 skip。失败停止，校验通过后仅推送该最终提交，禁止强推。本脚本不自动推送，不能替代人工授权。
 4. 等待 Pages 成功，核实线上页面，在最终提交执行 node scripts/updates/release.mjs record <候选完整SHA>。内部调用原 release-record 后自动追加 release-state。已登记但同步失败只重试 node scripts/updates/release.mjs sync，不重复部署。
 5. 报告必须列出基线、候选、事实清单、公告决定、校验结果、正式 SHA、线上版本、登记结果及回退点。未发布项写待执行。缺项不视作发布完成。

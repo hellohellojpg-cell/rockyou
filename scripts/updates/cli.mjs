@@ -269,7 +269,7 @@ function cmdDraftDelayed(flags) {
   const paths = draftPaths(stateDir, id);
   const notes = [
     '程序只提取 base..head 的两端净变化、去重、排除内部噪声并标注待核项；不生成访客文案。',
-    '事实清单由执行 Agent 核对代码与实测后给出；标题/摘要/正文由 GPT 起草，用户确认后再导入。',
+    '事实清单由执行 Agent 核对代码与实测后给出；标题/摘要/正文由 指定 Agent 起草，用户确认后再导入。',
     '待核文件与证据只在私有 state-dir，不进站点构建，也不进公开仓库。',
     '延后发布：base/head 绑定当前正式边界与候选；sourceRange 记录已上线历史变更范围，仅作事实参考。',
   ];
@@ -436,7 +436,7 @@ function cmdDraft(flags) {
     publishBlockReason: publishBlockReason ?? null,
     notes: [
       '程序只提取 base..head 的两端净变化、去重、排除内部噪声并标注待核项；不生成访客文案。',
-      '事实清单由执行 Agent 核对代码与实测后给出；标题/摘要/正文由 GPT 起草，用户确认后再导入。',
+      '事实清单由执行 Agent 核对代码与实测后给出；标题/摘要/正文由 指定 Agent 起草，用户确认后再导入。',
       '待核文件与证据只在私有 state-dir，不进站点构建，也不进公开仓库。',
     ],
   };

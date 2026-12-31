@@ -54,7 +54,7 @@ node scripts/updates/cli.mjs verify-release --state-dir <私有目录> --candida
 node scripts/updates/cli.mjs release-record --state-dir <私有目录> --commit <上线提交> --candidate <候选提交> --check-url https://rockyou.cn/version.json
 ```
 
-- **文案分工（04A）**：程序只提取 base→head 的净变化、去重、排除内部噪声、标注待核项、保存版本/证据；**不自动生成访客文案，也不按路径套用上线模板**。执行 Agent 核对代码与实测并输出内部事实清单；GPT 起草标题/摘要/正文；用户预览后最终确认。净变化里没有可用的分类命中时，人工稿照常通过 `import-copy` 导入。
+- **文案分工（04A）**：程序只提取 base→head 的净变化、去重、排除内部噪声、标注待核项、保存版本/证据；**不自动生成访客文案，也不按路径套用上线模板**。执行 Agent 核对代码与实测并输出内部事实清单；指定 Agent 起草标题/摘要/正文；用户预览后最终确认。净变化里没有可用的分类命中时，人工稿照常通过 `import-copy` 导入。
 - `scripts/updates/rules.mjs` 只保留排除项（部署、依赖、文档、测试、日志自身、内部维护）。未排除的净变化文件全部进 `pending-review` 待核工作稿；**空稿不可发布**（`approve` / `preview` 都会拒绝）。同日顺序、个人条目独立、slug 全局唯一与纯文本白名单校验保持不变。
 - 可编辑/可导入的人工稿在 `--state-dir/drafts/<id>.md`（或 `--file` 指定 JSON 数组 / `{entries:[...]}` / 同格式 Markdown）。`import-copy` 只接受 6 个白名单字段的合法条目，绑定 `base + head + 文案` 的 `sha256` 指纹并设置 `copyOrigin: manual`；没有导入人工稿的草稿（含旧自动模板草稿）只能回看，不能 `approve`。`show` 会重新解析并显示当前指纹、是否人工改稿。
 - `approve` 只在指纹一致、`base` 仍是发布边界、`HEAD` 仍是草稿候选且工作区干净时，才写本地 `src/config/systemUpdates.json`；脚本不执行 commit / push / 部署。改文（Markdown/系统数据）或改代码后旧批准即失效。
