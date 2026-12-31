@@ -5,10 +5,11 @@ import BrandMark from '../../../components/BrandMark.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
 import { visuals } from '../../../config/visual';
-import { sections, works, tracks } from '../../../config/gallery';
+import { sections, works } from '../../../config/gallery';
 import '../../../styles/gallery.css';
-import original from '../../../lyrics/feng.txt?raw';
+
 const lyrics = import.meta.glob('../../../lyrics/*.lrc', { query:'?raw', import:'default', eager:true });
+const originals = import.meta.glob('../../../lyrics/*.txt', { query:'?raw', import:'default', eager:true });
 const timed = Object.entries(lyrics).map(([file,raw])=>({
   version:file.split('/').pop()!.split('.')[0],
   lines:String(raw).split(/\r?\n/).flatMap(line=>{
@@ -30,7 +31,17 @@ const root = base + '/music-cinema/'+scene+'/';
 const section = sections.find(s=>s.id===path?.split('/')[0]);
 const video = visuals.find(v=>v.type==='video' && path==='film/'+v.id);
 const work = works.find(w=>path==='music/'+w.slug);
-
+const activeVersion = work?.versions[0];
+const original = work ? (originals[`../../../lyrics/${work.originalFile}.txt`] ?? '') : '';
+const workConfig = work ? {
+  slug: work.slug,
+  title: work.title,
+  noteEdition: work.noteEdition,
+  versions: work.versions.map(v=>({
+    id:v.id, name:v.name, mp3:v.mp3, wav:v.wav, duration:v.duration, wave:v.wave,
+    lyricFile:v.lyricFile, noteImage:v.noteImage, noteAlt:v.noteAlt, noteHtml:v.noteHtml,
+  })),
+} : null;
 ---
 <SiteLayout welcomeScene={scene} reading title={(work?.title ?? video?.title ?? section?.name ?? '音乐与光影')+' · ROCKYOU'}>
   {video ? <Cinema film={video} scene={scene} /> : <main class="gallery">
@@ -40,24 +51,58 @@ const work = works.find(w=>path==='music/'+w.slug);
     </div>}
     {work && section && <section class="collection">
       <a href={base+'/'+section.id+'/'+scene+'/'}>← {section.name}</a>
-      {work && section.id==='music' && <div class="record">
+      {section.id==='music' && <div class="record" data-work-config={JSON.stringify(workConfig)}>
         <div class="album">
           <small>ROCKYOU　 /　 PRIVATE LISTENING ROOM</small>
+          <div class="album-stage" data-art={work.reverse}>
           <button class="sleeve" data-toggle aria-label="播放">
             <span class="disc"><span class="flip">
-              {['rock','folk'].map(id=><span class="face"><span class="vinyl"><img src={asset(base+'/gallery/'+id+'-label.webp')} alt="" /></span></span>)}
+              {work.label2
+                ? work.versions.map((v,i)=><span class="face"><span class="vinyl"><img src={asset(i===0?work.label:work.label2!)} alt="" /></span></span>)
+                : <span class="face"><span class="vinyl"><img src={asset(work.label)} alt="" /></span></span>}
+              {!work.label2 && work.reverse && <span class="face"><span class="vinyl">
+                <span class:list={['reverse-label',work.reverse]} aria-hidden="true">
+                  {work.reverse==='sand' ? <svg viewBox="0 0 100 100">
+                    <defs><path id="rim" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0"/></defs>
+                    <text><textPath href="#rim" textLength="222">谢谢你的爱 · 谢谢你的No · RY-003 · B · </textPath></text>
+                    <path d="M39 30H61L50 50L61 70H39L50 50Z" fill="none" stroke="currentColor"/>
+                  </svg> : <span>RY-002　 B</span>}
+                </span>
+              </span></span>}
             </span></span>
-            <span class="jacket"><img src={asset(base+'/gallery/sunset.webp')} alt="风还是那阵风唱片封面"/></span>
+            <span class="jacket"><img src={asset(work.cover)} alt={work.title+' 唱片封面'}/></span>
           </button>
-          <small data-side>RY-001　 /　 SIDE A</small>
+          {work.reverse && <div class:list={['back-print', work.reverse]} hidden data-print>
+            <header>{work.sideCode}　 /　 ROCKYOU</header>
+            <b>{work.title}</b>
+            {work.reverse==='sand' && <svg aria-hidden="true" viewBox="0 0 80 120">
+              <path d="M8 5H72M8 115H72M13 8C13 52 38 47 38 60S13 68 13 112H67C67 68 42 73 42 60S67 52 67 8Z" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path fill="currentColor" d="M22 30Q40 66 58 30ZM17 108Q40 82 63 108Z"/>
+            </svg>}
+            <div class="track-print">{work.versions.map((v,i)=><div>
+              {work.reverse==='road' && <img src={v.noteImage} alt={v.noteAlt}/>}
+              <span>{v.name ? (i?'B':'A')+'　'+v.name : '01　'+work.title}</span>
+              <time>{Math.floor(v.duration/60)}:{String(Math.floor(v.duration%60)).padStart(2,'0')}</time>
+            </div>)}</div>
+            {work.reverse==='road'
+              ? <footer>开始听的时候，摇滚版辨识度高，<br/>觉得很好听，身子也在跟着晃。<br/>ROCKYOU</footer>
+              : <footer>{work.noteParagraphs?.at(-1)?.text}</footer>}
+          </div>}
+          </div>
+          {work.sideCode && <small aria-live="polite" data-side>{work.sideCode}　 /　 SIDE A</small>}
+          {(work.reverse || work.label2) && <div class="turn-keys">
+            <button class="amber-key" data-turn aria-pressed="false">{work.versions.length>1?'唱片翻面 · 换版':'唱片翻面'}</button>
+            {work.reverse && <button class="amber-key" data-cover aria-expanded="false">查看背封</button>}
+          </div>}
         </div>
         <div class="deck">
-          <h1><img src={asset(base+'/gallery/feng-title.png')} alt={work.title} /></h1>
+          <h1 aria-label={work.title}>{work.slug==='thank-you'
+            ? work.title.split(' ').map(line=><span class="title-line">{line}</span>)
+            : work.titleArt ? <img src={work.titleArt} alt={work.title} /> : work.title}</h1>
           <small>Ｒ Ｏ Ｃ Ｋ Ｙ Ｏ Ｕ</small>
-          <div class="versions">
-            <button class="amber-key" data-version="rock">摇滚版</button>
-            <button class="amber-key" data-version="folk">民谣版</button>
-          </div>
+          {work.versions.length > 1 && <div class="versions">
+            {work.versions.map(v=><button class="amber-key" data-version={v.id}>{v.name}</button>)}
+          </div>}
           <audio data-work preload="none"></audio>
           <div class="transport">
             <button class="play amber-key" data-toggle aria-label="播放">▶</button>
@@ -73,7 +118,7 @@ const work = works.find(w=>path==='music/'+w.slug);
             <button class="amber-key" data-mute aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
             <input type="range" aria-label="音量" min="0" max="1" value="1" step="0.01" data-volume />
             <button class="amber-key" data-loop aria-label="单曲循环" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V8q0-3 3-3h13m-3-3 3 3-3 3M21 13v3q0 3-3 3H5m3-3-3 3 3 3M10.5 10l2-1v6"/></svg></button>
-            <button class="amber-key" data-format title="切换音质">MP3</button>
+            {activeVersion?.wav && <button class="amber-key" data-format title="切换音质">MP3</button>}
             <button class="amber-key is-amber-strong" data-download aria-label="下载当前音质" title="下载当前音质"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
             <button class="amber-key amber-quiet" data-share aria-label="复制分享链接" title="复制分享链接"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 11l7-5M8 13l7 5"/></svg></button>
           </div>
@@ -81,29 +126,33 @@ const work = works.find(w=>path==='music/'+w.slug);
           <details class="lyrics" open>
             <summary>歌词</summary>
             <button class="amber-key amber-quiet" data-lyric-mode hidden>查看原文</button>
-            {timed.map(({version,lines})=><div hidden data-lyrics={version}>
-              {lines.map(line=><button data-time={line.time}>{line.text}</button>)}
-            </div>)}
+            {work.versions.map(v=>{
+              const pane = timed.find(t=>t.version===v.lyricFile);
+              if (!pane) return null;
+              return <div hidden data-lyrics={v.lyricFile}>
+                {pane.lines.map(line=><button data-time={line.time}>{line.text}</button>)}
+              </div>;
+            })}
             <div data-original>{original}</div>
           </details>
         </div>
       </div>}
-      {work && section.id==='music' && <a class="mv-banner" style={{'--poster':'url('+asset('/gallery/sunset.webp')+')'}} href={root+'film/'+work.slug+'/'}>
-        <span>▶</span>观看摇滚版 MV
+      {work.mvFilm && <a class:list={['mv-banner', {'art-banner':work.banner}]} style={{'--poster':'url('+asset(work.banner ?? work.cover)+')'}} href={root+'film/'+work.mvFilm+'/'}>
+        <span>▶</span>{work.filmLabel ?? '观看 MV'}
       </a>}
-      {work && section.id==='music' && <section class="notes">
-        <h2>创作手记 <small data-edition>SIDE A / ROCK</small></h2>
-        <figure>
-          <img src={asset(base+'/gallery/rock-note.jpg')} alt="公路旁的行人与汽车" />
-          <img src={asset(base+'/gallery/folk-note.jpg')} alt="窗边远望的人" />
-        </figure>
-        <div><p>开始听的时候，摇滚版辨识度高，<br/>觉得很好听，身子也在跟着晃。</p>
-        <p>后面再听民谣版，故事性更强，<br/>各种细节处理得很到位，<br/>有种人生过目的感觉。</p></div>
+      {section.id==='music' && <section class="notes">
+        <h2>创作手记 {work.noteEdition && <small data-edition>{work.noteEdition}</small>}</h2>
+        {work.versions.some(v=>v.noteImage) && <figure>
+          {work.versions.map(v=>v.noteImage && <img src={v.noteImage} alt={v.noteAlt ?? ''} />)}
+        </figure>}
+        {work.versions.some(v=>v.noteHtml)
+          ? <div data-note-html set:html={work.versions.find(v=>v.noteHtml)!.noteHtml!} />
+          : <div class="note-copy">
+              {work.noteParagraphs?.map(p=><p class:list={{strong:p.strong}}>{p.text}</p>)}
+            </div>}
         <BrandMark variant="signature" />
       </section>}
     </section>}
-
-    <div data-tracks={JSON.stringify(tracks)} role="status"></div>
 
   </main>}
 </SiteLayout>

@@ -1,10 +1,12 @@
 ---
 import type { Visual } from '../config/visual';
 import { asset } from '../lib/build';
+import { works } from '../config/gallery';
 import '../styles/cinema.css';
 
 interface Props { film: Visual; scene: string }
 const { film, scene } = Astro.props;
+const linkedMusic = film.music ? works.find(w => w.slug === film.music) : undefined;
 const icons = {
   play:'M7 4l13 8-13 8Z', pause:'M8 5v14M16 5v14',
   sound:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
@@ -58,7 +60,7 @@ const icons = {
     <button class="amber-key amber-quiet" data-action="share" aria-label="复制分享链接"><svg><use href="#cine-share"/></svg></button>
   </section>
   {film.music && <a class="cine-music" href={'/music-cinema/'+scene+'/music/'+film.music+'/'}>
-    <span style={{'--label':'url('+asset('/gallery/rock-label.webp')+')'}}></span>去听音乐　→
+    <span style={{'--label':'url('+asset(linkedMusic?.label ?? '/gallery/rock-label.webp')+')'}}></span>去听音乐　→
   </a>}
   {film.description && <p class="cine-copy">{film.description}</p>}
   {film.notes && <section class="cine-copy"><h2>创作手记</h2>{film.notes}</section>}
