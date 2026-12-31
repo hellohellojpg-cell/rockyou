@@ -92,12 +92,17 @@ function setup() {
   }
 
   const url = new URL(location.href);
-  const versionParam = url.searchParams.get('version');
-  let wi = Math.max(0, playlist.findIndex(item => item.slug === config.slug && (!versionParam || item.version === versionParam)));
   const memory = readVersions();
-  let vi = Math.max(0, versions.findIndex(v => v.id === versionParam));
-  if (vi === 0 && versionParam === null && memory[config.slug])
-    vi = Math.max(0, versions.findIndex(v => v.id === memory[config.slug]));
+  const versionParam = url.searchParams.get('version');
+  const paramValid = versionParam !== null && versions.some(v => v.id === versionParam);
+  const remembered = memory[config.slug];
+  const rememberedValid = !!remembered && versions.some(v => v.id === remembered);
+  const initialVersion = paramValid ? versionParam
+    : rememberedValid ? remembered : versions[0].id;
+  let vi = Math.max(0, versions.findIndex(v => v.id === initialVersion));
+  const wiByVersion = playlist.findIndex(item => item.slug === config.slug && item.version === versions[vi].id);
+  const wiBySlug = playlist.findIndex(item => item.slug === config.slug);
+  let wi = Math.max(0, wiByVersion >= 0 ? wiByVersion : wiBySlug);
   let mode: Mode = readMode();
   let quality: 'mp3' | 'wav' = 'mp3';
   let lines: HTMLElement[] = [];
