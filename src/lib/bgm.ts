@@ -226,9 +226,13 @@ export function initBgm() {
     }
   }
   function syncWorks() {
-    const busy = Array.from(document.querySelectorAll<HTMLMediaElement>('audio[data-work],video')).some(
-      (m) => !m.paused && !m.ended && !m.muted && m.volume > 0 && !m.error,
-    );
+    // galleryPlayer marks the whole work-to-work transition as busy so BGM cannot
+    // slip in during the brief gap between a natural end and the next track.
+    const busy = document.documentElement.dataset.ryWorkBusy === '1' ||
+      !!document.querySelector('audio[data-work][data-ry-active="1"]') ||
+      Array.from(document.querySelectorAll<HTMLMediaElement>('audio[data-work],video')).some(
+        (m) => !m.paused && !m.ended && !m.muted && m.volume > 0 && !m.error,
+      );
     if (suspended || busy === held) return;
     held = busy;
     if (busy) {
@@ -256,6 +260,7 @@ export function initBgm() {
       true,
     );
   }
+  document.addEventListener('ry-work-busy', syncWorks);
   document.addEventListener('astro:after-swap', () => {
     expand(false);
     syncWorks();
