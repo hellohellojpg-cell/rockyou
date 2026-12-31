@@ -96,5 +96,12 @@
     "candidate": "3bcb99bedfb7ce9bdbae63272cbf69cde19bd5f1",
     "registeredAt": "2026-12-31T12:26:30.415+08:00",
     "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "3bcb99bedfb7ce9bdbae63272cbf69cde19bd5f1",
+    "commit": "0623153ad99f5b8f3eefa0a9102d7b5df0928941",
+    "candidate": "0623153ad99f5b8f3eefa0a9102d7b5df0928941",
+    "registeredAt": "2026-12-31T12:30:16.929+08:00",
+    "approvedEntries": 0
   }
 ]
