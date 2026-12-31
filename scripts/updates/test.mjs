@@ -376,6 +376,91 @@ async function scenarioReviewConsistency() {
   }
 }
 
+async function scenarioDelayedRelease() {
+  say('\n== 场景 6：延后发布（历史范围与当前审批基线分开；指纹/重复 slug/过期边界/改文拒绝） ==');
+  const repo = await initRepo('delayed-release');
+  writeBaseFiles(repo);
+  const base = await commit(repo, 'base', BASE_DATE);
+  put(repo, 'src/lib/versionCheck.ts', 'export const probe = 2;\n');
+  const historyHead = await commit(repo, 'batch 1', '2026-12-30T00:30:00+08:00');
+  put(repo, 'src/lib/bgm.ts', 'export const bgm = 1;\n');
+  const boundary = await commit(repo, 'batch 2 published without announcement', '2026-12-31T00:30:00+08:00');
+  const stateDir = path.join(TMP, 'state-delayed-release');
+  await runCli(['init', '--state-dir', stateDir, '--base', base, '--repo', repo]);
+
+  // 旧预览：历史范围 base..historyHead，边界推进后旧指纹失效。
+  let r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--base', base, '--head', historyHead]);
+  check('旧范围草稿可生成供事实参考', r.code === 0, r.all);
+  const oldId = `d-${base.slice(0, 8)}-${historyHead.slice(0, 8)}`;
+  const oldCopy = writeManualCopy('delayed-old-copy');
+  r = await runCli(['import-copy', '--state-dir', stateDir, '--draft', oldId, '--file', oldCopy]);
+  check('旧人工稿可导入', r.code === 0, r.all);
+  const oldShow = await showJson(stateDir, oldId, repo);
+  r = await runCli(['release-record', '--state-dir', stateDir, '--repo', repo, '--commit', boundary, '--candidate', boundary, '--online-version', boundary]);
+  check('代码已先上线并推进正式边界', r.code === 0 && readJSON(path.join(stateDir, 'state.json')).boundary.commit === boundary, r.all);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', oldId, '--fingerprint', oldShow.fingerprint, '--confirm']);
+  check('旧草稿在边界推进后不可入稿', r.code !== 0 && r.all.includes('发布边界已变化'), r.all);
+
+  // 延后发布草稿：审批基线/候选=当前正式边界，历史变更范围只作事实参考。
+  r = await runCli(['draft', '--state-dir', stateDir, '--repo', repo, '--delayed', '--range-base', base, '--range-head', boundary]);
+  check('延后发布草稿生成成功', r.code === 0, r.all);
+  const id = `d-delayed-${boundary.slice(0, 8)}-${boundary.slice(0, 8)}`;
+  const rec = readJSON(path.join(stateDir, 'state.json')).drafts[id];
+  const ev = readJSON(path.join(stateDir, rec.evidence));
+  check('审批基线/候选绑定当前正式边界，历史范围单独记录', rec.base === boundary && rec.head === boundary && rec.rangeBase === base && rec.rangeHead === boundary && rec.publishable === true, JSON.stringify(rec));
+  check('证据绑定历史范围且审批范围为空', ev.delayed === true && ev.sourceRange.base === base && ev.sourceRange.head === boundary && ev.files.length === 0 && ev.classification.pending.length === 1, JSON.stringify(ev.classification));
+  check('旧指纹失效（新草稿绑定正式边界、候选与历史范围）', rec.fingerprint !== oldShow.fingerprint);
+
+  const dupCopy = writeManualCopy('delayed-dup-slug', { slug: 'personal-entry' });
+  r = await runCli(['import-copy', '--state-dir', stateDir, '--draft', id, '--file', dupCopy]);
+  check('重复 slug 人工稿可导入待审', r.code === 0, r.all);
+  const dupShow = await showJson(stateDir, id, repo);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', dupShow.fingerprint, '--confirm']);
+  check('重复 slug 被拒绝（与个人条目冲突）', r.code !== 0 && r.all.includes('slug 全局冲突'), r.all);
+
+  const copy = writeManualCopy('delayed-final-copy');
+  r = await runCli(['import-copy', '--state-dir', stateDir, '--draft', id, '--file', copy]);
+  check('定稿人工稿导入成功', r.code === 0, r.all);
+  const show = await showJson(stateDir, id, repo);
+  check('show 显示延后发布标记与可入稿', show.delayed === true && show.canApprove === true && show.rangeBase === base && show.rangeHead === boundary, JSON.stringify(show));
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', oldShow.fingerprint, '--confirm']);
+  check('旧文案指纹被拒绝', r.code !== 0 && r.all.includes('指纹不匹配'), r.all);
+  r = await runCli(['approve', '--state-dir', stateDir, '--repo', repo, '--draft', id, '--fingerprint', show.fingerprint, '--confirm']);
+  check('当前正式边界 + 候选 + 新指纹入稿成功', r.code === 0, r.all);
+  const final = await commit(repo, 'release: delayed announcement', '2026-12-31T01:00:00+08:00');
+  r = await runCli(['verify-release', '--state-dir', stateDir, '--repo', repo, '--candidate', boundary, '--commit', final]);
+  check('延后发布 verify-release PASS（候选=正式边界，最终仅多公告数据）', r.code === 0 && r.all.includes('PASS'), r.all);
+  const diff = (await runGit(repo, ['diff', '--name-only', boundary, final])).trim();
+  check('候选→最终仅 systemUpdates.json 差异', diff === 'src/config/systemUpdates.json', diff);
+
+  const mdFile = path.join(stateDir, rec.markdown);
+  const mdBefore = fs.readFileSync(mdFile, 'utf8');
+  fs.writeFileSync(mdFile, mdBefore.replace('title: 背景音乐相关调整', 'title: 背景音乐相关调整（改）'), 'utf8');
+  r = await runCli(['verify-release', '--state-dir', stateDir, '--repo', repo, '--candidate', boundary, '--commit', final]);
+  check('审批后改文案 → verify-release 拒绝', r.code !== 0 && r.all.includes('Markdown 在审批后被改动'), r.all);
+  fs.writeFileSync(mdFile, mdBefore, 'utf8');
+
+  // 边界再次推进后，同一延后发布草稿不得再入稿。
+  const staleState = path.join(TMP, 'state-delayed-stale');
+  await runCli(['init', '--state-dir', staleState, '--base', final, '--repo', repo]);
+  const approvedRec = readJSON(path.join(stateDir, 'state.json')).drafts[id];
+  const staleRec = { ...approvedRec, status: 'draft' };
+  delete staleRec.approvedAt;
+  delete staleRec.approvedFingerprint;
+  delete staleRec.approvedSlugs;
+  delete staleRec.approvedEntries;
+  const statePath = path.join(staleState, 'state.json');
+  const staleStateJson = readJSON(statePath);
+  staleStateJson.drafts[id] = staleRec;
+  fs.writeFileSync(statePath, JSON.stringify(staleStateJson, null, 2) + '\n', 'utf8');
+  fs.mkdirSync(path.dirname(path.join(staleState, rec.markdown)), { recursive: true });
+  fs.mkdirSync(path.dirname(path.join(staleState, rec.evidence)), { recursive: true });
+  fs.copyFileSync(path.join(stateDir, rec.markdown), path.join(staleState, rec.markdown));
+  fs.copyFileSync(path.join(stateDir, rec.evidence), path.join(staleState, rec.evidence));
+  r = await runCli(['approve', '--state-dir', staleState, '--repo', repo, '--draft', id, '--fingerprint', show.fingerprint, '--confirm']);
+  check('过期边界下的延后发布草稿被拒绝', r.code !== 0 && r.all.includes('发布边界已变化'), r.all);
+}
+
 async function scenarioAncestryAndNoBoundary() {
   say('\n== 场景 5：祖先关系与基线不明 ==');
   const repo = await initRepo('ancestry');
@@ -411,6 +496,7 @@ try {
   await scenarioStaleReview();
   await scenarioReviewConsistency();
   await scenarioAncestryAndNoBoundary();
+  await scenarioDelayedRelease();
 } catch (error) {
   failCount += 1;
   say(`FAIL  自测中断：${error.stack || error}`);
