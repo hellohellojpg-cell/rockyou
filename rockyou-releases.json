@@ -68,5 +68,19 @@
     "candidate": "f943cde0fae23eb5eb25f263ca48f6b653026bb8",
     "registeredAt": "2026-12-31T09:26:24.587+08:00",
     "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "f943cde0fae23eb5eb25f263ca48f6b653026bb8",
+    "commit": "fb87056f3a9dd9595095a638c29f423cb3555363",
+    "candidate": "f943cde0fae23eb5eb25f263ca48f6b653026bb8",
+    "registeredAt": "2026-12-31T10:33:17.364+08:00",
+    "approvedEntries": 1,
+    "approval": {
+      "at": "2026-12-31T10:31:42.494+08:00",
+      "fingerprint": "sha256:790b6c815248acbd52d5b1ec43cebe282a7f55c1556f6b7bb0d45d551c581bff",
+      "slugs": [
+        "turn-the-record"
+      ]
+    }
   }
 ]
