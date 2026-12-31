@@ -4,13 +4,21 @@ import {join,isAbsolute,relative,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
-function run(){
+import {sync} from './ledger.mjs';
+async function run(){
   const [mode,candidate,decision]=process.argv.slice(2);
   const raw=process.env.ROCKYOU_UPDATE_STATE || git('config','--local','--get','rockyou.updateState');
   if(!isAbsolute(raw)) throw Error('请配置仓库外的绝对路径');
   const dir=realpathSync(raw);
   const rel=relative(realpathSync(root),dir);
   if(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep)) throw Error('私有目录不能在工作树内');
+  if(mode==='record'){
+    execFileSync(process.execPath,['scripts/updates/cli.mjs','release-record','--state-dir',dir,'--candidate',candidate,'--commit',git('rev-parse','HEAD'),'--check-url','https://rockyou.cn/version.json?t='+Date.now()],{cwd:root,stdio:'inherit'});
+    console.log('Local record saved. If sync fails retry release.mjs sync only.');
+    return sync(dir,true);
+  }
+  await sync(dir,mode==='sync');
+  if(mode==='sync')return;
   const state=JSON.parse(readFileSync(join(dir,'state.json'),'utf8'));
   const base=state.boundary?.commit;
   if(!base||base!==git('rev-parse','refs/remotes/origin/main')) throw Error('登记边界与 origin/main 不符，先核实上次发布');
@@ -31,4 +39,4 @@ function run(){
   cli('verify-release','--candidate',candidate,'--commit',head);
   console.log('仅完成本地校验，未推送。最终提交',head);
 }
-try{run()}catch(e){console.error('检查停止。确认本地 rockyou.updateState 配置及发布记录。',e.message);process.exitCode=1}
+try{await run()}catch(e){console.error('检查停止。确认本地 rockyou.updateState 配置及发布记录。',e.message);process.exitCode=1}
