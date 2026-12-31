@@ -36,6 +36,7 @@ import {
   writeJSONAtomic,
   nowBeijingISO,
   draftIdFor,
+  delayedDraftIdFor,
   contentFingerprint,
   validatePublicEntries,
   publicOnly,
@@ -57,6 +58,7 @@ function usage() {
     '',
     '  node scripts/updates/cli.mjs init --state-dir <目录> --base <提交> [--note 说明]',
     '  node scripts/updates/cli.mjs draft --state-dir <目录> [--base <提交>] [--head <提交>] [--date YYYY-MM-DD]',
+    '  node scripts/updates/cli.mjs draft --state-dir <目录> --delayed --range-base <历史起始提交> --range-head <历史结束提交> [--head <候选提交>] [--date YYYY-MM-DD]',
     '  node scripts/updates/cli.mjs show --state-dir <目录> --draft <id> [--json]',
     '  node scripts/updates/cli.mjs import-copy --state-dir <目录> --draft <id> --file <人工稿.md|.json>',
     '  node scripts/updates/cli.mjs preview --state-dir <目录> --draft <id> [--out <目录>]',
@@ -72,7 +74,7 @@ function usage() {
 function parseArgs(argv) {
   const [command = 'help', ...rest] = argv;
   const flags = {};
-  const booleans = new Set(['confirm', 'force', 'json', 'allow-stale']);
+  const booleans = new Set(['confirm', 'force', 'json', 'allow-stale', 'delayed']);
   for (let i = 0; i < rest.length; i += 1) {
     const token = rest[i];
     if (!token.startsWith('--')) throw new Error(`未知参数：${token}`);
@@ -138,6 +140,39 @@ function dirtyStatus(repo) {
   return git(repo, ['status', '--porcelain']).trim();
 }
 
+/** 草稿指纹：普通草稿绑定 base/head + 文案；延后发布额外绑定历史变更范围。 */
+function recordFingerprint(record, entries) {
+  return contentFingerprint({
+    base: record.base,
+    head: record.head,
+    entries,
+    ...(record.delayed ? { rangeBase: record.rangeBase, rangeHead: record.rangeHead } : {}),
+  });
+}
+
+/** 延后发布：历史范围只作事实证据，必须与已记录证据一致且完全落在当前审批基线内。 */
+function delayedRangeProblems(repo, stateDir, record) {
+  const problems = [];
+  if (!record.rangeBase || !record.rangeHead || record.rangeBase === record.rangeHead || !isAncestor(repo, record.rangeBase, record.rangeHead)) {
+    problems.push('延后发布历史变更范围不成立');
+  }
+  if (!isAncestor(repo, record.rangeHead, record.base)) {
+    problems.push('延后发布历史变更范围不在当前审批基线内');
+  }
+  const evidencePath = path.join(stateDir, record.evidence ?? path.relative(stateDir, draftPaths(stateDir, record.id).evidence));
+  const evidence = readJSON(evidencePath, null);
+  const digest = rangeDigest(diffFiles(repo, record.rangeBase, record.rangeHead));
+  if (
+    evidence?.delayed !== true ||
+    evidence?.sourceRange?.base !== record.rangeBase ||
+    evidence?.sourceRange?.head !== record.rangeHead ||
+    evidence?.sourceRange?.rangeDigest !== digest
+  ) {
+    problems.push('延后发布历史范围与已记录证据不一致，请重新生成审核');
+  }
+  return problems;
+}
+
 function candidateProblems(repo, record) {
   const problems = [];
   let head;
@@ -191,7 +226,140 @@ function cmdInit(flags) {
   console.log(`state：${stateFile(stateDir)}`);
 }
 
+function cmdDraftDelayed(flags) {
+  const repo = repoOf(flags);
+  const stateDir = stateDirOf(flags);
+  const state = loadState(stateDir) ?? emptyState();
+  const boundary = state.boundary?.commit ?? null;
+  if (!boundary) throw new Error('延后发布需要先登记当前正式边界（先执行 release.mjs sync）。');
+
+  const rangeBase = resolveCommit(repo, requireFlag(flags, 'range-base'));
+  const rangeHead = resolveCommit(repo, requireFlag(flags, 'range-head'));
+  const head = resolveCommit(repo, flags.head ?? boundary);
+  if (head !== boundary) {
+    throw new Error(`延后发布候选必须是当前正式边界 ${boundary.slice(0, 12)}（收到 ${head.slice(0, 12)}）；边界变化后应重新生成审核。`);
+  }
+  if (rangeBase === rangeHead || !isAncestor(repo, rangeBase, rangeHead)) {
+    throw new Error(`历史变更范围不成立：${rangeBase.slice(0, 12)} 不是 ${rangeHead.slice(0, 12)} 的严格祖先。`);
+  }
+  if (!isAncestor(repo, rangeHead, boundary)) {
+    throw new Error('历史变更范围必须已包含在当前正式边界内（延后发布只补公告，不补发代码）。');
+  }
+
+  const id = delayedDraftIdFor(boundary, head);
+  const existing = state.drafts[id];
+  if (existing && !flags.force) {
+    console.log(`延后发布草稿已存在：${id}（状态：${existing.status}）。默认不覆盖。`);
+    console.log(`指纹：${existing.fingerprint}`);
+    console.log(`Markdown：${existing.markdown ? path.join(stateDir, existing.markdown) : '（无）'}`);
+    console.log('查看当前状态用 show；确要重新提取（会丢弃已导入的人工稿/手改）才加 --force。');
+    return;
+  }
+
+  const historyFiles = diffFiles(repo, rangeBase, rangeHead);
+  const classification = classifyFiles(historyFiles);
+  const sourceRange = { base: rangeBase, head: rangeHead, rangeDigest: rangeDigest(historyFiles), files: historyFiles };
+  const approvalFiles = diffFiles(repo, boundary, head);
+  const digest = rangeDigest(approvalFiles);
+  const baseInfo = commitInfo(repo, boundary);
+  const headInfo = commitInfo(repo, head);
+  const date = flags.date ?? headInfo.date;
+  if (!isValidDate(date)) throw new Error(`--date 不合法：${date}`);
+  const createdAt = nowBeijingISO();
+  const paths = draftPaths(stateDir, id);
+  const notes = [
+    '程序只提取 base..head 的两端净变化、去重、排除内部噪声并标注待核项；不生成访客文案。',
+    '事实清单由执行 Agent 核对代码与实测后给出；标题/摘要/正文由 GPT 起草，用户确认后再导入。',
+    '待核文件与证据只在私有 state-dir，不进站点构建，也不进公开仓库。',
+    '延后发布：base/head 绑定当前正式边界与候选；sourceRange 记录已上线历史变更范围，仅作事实参考。',
+  ];
+  const common = {
+    id,
+    delayed: true,
+    rangeBase,
+    rangeHead,
+    base: boundary,
+    head,
+    baseTree: baseInfo.tree,
+    headTree: headInfo.tree,
+    rangeDigest: digest,
+    date,
+    createdAt,
+    copyOrigin: null,
+    publishable: true,
+    publishBlockReason: null,
+    toolVersion: TOOL_VERSION,
+  };
+
+  const pendingFiles = classification.pending.reduce((n, list) => n + list.files.length, 0);
+  const evidence = {
+    schema: 1,
+    id,
+    toolVersion: TOOL_VERSION,
+    generatedAt: createdAt,
+    delayed: true,
+    sourceRange,
+    base: { sha: boundary, tree: baseInfo.tree, committedAt: baseInfo.committedAt, date: baseInfo.date, subject: baseInfo.subject },
+    head: { sha: head, tree: headInfo.tree, committedAt: headInfo.committedAt, date: headInfo.date, subject: headInfo.subject },
+    rangeDigest: digest,
+    files: approvalFiles,
+    classification: {
+      groups: [],
+      pending: classification.pending,
+      excluded: classification.excluded,
+    },
+    entries: [],
+    copyOrigin: null,
+    publishable: true,
+    publishBlockReason: null,
+    notes,
+  };
+
+  if (pendingFiles === 0) {
+    const record = { ...common, status: 'no-public-change', fingerprint: null };
+    writeNoPublicChange(stateDir, state, record, evidence);
+    console.log(`无可核对的净变化：${id}。不生成公告。`);
+    console.log(`证据：${paths.evidence}`);
+    return;
+  }
+
+  const fingerprint = recordFingerprint(common, []);
+  const markdown = renderDraftMarkdown({
+    id,
+    base: boundary,
+    head,
+    date,
+    createdAt,
+    entries: [],
+    pending: classification.pending,
+    excluded: classification.excluded,
+    publishable: true,
+    publishBlockReason: null,
+    delayed: true,
+    rangeBase,
+    rangeHead,
+  });
+  writeFileAtomic(paths.markdown, markdown);
+  writeJSONAtomic(paths.evidence, evidence);
+  const record = {
+    ...common,
+    status: 'pending-review',
+    fingerprint,
+    markdown: path.relative(stateDir, paths.markdown).replaceAll('\\', '/'),
+    evidence: path.relative(stateDir, paths.evidence).replaceAll('\\', '/'),
+  };
+  state.drafts[id] = record;
+  saveState(stateDir, state);
+  console.log(`延后发布待核工作稿已生成：${id}（pending-review；程序未生成任何访客文案）。`);
+  console.log(`审批基线/候选：${boundary}；历史变更范围：${rangeBase} → ${rangeHead}（仅作事实参考）。`);
+  console.log(`待核文件 ${pendingFiles} 个；已排除 ${classification.excluded.reduce((n, x) => n + x.files.length, 0)} 个。`);
+  console.log(`Markdown：${paths.markdown}`);
+  console.log('空稿不可发布。请核对代码/实测后写人工稿；用 import-copy 导入人工稿（绑定当前正式边界、候选、历史范围与新文案指纹）后再 show → preview → approve。');
+  console.log(`证据：${paths.evidence}`);
+}
+
 function cmdDraft(flags) {
+  if (flags.delayed) return cmdDraftDelayed(flags);
   const repo = repoOf(flags);
   const stateDir = stateDirOf(flags);
   const state = loadState(stateDir) ?? emptyState();
@@ -360,7 +528,7 @@ function cmdShow(flags) {
     return;
   }
   const { file, entries } = readDraftOrThrow(stateDir, state, id);
-  const current = contentFingerprint({ base: record.base, head: record.head, entries });
+  const current = recordFingerprint(record, entries);
   const edited = current !== record.fingerprint;
   const errors = validatePublicEntries(entries);
   const approvalBlock =
@@ -386,6 +554,9 @@ function cmdShow(flags) {
     generatedFingerprint: record.fingerprint,
     edited,
     copyOrigin: record.copyOrigin ?? null,
+    delayed: Boolean(record.delayed),
+    rangeBase: record.rangeBase ?? null,
+    rangeHead: record.rangeHead ?? null,
     canApprove: approvalBlock === null,
     approvalBlock,
     publishable: record.publishable,
@@ -397,8 +568,9 @@ function cmdShow(flags) {
     console.log(JSON.stringify(output, null, 2));
     return;
   }
-  console.log(`草稿：${id}（${record.status}）`);
+  console.log(`草稿：${id}（${record.status}${record.delayed ? '，延后发布' : ''}）`);
   console.log(`范围：${record.base} → ${record.head}`);
+  if (record.delayed) console.log(`历史变更范围（仅事实参考）：${record.rangeBase} → ${record.rangeHead}`);
   console.log(`当前指纹：${current}`);
   console.log(`生成时指纹：${record.fingerprint}`);
   console.log(`人工改稿：${edited ? '是（需按当前指纹重新预览与确认）' : '否'}`);
@@ -455,7 +627,7 @@ function cmdImportCopy(flags) {
   if (errors.length) throw new Error(`人工稿校验失败：\n- ${errors.join('\n- ')}`);
   entries = entries.map((entry) => publicOnly(entry));
 
-  const fingerprint = contentFingerprint({ base: record.base, head: record.head, entries });
+  const fingerprint = recordFingerprint(record, entries);
   const paths = draftPaths(stateDir, id);
   const evidence = readJSON(path.join(stateDir, record.evidence ?? path.relative(stateDir, paths.evidence)));
   const pending = evidence?.classification?.pending ?? [];
@@ -471,6 +643,9 @@ function cmdImportCopy(flags) {
     excluded,
     publishable: record.publishable,
     publishBlockReason: record.publishBlockReason,
+    delayed: Boolean(record.delayed),
+    rangeBase: record.rangeBase,
+    rangeHead: record.rangeHead,
   });
   writeFileAtomic(paths.markdown, markdown);
   evidence.entries = entries;
@@ -521,7 +696,7 @@ function cmdPreview(flags) {
     console.error('提示：--allow-stale 仅用于隔离预览，不代表该草稿仍可入稿。');
   }
 
-  const fingerprint = contentFingerprint({ base: record.base, head: record.head, entries });
+  const fingerprint = recordFingerprint(record, entries);
   const outDir = flags.out
     ? path.resolve(flags.out)
     : path.join(stateDir, 'previews', id, 'dist');
@@ -535,6 +710,7 @@ function cmdPreview(flags) {
     draftId: id,
     base: record.base,
     head: record.head,
+    ...(record.delayed ? { delayed: true, rangeBase: record.rangeBase, rangeHead: record.rangeHead } : {}),
     fingerprint,
     previewOnly: true,
     builtAt: nowBeijingISO(),
@@ -580,7 +756,7 @@ function cmdApprove(flags) {
   }
   if (!record.publishable) throw new Error(`此草稿禁止入稿：${record.publishBlockReason ?? '非当前发布边界范围（历史回放不得补发）'}`);
 
-  const current = contentFingerprint({ base: record.base, head: record.head, entries });
+  const current = recordFingerprint(record, entries);
   if (current !== fingerprint) {
     throw new Error(`稿件指纹不匹配：传入 ${fingerprint}，当前 ${current}。\n可能有人改过文案或记录已变化；请重新预览并确认当前内容。`);
   }
@@ -590,6 +766,13 @@ function cmdApprove(flags) {
   const boundary = state.boundary?.commit;
   if (!boundary || boundary !== record.base) {
     throw new Error(`发布边界已变化：草稿 base 为 ${record.base.slice(0, 12)}，当前边界为 ${String(boundary).slice(0, 12)}。请重新生成审核。`);
+  }
+  if (record.delayed) {
+    if (record.head !== boundary) {
+      throw new Error(`延后发布候选已过期：草稿 head 为 ${record.head.slice(0, 12)}，当前边界为 ${boundary.slice(0, 12)}。请重新生成审核。`);
+    }
+    const rangeProblems = delayedRangeProblems(repo, stateDir, record);
+    if (rangeProblems.length) throw new Error(`延后发布范围校验失败：${rangeProblems.join('；')}`);
   }
   const problems = candidateProblems(repo, record);
   if (problems.length) throw new Error(`候选代码校验失败：\n- ${problems.join('\n- ')}`);
@@ -670,11 +853,18 @@ function verifyReleaseCore(repo, state, stateDir, { commit: commitInput, candida
     if (!Array.isArray(record.approvedEntries) || !record.approvedFingerprint) {
       throw new Error('发布校验失败：该草稿缺少审批快照（approvedEntries/approvedFingerprint），不能证明经 approve 入稿。');
     }
-    const recomputed = contentFingerprint({ base: record.base, head: record.head, entries: record.approvedEntries });
+    const recomputed = recordFingerprint(record, record.approvedEntries);
     if (recomputed !== record.approvedFingerprint) {
       throw new Error('发布校验失败：已审指纹与审批快照不一致，拒绝登记。');
     }
     if (record.publishable !== true) throw new Error('发布校验失败：该草稿不是可入稿范围（历史回放不得补发）。');
+    if (record.delayed) {
+      if (record.head !== boundary) {
+        throw new Error('发布校验失败：延后发布候选不是当前正式边界，审核已过期。');
+      }
+      const rangeProblems = delayedRangeProblems(repo, stateDir, record);
+      if (rangeProblems.length) throw new Error(`发布校验失败：${rangeProblems.join('；')}`);
+    }
     const candidateInfo = commitInfo(repo, record.head);
     if (candidateInfo.tree !== record.headTree) throw new Error('发布校验失败：候选提交的树与已审记录不一致。');
     if (rangeDigest(diffFiles(repo, record.base, record.head)) !== record.rangeDigest) {

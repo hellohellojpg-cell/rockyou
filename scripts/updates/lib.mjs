@@ -285,14 +285,24 @@ export function draftIdFor(base, head) {
   return `d-${base.slice(0, 8)}-${head.slice(0, 8)}`;
 }
 
-/** 内容指纹：起止提交 + 全部公开字段。人工改一个字都会变化。 */
-export function contentFingerprint({ base, head, entries }) {
+/** 延后发布草稿 ID：审批基线/候选仍取当前正式边界，另以历史范围作事实参考。 */
+export function delayedDraftIdFor(base, head) {
+  return `d-delayed-${base.slice(0, 8)}-${head.slice(0, 8)}`;
+}
+
+/** 内容指纹：起止提交 + 全部公开字段。人工改一个字都会变化。
+ *  延后发布额外绑定历史变更范围；普通草稿不传 rangeBase/rangeHead，指纹格式不变。 */
+export function contentFingerprint({ base, head, entries, rangeBase = null, rangeHead = null }) {
   const payload = {
     v: 1,
     base,
     head,
     entries: entries.map((entry) => Object.fromEntries(PUBLIC_FIELDS.map((field) => [field, entry[field]]))),
   };
+  if (rangeBase || rangeHead) {
+    payload.rangeBase = rangeBase;
+    payload.rangeHead = rangeHead;
+  }
   return 'sha256:' + sha256Hex(stableStringify(payload));
 }
 
@@ -436,7 +446,7 @@ export function parseDraftMarkdown(markdown) {
   return entries.map((entry) => publicOnly(entry));
 }
 
-export function renderDraftMarkdown({ id, base, head, date, createdAt, entries, pending, excluded, publishable, publishBlockReason }) {
+export function renderDraftMarkdown({ id, base, head, date, createdAt, entries, pending, excluded, publishable, publishBlockReason, delayed = false, rangeBase = null, rangeHead = null }) {
   const out = [];
   out.push('# ROCKYOU · 系统更新草稿');
   out.push('');
@@ -444,6 +454,10 @@ export function renderDraftMarkdown({ id, base, head, date, createdAt, entries, 
   out.push('- 状态：待审核（默认不入稿，不会自动发布）');
   out.push(`- 起始提交 base：${base}`);
   out.push(`- 候选提交 head：${head}`);
+  if (delayed) {
+    out.push('- 发布类型：延后发布（审批基线为当前正式边界，历史变更范围仅作事实参考）');
+    out.push(`- 历史变更范围：${rangeBase} → ${rangeHead}`);
+  }
   out.push(`- 候选日期：${date}（北京时间）`);
   out.push(`- 生成时间：${createdAt}`);
   out.push(`- 入稿资格：${publishable ? '可入稿（仍需显式审核）' : `不可入稿（${publishBlockReason ?? '无资格'}）`}`);
