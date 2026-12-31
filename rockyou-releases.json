@@ -1,0 +1,58 @@
+[
+  {
+    "previousBoundary": "e6b19dd97d067fc46ea1717ffe3054555b6ca937",
+    "commit": "714f0f03e58f8214aa232fc25f6d373889c80779",
+    "candidate": "e6b19dd97d067fc46ea1717ffe3054555b6ca937",
+    "registeredAt": "2026-12-30T09:36:58.809+08:00",
+    "approvedEntries": 1,
+    "approval": {
+      "at": "2026-12-30T09:35:17.956+08:00",
+      "fingerprint": "sha256:dbcca49e841c1102c40c157bec566172468877849046e1d27ac43595150f66a9",
+      "slugs": [
+        "bgm-shuffle"
+      ]
+    }
+  },
+  {
+    "previousBoundary": "714f0f03e58f8214aa232fc25f6d373889c80779",
+    "commit": "e4c5ed3949180b52cc4918b665bfa4f151811282",
+    "candidate": "e4c5ed3949180b52cc4918b665bfa4f151811282",
+    "registeredAt": "2026-12-30T09:46:29.520+08:00",
+    "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "e4c5ed3949180b52cc4918b665bfa4f151811282",
+    "commit": "2ed21ffd2a3167b62ae5dcf99501bb18bebc320f",
+    "candidate": "2ed21ffd2a3167b62ae5dcf99501bb18bebc320f",
+    "registeredAt": "2026-12-30T11:07:29.591+08:00",
+    "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "2ed21ffd2a3167b62ae5dcf99501bb18bebc320f",
+    "commit": "ec0a02176a81e38b36a63044d0bca9d98ee79e32",
+    "candidate": "ec0a02176a81e38b36a63044d0bca9d98ee79e32",
+    "registeredAt": "2026-12-30T11:24:36.469+08:00",
+    "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "ec0a02176a81e38b36a63044d0bca9d98ee79e32",
+    "commit": "9d7cfcc86a9b0d7fe3578aaf3e6fad382d969d1c",
+    "candidate": "9d7cfcc86a9b0d7fe3578aaf3e6fad382d969d1c",
+    "registeredAt": "2026-12-30T12:24:32.287+08:00",
+    "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "9d7cfcc86a9b0d7fe3578aaf3e6fad382d969d1c",
+    "commit": "d3d6684f1138eea4628ad54e1757b59be279d841",
+    "candidate": "d3d6684f1138eea4628ad54e1757b59be279d841",
+    "registeredAt": "2026-12-30T16:19:42.841+08:00",
+    "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "d3d6684f1138eea4628ad54e1757b59be279d841",
+    "commit": "b2a32ffc3834865527fe7dbf6455ddb628198951",
+    "candidate": "b2a32ffc3834865527fe7dbf6455ddb628198951",
+    "registeredAt": "2026-12-30T17:04:10.955+08:00",
+    "approvedEntries": 0
+  }
+]
