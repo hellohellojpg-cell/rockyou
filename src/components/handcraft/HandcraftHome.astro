@@ -37,7 +37,10 @@ const allHref = base + 'all/';
               <small>{work.number}　/　{label}</small>
               <h2>{work.title}</h2>
               <b>{work.subtitle}</b>
-              <p>{work.excerpt}</p>
+              {work.excerpt
+                .split(/\n{2,}/)
+                .filter(Boolean)
+                .map((paragraph) => <p>{paragraph}</p>)}
               <a class="btn amber-key" {href}>{work.actionLabel}</a>
             </div>
             {index % 2 === 1 && <HandcraftArt cover={work.cover} title={work.title} {href} />}

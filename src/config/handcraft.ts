@@ -300,6 +300,68 @@ export const handcraftWorks: readonly HandcraftWork[] = [
       ],
     },
   },
+  {
+    slug: 'nre-cn9',
+    number: '04',
+    category: 'software',
+    title: '流媒体下载与 MP4 批量优化',
+    subtitle: 'N_m3u8DL-RE GUI 中文增强版',
+    excerpt:
+      '有些视频下载只需要一分钟，整理起来却要花上半天。\n\n快速起播、批量修正日期，顺便把以前收藏的视频也整理一下。',
+    summary: [
+      '明明是今天刚下载的视频，按日期一排，怎么跑到五年前去了？',
+      '还有些视频，放在电脑上点开就能看，传到家里的 NAS 上，每次播放却得先等一阵。',
+      '这两件事，我在整理自己的视频时经常碰到。一个两个还好办，攒了几百个，总不能挨个儿改吧。',
+      '于是，这一版把「批量优化视频」单独做成了一个窗口。',
+      '打开软件，按 F8，就能整理电脑里已有的 MP4。只要文件符合处理条件，哪怕从没用这款软件下载过视频，也一样能用。',
+    ].join('\n\n'),
+    actionLabel: '看看能做什么　↗',
+    firstOnline: '2027-01-01',
+    cover: {
+      kind: 'image',
+      src: img('/images/handcraft/nre-cn9/cover.webp'),
+      alt: 'N_m3u8DL-RE GUI 中文增强版 v2.1.9-CN9 题图：深绿底色上写着流媒体下载与 MP4 批量优化，右侧是批量优化已有视频的真实界面与 F8 键帽。',
+    },
+    screenshots: [
+      {
+        src: img('/images/handcraft/nre-cn9/main.webp'),
+        alt: 'N_m3u8DL-RE GUI 中文增强版 v2.1.9-CN9 主界面：准备就绪，右侧环境检查显示 N_m3u8DL-RE、FFmpeg 与 Stream Bridge 已找到（已配置的演示环境）。',
+        caption: '主界面 · 环境检查（演示环境）',
+      },
+      {
+        src: img('/images/handcraft/nre-cn9/new-download.webp'),
+        alt: '新建下载界面：输入 URL、保存目录与保存文件名，下载内容选择视频与音频，右侧为下载选项。演示路径已匿名化为 D:\\Videos。',
+        caption: '新建下载 · 下载内容与设置（演示路径已匿名化）',
+      },
+      {
+        src: img('/images/handcraft/nre-cn9/batch-optimize.webp'),
+        alt: '批量优化已有视频独立窗口：FastStart 快速起播、跳过已前置的索引、修正媒体日期、保留文件创建和修改时间与逐轨校验已勾选，强制重新封装未勾选；列表等待扫描。演示路径已匿名化为 D:\\Videos。',
+        caption: '批量优化已有视频 · F8 独立窗口（演示路径已匿名化）',
+      },
+    ],
+    instructions: [
+      '第一次运行：完整解压 ZIP，双击 N_m3u8DL_RE_GUI.exe；根据需要获取 FFmpeg，并设置保存目录。',
+      '下载视频：新建下载，粘贴有权下载的媒体链接，选择保存位置及文件名；需要时在「混流为一个文件」下方开启 FastStart，再开始下载。',
+      '优化已有视频：按 F8，选择视频文件夹，勾选所需功能，扫描分析，核对并开始处理。',
+    ].join('\n'),
+    release: {
+      version: 'v2.1.9-CN9',
+      compatibility: 'Windows x64 · 免安装',
+      sizeBytes: 79663725,
+      sha256: '0fbcda61e018256687fb52606c6aabc87d043a9dd3e59afddd05d7e3dfc95d40',
+      downloadUrl:
+        'https://media.rockyou.cn/downloads/handcraft/nre-cn9/N_m3u8DL_RE_GUI-v2.1.9-CN9-win-x64.zip',
+      notes: [
+        'v2.1.9-CN9：新增独立的「批量优化视频」窗口与 F8 入口，支持扫描子文件夹、预览与逐项选择、联合优化、强制重新封装、逐轨校验、取消和选项记忆。',
+        '可在「新建下载」的「混流为一个文件」下方开启 MP4 FastStart；新下载的 MP4 以下载完成时间写入媒体日期，已有 MP4 也可独立优化。',
+        '浏览器扩展 v1.4.7，为可选组件。公开版未内置 FFmpeg，可按需获取或手动配置。',
+      ],
+      source: [
+        '来源：包内《使用说明.txt》《快速入门.txt》与《CN9使用指南.html》。',
+        '原版 GUI © 2026 Narawit，MIT 许可。ROCKYOU 署名仅适用于中文化及定制增强部分。',
+      ],
+    },
+  },
 ];
 
 /** 原稿的固定界面文案（组件从 props 外的同一份数据取用） */

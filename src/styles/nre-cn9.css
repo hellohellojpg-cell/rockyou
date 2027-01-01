@@ -1,0 +1,2137 @@
+/* ============================================================
+   ROCKYOU 手作 · NRE-CN9 作品详情
+   仅作用于 .handcraft.hc-nre；沿用全站配色 tokens、手作外壳与
+   RUL-0004 .amber-key 琥珀玻璃按钮，不改全站布局与导航。
+   ============================================================ */
+
+.handcraft.hc-nre {
+  --nre-bg: var(--scheme-bg, #f3f0e5);
+  --nre-surface: var(--scheme-surface, #eae8df);
+  --nre-ink: var(--scheme-text, #303a35);
+  --nre-reading: var(--scheme-reading-text, #303a35);
+  --nre-muted: color-mix(in srgb, var(--nre-ink) 68%, var(--nre-bg));
+  --nre-accent: var(--scheme-accent, #9a6348);
+  --nre-focus: var(--scheme-focus, #9a6348);
+  --nre-line: color-mix(in srgb, var(--nre-ink) 16%, transparent);
+  --nre-line-strong: color-mix(in srgb, var(--nre-ink) 28%, transparent);
+  --nre-soft: color-mix(in srgb, var(--nre-surface) 76%, var(--nre-bg));
+  --nre-amber: #e1aa68;
+  --nre-amber-deep: #b27438;
+  --nre-amber-soft: #f3d4a5;
+  --nre-ftyp: #d7b184;
+  --nre-moov: #bd6a44;
+  --nre-mdat: #6f9383;
+  --nre-cream: #f6ecd9;
+  --nre-font-sans: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --nre-font-serif: Georgia, "Songti SC", "SimSun", serif;
+  --nre-font-mono: Consolas, "Cascadia Mono", "SFMono-Regular", monospace;
+  background: var(--nre-bg);
+  color: var(--nre-ink);
+  font-family: var(--nre-font-sans);
+}
+
+.handcraft.hc-nre p {
+  color: var(--nre-reading);
+  max-width: 43em;
+}
+
+.handcraft.hc-nre a:focus-visible,
+.handcraft.hc-nre button:focus-visible,
+.handcraft.hc-nre summary:focus-visible {
+  outline: 2px solid var(--nre-focus);
+  outline-offset: 3px;
+}
+
+.handcraft.hc-nre .hcn-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.handcraft.hc-nre kbd {
+  display: inline-block;
+  padding: 0.08em 0.42em;
+  border: 1px solid var(--nre-line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--nre-surface);
+  color: var(--nre-ink);
+  font: 600 0.82em/1.55 var(--nre-font-mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.handcraft.hc-nre code {
+  font-family: var(--nre-font-mono);
+  font-size: 0.9em;
+  padding: 0.08em 0.36em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--nre-accent) 8%, transparent);
+}
+
+/* ---- 布局 ---- */
+.handcraft.hc-nre .hcn-topbar {
+  width: min(90%, 1160px);
+  margin: 0 auto;
+  padding: 26px 0 16px;
+}
+
+.handcraft.hc-nre main.hcn-grid {
+  width: min(90%, 1160px);
+  margin: 0 auto;
+  padding-bottom: clamp(30px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: clamp(26px, 4vw, 58px);
+  align-items: start;
+}
+
+.handcraft.hc-nre .hcn-content {
+  min-width: 0;
+}
+
+.handcraft.hc-nre aside.hcn-toc {
+  position: sticky;
+  top: calc(var(--hc-sticky-top, var(--header-clearance, 68px)) + var(--hc-cats-height, 46px) + 30px);
+  align-self: start;
+  margin: 40px 0 0;
+  padding: 2px 0 0 18px;
+  border-left: 1px solid var(--nre-line);
+  background: transparent;
+}
+
+.handcraft.hc-nre .hcn-toc-title {
+  margin: 0 0 13px;
+  font: 500 11px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-toc ol,
+.handcraft.hc-nre .hcn-toc-mobile ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.handcraft.hc-nre .hcn-toc ol {
+  display: grid;
+  gap: 2px;
+}
+
+.handcraft.hc-nre .hcn-toc li a {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  padding: 4px 0;
+  font: 400 12px/1.6 var(--nre-font-sans);
+  color: var(--nre-muted);
+  transition: color 0.15s ease;
+}
+
+.handcraft.hc-nre .hcn-toc li a span {
+  flex: none;
+  font: 500 10px/1.6 var(--nre-font-mono);
+  letter-spacing: 0.06em;
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-toc li a:hover {
+  color: var(--nre-ink);
+}
+
+.handcraft.hc-nre .hcn-toc-top {
+  display: inline-block;
+  margin-top: 15px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--nre-line-strong);
+  font: 500 11px/1.6 var(--nre-font-mono);
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-toc-mobile {
+  display: none;
+  margin: 4px 0 0;
+  padding: 0 18px;
+  border: 1px solid var(--nre-line);
+  border-radius: 14px;
+  background: var(--nre-surface);
+}
+
+.handcraft.hc-nre .hcn-toc-mobile summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 0;
+  list-style: none;
+  font: 500 12px/1.6 var(--nre-font-mono);
+  letter-spacing: 0.04em;
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.handcraft.hc-nre .hcn-toc-mobile summary::after {
+  content: "＋";
+  font: 500 15px/1 var(--nre-font-mono);
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-toc-mobile[open] summary::after {
+  content: "－";
+}
+
+.handcraft.hc-nre .hcn-toc-mobile ol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+  padding-bottom: 11px;
+}
+
+.handcraft.hc-nre .hcn-toc-mobile li a {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  padding: 6px 0;
+  font: 400 13px/1.7 var(--nre-font-sans);
+  color: var(--nre-ink);
+}
+
+.handcraft.hc-nre .hcn-toc-mobile li a span {
+  flex: none;
+  min-width: 19px;
+  font: 500 10.5px/2 var(--nre-font-mono);
+  color: var(--nre-accent);
+}
+
+/* ---- 章节与排版 ---- */
+.handcraft.hc-nre .hcn-section {
+  margin-top: clamp(42px, 5vw, 68px);
+  padding-top: clamp(24px, 3.6vw, 38px);
+  border-top: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-hero {
+  margin-top: 0;
+  padding-top: clamp(14px, 2.2vw, 26px);
+  border-top: 0;
+}
+
+.handcraft.hc-nre .hcn-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 clamp(15px, 2vw, 21px);
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-head .hcn-no {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 23px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--nre-accent) 52%, transparent);
+  border-radius: 99px;
+  font: 500 10.5px/1 var(--nre-font-mono);
+  letter-spacing: 0.08em;
+}
+
+.handcraft.hc-nre .hcn-head .hcn-kicker {
+  font: 500 12px/1.5 var(--nre-font-sans);
+  letter-spacing: 0.13em;
+  white-space: nowrap;
+}
+
+.handcraft.hc-nre .hcn-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-content h2 {
+  max-width: 24em;
+  margin: 0 0 clamp(16px, 2vw, 24px);
+  color: var(--nre-ink);
+  font-family: var(--nre-font-serif);
+  font-size: clamp(29px, 3.3vw, 44px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.handcraft.hc-nre .hcn-question {
+  max-width: 23em;
+}
+
+.handcraft.hc-nre .hcn-prose p {
+  margin: 0 0 1em;
+  color: var(--nre-reading);
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.95;
+}
+
+.handcraft.hc-nre .hcn-prose strong,
+.handcraft.hc-nre .hcn-note strong,
+.handcraft.hc-nre .hcn-callout strong {
+  color: var(--nre-ink);
+  font-weight: 650;
+}
+
+.handcraft.hc-nre .hcn-subtitle {
+  margin: 34px 0 0;
+  color: var(--nre-ink);
+  font-family: var(--nre-font-serif);
+  font-size: clamp(22px, 2.3vw, 28px);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.handcraft.hc-nre .hcn-fineprint {
+  max-width: 49em;
+  margin: 16px 0 0;
+  color: var(--nre-muted);
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+
+/* ---- 通用琥珀键：仅调尺寸，颜色与交互沿用全站 amber.css ---- */
+.handcraft.hc-nre .hcn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 21px;
+  font: 500 14px/1.25 var(--nre-font-sans);
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.handcraft.hc-nre .hcn-btn-primary {
+  min-height: 50px;
+  padding: 0 26px;
+}
+
+/* ---- 01 首屏 ---- */
+.handcraft.hc-nre .hcn-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 228px;
+  gap: 34px;
+  align-items: end;
+}
+
+.handcraft.hc-nre .hcn-hero-copy {
+  min-width: 0;
+}
+
+.handcraft.hc-nre .hcn-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 17px;
+  color: var(--nre-accent);
+  font: 500 11px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.handcraft.hc-nre .hcn-eyebrow::before {
+  content: "";
+  width: 30px;
+  height: 1px;
+  background: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-eyebrow span {
+  font-weight: 600;
+}
+
+.handcraft.hc-nre .hcn-hero h1 {
+  max-width: 12em;
+  margin: 0 0 13px;
+  color: var(--nre-ink);
+  font-family: var(--nre-font-serif);
+  font-size: clamp(38px, 5.4vw, 76px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.handcraft.hc-nre .hcn-hero-sub {
+  max-width: 34em;
+  margin: 0 0 22px;
+  color: var(--nre-ink);
+  font: 500 clamp(18px, 1.9vw, 23px) / 1.5 var(--nre-font-sans);
+  letter-spacing: 0.01em;
+}
+
+.handcraft.hc-nre .hcn-hero-lead {
+  max-width: 43em;
+  margin: 0 0 0.65em;
+  color: var(--nre-reading);
+  font-size: clamp(15px, 1.15vw, 16.5px);
+  line-height: 1.9;
+}
+
+.handcraft.hc-nre .hcn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-tags li {
+  padding: 3px 12px;
+  border: 1px solid var(--nre-line-strong);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--nre-bg) 72%, transparent);
+  color: var(--nre-accent);
+  font: 500 12px/1.7 var(--nre-font-sans);
+}
+
+.handcraft.hc-nre .hcn-hero-spec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 0;
+  margin: 22px 0 0;
+  padding: 13px 0;
+  border-top: 1px solid var(--nre-line);
+  border-bottom: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-hero-spec > div {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding-right: 22px;
+  margin-right: 22px;
+  border-right: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-hero-spec > div:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: 0;
+}
+
+.handcraft.hc-nre .hcn-hero-spec dt {
+  color: var(--nre-accent);
+  font: 500 10.5px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.1em;
+}
+
+.handcraft.hc-nre .hcn-hero-spec dd {
+  margin: 0;
+  color: var(--nre-ink);
+  font: 500 13.5px/1.5 var(--nre-font-sans);
+}
+
+.handcraft.hc-nre .hcn-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 0;
+}
+
+.handcraft.hc-nre .hcn-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  margin-top: 16px;
+  color: var(--nre-muted);
+  font-size: 13px;
+}
+
+.handcraft.hc-nre .hcn-hero-links a {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--nre-line-strong);
+  color: var(--nre-ink);
+}
+
+.handcraft.hc-nre .hcn-hero-links a:hover {
+  color: var(--nre-accent);
+  border-color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-hero-visual {
+  position: relative;
+  overflow: hidden;
+  padding: 21px 23px 20px;
+  border: 1px solid rgba(242, 208, 159, 0.25);
+  border-radius: 22px;
+  color: var(--nre-cream);
+  background:
+    radial-gradient(240px 170px at 88% 4%, rgba(221, 164, 92, 0.36), transparent 70%),
+    linear-gradient(152deg, #0e211b, #1a352c);
+  box-shadow: 0 24px 48px rgba(12, 28, 23, 0.22);
+}
+
+.handcraft.hc-nre .hcn-hero-visual::before {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  left: 90px;
+  top: -130px;
+  border: 1px solid rgba(238, 200, 148, 0.15);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.handcraft.hc-nre .hcn-hero-visual-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #c9b08b;
+  font: 500 9.5px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.13em;
+}
+
+.handcraft.hc-nre .hcn-key {
+  display: block;
+  margin: 18px 0 4px;
+  color: #f0c488;
+  font: 700 clamp(64px, 6vw, 82px) / 1 Georgia, "Times New Roman", serif;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 24px rgba(227, 164, 82, 0.25);
+}
+
+.handcraft.hc-nre .hcn-key-label {
+  margin: 0 0 18px;
+  color: #f1e3cd;
+  font: 500 13px/1.5 var(--nre-font-sans);
+  letter-spacing: 0.04em;
+}
+
+.handcraft.hc-nre .hcn-mini-file {
+  display: flex;
+  gap: 5px;
+  align-items: stretch;
+}
+
+.handcraft.hc-nre .hcn-mini-file i {
+  display: block;
+  flex: 1;
+  padding: 5px 2px;
+  border-radius: 5px;
+  font: 600 10.5px/1.3 var(--nre-font-mono);
+  font-style: normal;
+  text-align: center;
+  color: #18231c;
+}
+
+.handcraft.hc-nre .hcn-mini-file .hcn-ftyp { flex: 0.9; background: #d8b488; }
+.handcraft.hc-nre .hcn-mini-file .hcn-moov { flex: 1.2; background: #c7794e; color: #fff3df; }
+.handcraft.hc-nre .hcn-mini-file .hcn-mdat { flex: 1.5; background: #6d9381; color: #f5eee2; }
+
+.handcraft.hc-nre .hcn-hero-visual-note {
+  max-width: none;
+  margin: 17px 0 0;
+  color: #cfc2ab;
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+/* ---- 02 写在前面 ---- */
+.handcraft.hc-nre .hcn-intro-title {
+  margin-bottom: 24px;
+  font-size: clamp(34px, 4vw, 54px);
+}
+
+.handcraft.hc-nre .hcn-intro-copy {
+  max-width: 44em;
+}
+
+.handcraft.hc-nre .hcn-intro-copy p {
+  max-width: 43em;
+  margin: 0 0 1em;
+  color: var(--nre-reading);
+  font-size: clamp(15.5px, 1.22vw, 17px);
+  line-height: 1.95;
+}
+
+.handcraft.hc-nre .hcn-intro-copy .hcn-lede {
+  max-width: 26em;
+  margin: 0 0 0.82em;
+  color: var(--nre-ink);
+  font-family: var(--nre-font-serif);
+  font-size: clamp(20px, 2.3vw, 29px);
+  line-height: 1.55;
+  letter-spacing: 0.005em;
+}
+
+.handcraft.hc-nre .hcn-intro-copy .hcn-lede + .hcn-lede {
+  margin-top: -0.08em;
+}
+
+/* ---- 03 FastStart · 布局示意 ---- */
+.handcraft.hc-nre .hcn-layouts {
+  display: grid;
+  gap: 14px;
+  margin: 26px 0 0;
+}
+
+.handcraft.hc-nre .hcn-layout {
+  min-width: 0;
+  padding: 20px 22px 17px;
+  border: 1px solid var(--nre-line);
+  border-radius: 16px;
+  background: var(--nre-surface);
+}
+
+.handcraft.hc-nre .hcn-layout.after {
+  border-color: color-mix(in srgb, var(--nre-accent) 25%, var(--nre-line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--nre-amber) 10%, var(--nre-surface)),
+    var(--nre-surface) 72%
+  );
+}
+
+.handcraft.hc-nre .hcn-layout-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.handcraft.hc-nre .hcn-layout-head b {
+  color: var(--nre-ink);
+  font: 400 clamp(20px, 2vw, 25px) / 1.3 var(--nre-font-serif);
+}
+
+.handcraft.hc-nre .hcn-layout-head span {
+  color: var(--nre-accent);
+  font: 500 11px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.handcraft.hc-nre .hcn-file {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.handcraft.hc-nre .hcn-layout.before .hcn-file {
+  grid-template-columns: auto minmax(0, 2.1fr) minmax(0, 1.45fr);
+}
+
+.handcraft.hc-nre .hcn-layout.after .hcn-file {
+  grid-template-columns: auto minmax(0, 1.45fr) minmax(0, 2.1fr);
+}
+
+.handcraft.hc-nre .hcn-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 82px;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.handcraft.hc-nre .hcn-block b {
+  font: 700 18px/1.15 var(--nre-font-mono);
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-block small {
+  margin-top: 6px;
+  color: inherit;
+  font: 500 11.5px/1.45 var(--nre-font-sans);
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-block.hcn-ftyp { background: linear-gradient(135deg, #e5c79f, #cfa675); color: #312b1f; }
+.handcraft.hc-nre .hcn-block.hcn-mdat { background: linear-gradient(135deg, #7c9e8e, #587e71); color: #faf5e8; }
+.handcraft.hc-nre .hcn-block.hcn-moov {
+  background: linear-gradient(135deg, #d48a5d, #ae5d39);
+  color: #fff6e6;
+  box-shadow: 0 8px 18px rgba(151, 77, 41, 0.16);
+}
+
+.handcraft.hc-nre .hcn-layout-note {
+  max-width: 45em;
+  margin: 14px 0 0;
+  color: var(--nre-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.handcraft.hc-nre .hcn-diagram-caption {
+  max-width: 49em;
+  margin: 9px 0 0;
+  color: var(--nre-muted);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.handcraft.hc-nre .hcn-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 34px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-facts li {
+  position: relative;
+  min-width: 0;
+  padding: 15px 0 15px 21px;
+  border-bottom: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-facts li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 23px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--nre-amber-deep);
+  transform: rotate(45deg);
+}
+
+.handcraft.hc-nre .hcn-facts b {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--nre-ink);
+  font: 600 14.5px/1.65 var(--nre-font-sans);
+}
+
+.handcraft.hc-nre .hcn-facts span {
+  display: block;
+  color: var(--nre-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.handcraft.hc-nre .hcn-note {
+  margin: 26px 0 0;
+  padding: 18px 22px 17px;
+  border-left: 3px solid var(--nre-amber-deep);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--nre-accent) 6%, var(--nre-bg));
+}
+
+.handcraft.hc-nre .hcn-note b {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--nre-accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-note p {
+  max-width: 46em;
+  margin: 0;
+  color: var(--nre-reading);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.handcraft.hc-nre .hcn-note-readonly {
+  border-left-color: var(--nre-mdat);
+  background: color-mix(in srgb, var(--nre-mdat) 10%, var(--nre-bg));
+}
+
+.handcraft.hc-nre .hcn-entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 26px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--nre-line);
+  border-radius: 16px;
+  background: var(--nre-surface);
+}
+
+.handcraft.hc-nre .hcn-entry > div {
+  min-width: 0;
+  padding: 18px 22px;
+}
+
+.handcraft.hc-nre .hcn-entry > div + div {
+  border-left: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-entry span {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--nre-accent);
+  font: 600 11.5px/1.6 var(--nre-font-mono);
+  letter-spacing: 0.06em;
+}
+
+.handcraft.hc-nre .hcn-entry p {
+  max-width: none;
+  margin: 0;
+  color: var(--nre-reading);
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+/* ---- 04 媒体日期 ---- */
+.handcraft.hc-nre .hcn-datecard {
+  margin: 26px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--nre-line);
+  border-radius: 16px;
+  background: var(--nre-surface);
+}
+
+.handcraft.hc-nre .hcn-datecard-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--nre-line);
+  background: color-mix(in srgb, var(--nre-accent) 5%, var(--nre-surface));
+}
+
+.handcraft.hc-nre .hcn-datecard-head span:first-child {
+  color: var(--nre-accent);
+  font: 500 12px/1.6 var(--nre-font-mono);
+  letter-spacing: 0.1em;
+}
+
+.handcraft.hc-nre .hcn-datecard-head span:last-child {
+  color: var(--nre-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.handcraft.hc-nre .hcn-date-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14.5px;
+}
+
+.handcraft.hc-nre .hcn-date-table thead th {
+  padding: 12px 20px 9px;
+  border-bottom: 1px solid var(--nre-line);
+  color: var(--nre-accent);
+  font: 500 11px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.06em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.handcraft.hc-nre .hcn-date-table tbody th {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--nre-line);
+  color: var(--nre-ink);
+  font: 500 13.5px/1.55 var(--nre-font-sans);
+  text-align: left;
+}
+
+.handcraft.hc-nre .hcn-date-table tbody th small {
+  display: block;
+  margin-top: 2px;
+  color: var(--nre-muted);
+  font: 400 10.5px/1.4 var(--nre-font-mono);
+  letter-spacing: 0;
+}
+
+.handcraft.hc-nre .hcn-date-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--nre-line);
+  color: var(--nre-muted);
+  font: 400 14px/1.5 var(--nre-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.handcraft.hc-nre .hcn-date-table tbody tr:last-child th,
+.handcraft.hc-nre .hcn-date-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.handcraft.hc-nre .hcn-date-table th:first-child { width: 42%; }
+.handcraft.hc-nre .hcn-date-table th:nth-child(2),
+.handcraft.hc-nre .hcn-date-table td:nth-child(2) { width: 29%; }
+.handcraft.hc-nre .hcn-date-table th:nth-child(3),
+.handcraft.hc-nre .hcn-date-table td:nth-child(3) { width: 29%; }
+
+.handcraft.hc-nre .hcn-date-table .hcn-date-changed {
+  background: color-mix(in srgb, var(--nre-amber) 16%, transparent);
+}
+
+.handcraft.hc-nre .hcn-date-table .hcn-date-changed th {
+  box-shadow: inset 3px 0 0 var(--nre-amber-deep);
+}
+
+.handcraft.hc-nre .hcn-date-table .hcn-date-changed td:last-child {
+  color: #8e4c1d;
+}
+
+.handcraft.hc-nre .hcn-date-table .hcn-date-changed td:last-child strong {
+  font-weight: 700;
+}
+
+.handcraft.hc-nre .hcn-datecard-note {
+  max-width: none;
+  margin: 0;
+  padding: 13px 22px 15px;
+  border-top: 1px solid var(--nre-line);
+  color: var(--nre-muted);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.handcraft.hc-nre .hcn-date-rules {
+  margin-top: 24px;
+}
+
+.handcraft.hc-nre .hcn-bullets {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-bullets li {
+  position: relative;
+  max-width: 43em;
+  padding: 0 0 10px 20px;
+  color: var(--nre-reading);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.handcraft.hc-nre .hcn-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.84em;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--nre-accent);
+  border-radius: 50%;
+  background: var(--nre-amber);
+}
+
+.handcraft.hc-nre .hcn-bullets strong {
+  color: var(--nre-ink);
+  font-weight: 650;
+}
+
+/* ---- 截图与放大 ---- */
+.handcraft.hc-nre .hcn-shot {
+  min-width: 0;
+  margin: 26px 0 0;
+}
+
+.handcraft.hc-nre .hcn-shot-trigger {
+  display: block;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--nre-line);
+  border-radius: 16px;
+  background: var(--nre-surface);
+  line-height: 0;
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+
+.handcraft.hc-nre .hcn-shot-trigger:hover {
+  border-color: var(--nre-line-strong);
+}
+
+.handcraft.hc-nre .hcn-shot-trigger:focus-visible {
+  outline-offset: 4px;
+}
+
+.handcraft.hc-nre .hcn-shot img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  border-radius: 9px;
+  background: #e2e4ea;
+  object-fit: initial;
+  cursor: zoom-in;
+}
+
+.handcraft.hc-nre .hcn-shot figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-top: 10px;
+  padding: 0 3px;
+  color: var(--nre-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.handcraft.hc-nre .hcn-shot figcaption > span:first-child {
+  color: var(--nre-ink);
+  font-size: 13px;
+}
+
+.handcraft.hc-nre .hcn-shot-hint {
+  color: var(--nre-accent);
+  font: 500 10.5px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.handcraft.hc-nre .hcn-zoom-tag {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  padding: 5px 10px;
+  border: 1px solid rgba(242, 208, 159, 0.25);
+  border-radius: 99px;
+  background: rgba(10, 24, 20, 0.8);
+  color: #ffe5bf;
+  font: 500 11px/1.5 var(--nre-font-sans);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.handcraft.hc-nre .hcn-shot-trigger:hover .hcn-zoom-tag,
+.handcraft.hc-nre .hcn-shot-trigger:focus-visible .hcn-zoom-tag {
+  opacity: 1;
+}
+
+.handcraft.hc-nre .hcn-shot-core .hcn-shot-trigger {
+  padding: 9px;
+  border-color: color-mix(in srgb, var(--nre-accent) 25%, var(--nre-line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--nre-amber) 13%, var(--nre-surface)),
+    var(--nre-surface) 70%
+  );
+}
+
+.handcraft.hc-nre .hcn-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 18px 20px;
+  margin-top: 26px;
+}
+
+.handcraft.hc-nre .hcn-gallery .hcn-shot {
+  margin: 0;
+}
+
+.handcraft.hc-nre .hcn-gallery .hcn-shot-lead {
+  grid-column: 1 / -1;
+}
+
+.handcraft.hc-nre .hcn-gallery .hcn-shot-trigger {
+  padding: 7px;
+}
+
+.handcraft.hc-nre dialog.hcn-lightbox {
+  width: min(1500px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(242, 208, 159, 0.32);
+  border-radius: 16px;
+  background: #0b1814;
+  color: var(--nre-cream);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+}
+
+.handcraft.hc-nre dialog.hcn-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.handcraft.hc-nre dialog.hcn-lightbox::backdrop {
+  background: rgba(5, 13, 11, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+.handcraft.hc-nre .hcn-lightbox-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 58px;
+  padding: 9px 14px 9px 20px;
+  border-bottom: 1px solid rgba(242, 208, 159, 0.18);
+  background: linear-gradient(90deg, #11261f, #182e26);
+}
+
+.handcraft.hc-nre .hcn-lightbox-title {
+  overflow: hidden;
+  color: #e4cfac;
+  font: 500 12.5px/1.5 var(--nre-font-sans);
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.handcraft.hc-nre .hcn-lightbox-close.amber-key {
+  flex: none;
+  min-height: 38px;
+  min-width: 44px;
+  padding: 0 14px;
+  color: #f8e9d0;
+  font: 500 13px/1.2 var(--nre-font-sans);
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-lightbox-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(94dvh - 59px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #081411;
+  -webkit-overflow-scrolling: touch;
+}
+
+.handcraft.hc-nre .hcn-lightbox-scroll img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  background: #0b1814;
+  object-fit: initial;
+  cursor: default;
+}
+
+html.nre-lightbox-open {
+  overflow: hidden;
+}
+
+/* ---- 05 批量窗口 ---- */
+.handcraft.hc-nre .hcn-steps {
+  margin: 26px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--nre-line);
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-steps li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  padding: 15px 0 14px;
+  border-bottom: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-step-no {
+  padding-top: 2px;
+  color: var(--nre-accent);
+  font: 500 11px/2.15 var(--nre-font-mono);
+  letter-spacing: 0.08em;
+}
+
+.handcraft.hc-nre .hcn-steps b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--nre-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.handcraft.hc-nre .hcn-steps p {
+  max-width: 43em;
+  margin: 0;
+  color: var(--nre-muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.handcraft.hc-nre .hcn-checklist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 34px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-checklist li {
+  position: relative;
+  min-width: 0;
+  padding: 12px 0 12px 20px;
+  border-bottom: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-checklist li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 19px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--nre-accent);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.handcraft.hc-nre .hcn-checklist b {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--nre-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.handcraft.hc-nre .hcn-checklist span {
+  display: block;
+  color: var(--nre-muted);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+/* ---- 06 强制重新封装 ---- */
+.handcraft.hc-nre .hcn-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 26px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--nre-line);
+  border-radius: 16px;
+}
+
+.handcraft.hc-nre .hcn-compare > div {
+  min-width: 0;
+  padding: 20px 22px 19px;
+  background: var(--nre-surface);
+}
+
+.handcraft.hc-nre .hcn-compare > div + div {
+  border-left: 1px solid var(--nre-line);
+  background: color-mix(in srgb, var(--nre-accent) 5%, var(--nre-surface));
+}
+
+.handcraft.hc-nre .hcn-compare span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--nre-accent);
+  font: 500 11px/1.6 var(--nre-font-mono);
+  letter-spacing: 0.07em;
+}
+
+.handcraft.hc-nre .hcn-compare h3 {
+  margin: 0 0 8px;
+  color: var(--nre-ink);
+  font-family: var(--nre-font-serif);
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.handcraft.hc-nre .hcn-compare p {
+  max-width: 26em;
+  margin: 0;
+  color: var(--nre-reading);
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+.handcraft.hc-nre .hcn-ordered {
+  max-width: 46em;
+  margin: 22px 0 0;
+  padding: 0 0 0 1.55em;
+}
+
+.handcraft.hc-nre .hcn-ordered li {
+  margin-bottom: 10px;
+  padding-left: 0.25em;
+  color: var(--nre-reading);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.handcraft.hc-nre .hcn-ordered li::marker {
+  color: var(--nre-accent);
+  font: 500 12px/2 var(--nre-font-mono);
+}
+
+/* ---- 07 其他增强 ---- */
+.handcraft.hc-nre .hcn-feature-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 26px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-feature-list li {
+  position: relative;
+  padding: 11px 0 11px 18px;
+  border-bottom: 1px solid var(--nre-line);
+  color: var(--nre-reading);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.handcraft.hc-nre .hcn-feature-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nre-amber-deep);
+}
+
+/* ---- 09 快速入门 ---- */
+.handcraft.hc-nre .hcn-start {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 28px 0 0;
+}
+
+.handcraft.hc-nre .hcn-start-col {
+  min-width: 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-start-index {
+  display: inline-block;
+  color: var(--nre-accent);
+  font: 500 11px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.1em;
+}
+
+.handcraft.hc-nre .hcn-start-col h3 {
+  margin: 3px 0 11px;
+  color: var(--nre-ink);
+  font-family: var(--nre-font-serif);
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.handcraft.hc-nre .hcn-start-note {
+  max-width: 26em;
+  margin: 0 0 14px;
+  color: var(--nre-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.handcraft.hc-nre .hcn-start-col ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: nre-start;
+}
+
+.handcraft.hc-nre .hcn-start-col li {
+  position: relative;
+  margin: 0 0 10px;
+  padding-left: 29px;
+  color: var(--nre-reading);
+  font-size: 14px;
+  line-height: 1.8;
+  counter-increment: nre-start;
+}
+
+.handcraft.hc-nre .hcn-start-col li::before {
+  content: counter(nre-start, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.12em;
+  color: var(--nre-accent);
+  font: 500 11px/1.8 var(--nre-font-mono);
+}
+
+.handcraft.hc-nre .hcn-callout {
+  margin: 28px 0 0;
+  padding: 20px 24px 18px;
+  border-left: 3px solid var(--nre-amber-deep);
+  border-radius: 0 14px 14px 0;
+  background: color-mix(in srgb, var(--nre-amber) 12%, var(--nre-bg));
+}
+
+.handcraft.hc-nre .hcn-callout b {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--nre-accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-callout p {
+  max-width: 48em;
+  margin: 0 0 0.55em;
+  color: var(--nre-reading);
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+
+.handcraft.hc-nre .hcn-callout p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- 10 FAQ ---- */
+.handcraft.hc-nre .hcn-faq-intro {
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  color: var(--nre-muted);
+}
+
+.handcraft.hc-nre .hcn-faq {
+  margin-top: 20px;
+  border-top: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-faq details {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-faq summary {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  padding: 17px 2px 17px 0;
+  color: var(--nre-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.handcraft.hc-nre .hcn-faq summary:hover .hcn-faq-q {
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-faq-no {
+  flex: none;
+  min-width: 20px;
+  color: var(--nre-accent);
+  font: 500 11px/1.9 var(--nre-font-mono);
+  letter-spacing: 0.04em;
+}
+
+.handcraft.hc-nre .hcn-faq-q {
+  flex: 1;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  transition: color 0.15s ease;
+}
+
+.handcraft.hc-nre .hcn-faq-sign {
+  position: relative;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-left: 8px;
+  color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-faq-sign::before,
+.handcraft.hc-nre .hcn-faq-sign::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  width: 13px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.18s ease;
+}
+
+.handcraft.hc-nre .hcn-faq-sign::after {
+  transform: rotate(90deg);
+}
+
+.handcraft.hc-nre .hcn-faq details[open] .hcn-faq-sign::after {
+  transform: rotate(0deg);
+}
+
+.handcraft.hc-nre .hcn-faq-a {
+  padding: 0 20px 20px 34px;
+}
+
+.handcraft.hc-nre .hcn-faq-a p {
+  max-width: 43em;
+  margin: 0;
+  color: var(--nre-muted);
+  font-size: 14.5px;
+  line-height: 1.95;
+}
+
+/* ---- 11 下载与版本 ---- */
+.handcraft.hc-nre .hcn-release {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(44px, 5.4vw, 70px);
+  padding: clamp(25px, 3.8vw, 46px);
+  border-radius: 22px;
+  color: var(--nre-cream);
+  background:
+    radial-gradient(680px 360px at 100% 0%, rgba(216, 155, 87, 0.28), transparent 66%),
+    linear-gradient(138deg, #0d1f19, #173128 60%, #1e3128);
+  box-shadow: 0 26px 55px rgba(12, 27, 22, 0.14);
+}
+
+.handcraft.hc-nre .hcn-release::before {
+  content: "";
+  position: absolute;
+  width: 540px;
+  height: 540px;
+  right: -190px;
+  top: -300px;
+  border: 1px solid rgba(238, 200, 148, 0.11);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.handcraft.hc-nre .hcn-release > * {
+  position: relative;
+}
+
+.handcraft.hc-nre .hcn-release .hcn-head {
+  margin-bottom: 12px;
+  color: #e6b981;
+}
+
+.handcraft.hc-nre .hcn-release .hcn-head::after {
+  background: rgba(242, 210, 164, 0.24);
+}
+
+.handcraft.hc-nre .hcn-release .hcn-no {
+  border-color: rgba(230, 185, 129, 0.52);
+}
+
+.handcraft.hc-nre .hcn-release h2 {
+  margin: 0 0 28px;
+  color: #f8efdd;
+  font-size: clamp(30px, 3.6vw, 46px);
+}
+
+.handcraft.hc-nre .hcn-release p {
+  color: #d7d7c8;
+}
+
+.handcraft.hc-nre .hcn-dl-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: start;
+  gap: clamp(24px, 3.5vw, 48px);
+}
+
+.handcraft.hc-nre .hcn-dl-main {
+  min-width: 0;
+}
+
+.handcraft.hc-nre .hcn-dl-product {
+  max-width: none;
+  margin: 0 0 6px;
+  color: #f8eedc;
+  font: 400 clamp(20px, 1.75vw, 26px) / 1.5 var(--nre-font-serif);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.handcraft.hc-nre .hcn-dl-version {
+  max-width: none;
+  margin: 0;
+  color: #e7ba84;
+  font: 500 13px/1.6 var(--nre-font-mono);
+  letter-spacing: 0.05em;
+}
+
+.handcraft.hc-nre .hcn-dl-version span {
+  color: #bbbba8;
+  font-family: var(--nre-font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-dl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 16px;
+}
+
+.handcraft.hc-nre .hcn-dl-btn {
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 14.5px;
+}
+
+.handcraft.hc-nre .hcn-dl-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: none;
+  margin: 6px 0 0;
+  color: #b7b49f;
+  font: 400 12px/1.75 var(--nre-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.handcraft.hc-nre .hcn-dl-file span {
+  min-width: 30px;
+  color: #d3a871;
+  font-family: var(--nre-font-sans);
+  letter-spacing: 0.08em;
+}
+
+.handcraft.hc-nre .hcn-dl-specs {
+  margin: 0;
+  border-top: 1px solid rgba(242, 210, 164, 0.22);
+}
+
+.handcraft.hc-nre .hcn-dl-specs > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(242, 210, 164, 0.15);
+}
+
+.handcraft.hc-nre .hcn-dl-specs dt {
+  color: #c8ad88;
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-dl-specs dd {
+  margin: 0;
+  color: #f1e9d6;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.handcraft.hc-nre .hcn-hash {
+  margin-top: 28px;
+  padding: 18px 22px 16px;
+  border: 1px solid rgba(242, 206, 156, 0.23);
+  border-radius: 16px;
+  background: rgba(4, 15, 12, 0.38);
+}
+
+.handcraft.hc-nre .hcn-hash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 9px;
+  color: #e1b47e;
+  font: 500 11px/1.5 var(--nre-font-mono);
+  letter-spacing: 0.09em;
+}
+
+.handcraft.hc-nre .hcn-hash-head span:last-child {
+  color: #b79c77;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.handcraft.hc-nre .hcn-hash code {
+  display: block;
+  padding: 0;
+  background: none;
+  color: #fbf1de;
+  font: 500 14px/1.8 var(--nre-font-mono);
+  letter-spacing: 0.025em;
+  word-break: break-all;
+  user-select: all;
+}
+
+.handcraft.hc-nre .hcn-hash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.handcraft.hc-nre .hcn-copy {
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.handcraft.hc-nre .hcn-copy-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.handcraft.hc-nre .hcn-copy-status {
+  min-height: 1.6em;
+  color: #b9d1b9;
+  font: 500 12.5px/1.6 var(--nre-font-sans);
+}
+
+.handcraft.hc-nre .hcn-copy-status[data-state="copied"] { color: #c4d9b8; }
+.handcraft.hc-nre .hcn-copy-status[data-state="error"] { color: #ffb59f; }
+
+.handcraft.hc-nre .hcn-hash-hint {
+  max-width: 50em;
+  margin: 11px 0 0;
+  color: #a9aa96;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.handcraft.hc-nre .hcn-dl-notes {
+  display: grid;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.handcraft.hc-nre .hcn-dl-notes p {
+  max-width: 56em;
+  margin: 0;
+  color: #c4c4b0;
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+
+.handcraft.hc-nre .hcn-dl-notes strong {
+  color: #f0ddbd;
+  font-weight: 600;
+}
+
+.handcraft.hc-nre .hcn-release-notes {
+  margin: 24px 0 0;
+  padding: 0;
+  border-top: 1px solid rgba(242, 210, 164, 0.2);
+  border-bottom: 0;
+}
+
+.handcraft.hc-nre .hcn-release-notes summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0 6px;
+  color: #e4bf8d;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-release-notes summary::-webkit-details-marker {
+  display: none;
+}
+
+.handcraft.hc-nre .hcn-release-notes summary span {
+  color: #d7a164;
+  font: 400 18px/1 var(--nre-font-mono);
+  transition: transform 0.18s ease;
+}
+
+.handcraft.hc-nre .hcn-release-notes[open] summary span {
+  transform: rotate(45deg);
+}
+
+.handcraft.hc-nre .hcn-release-notes div {
+  padding: 6px 0 2px;
+}
+
+.handcraft.hc-nre .hcn-release-notes p {
+  max-width: 55em;
+  margin: 0 0 0.55em;
+  color: #c8c6b2;
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+
+/* ---- 12 开源与致谢 ---- */
+.handcraft.hc-nre .hcn-credit-list {
+  margin: 26px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--nre-line);
+  list-style: none;
+}
+
+.handcraft.hc-nre .hcn-credit-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: 18px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-credit-list li > span {
+  color: var(--nre-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.handcraft.hc-nre .hcn-credit-list a {
+  justify-self: start;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--nre-line-strong);
+  color: var(--nre-ink);
+  font: 500 13px/1.7 var(--nre-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.handcraft.hc-nre .hcn-credit-list a:hover {
+  color: var(--nre-accent);
+  border-color: var(--nre-accent);
+}
+
+.handcraft.hc-nre .hcn-credits-copy {
+  margin-top: 24px;
+}
+
+.handcraft.hc-nre .hcn-credits-copy p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.handcraft.hc-nre .hcn-coda {
+  margin-top: 38px;
+  padding-top: 26px;
+  border-top: 1px solid var(--nre-line);
+}
+
+.handcraft.hc-nre .hcn-coda-line {
+  max-width: 26em;
+  margin: 0 0 8px;
+  color: var(--nre-ink);
+  font-family: "KaiTi", "STKaiti", var(--nre-font-serif);
+  font-size: clamp(22px, 2.8vw, 34px);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.handcraft.hc-nre .hcn-coda-by {
+  max-width: none;
+  margin: 0;
+  color: var(--nre-accent);
+  font: 500 12px/1.6 var(--nre-font-mono);
+  letter-spacing: 0.16em;
+}
+
+.handcraft.hc-nre .hcn-coda-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ---- 响应式 ---- */
+@media (max-width: 1179px) {
+  .handcraft.hc-nre main.hcn-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .handcraft.hc-nre aside.hcn-toc {
+    display: none;
+  }
+
+  .handcraft.hc-nre .hcn-toc-mobile {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .handcraft.hc-nre .hcn-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .handcraft.hc-nre .hcn-hero-visual {
+    display: none;
+  }
+
+  .handcraft.hc-nre .hcn-dl-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .handcraft.hc-nre main.hcn-grid {
+    width: 92%;
+  }
+
+  .handcraft.hc-nre .hcn-topbar {
+    width: 92%;
+    padding-top: 20px;
+  }
+
+  .handcraft.hc-nre .hcn-facts,
+  .handcraft.hc-nre .hcn-checklist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .handcraft.hc-nre .hcn-facts li:first-child {
+    border-top: 1px solid var(--nre-line);
+  }
+
+  .handcraft.hc-nre .hcn-entry,
+  .handcraft.hc-nre .hcn-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .handcraft.hc-nre .hcn-entry > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--nre-line);
+  }
+
+  .handcraft.hc-nre .hcn-compare > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--nre-line);
+  }
+
+  .handcraft.hc-nre .hcn-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .handcraft.hc-nre .hcn-start {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .handcraft.hc-nre .hcn-feature-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .handcraft.hc-nre .hcn-credit-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .handcraft.hc-nre .hcn-layout {
+    padding: 16px 15px 14px;
+  }
+
+  .handcraft.hc-nre .hcn-block {
+    min-height: 76px;
+    padding: 10px 11px;
+  }
+
+  .handcraft.hc-nre .hcn-block b {
+    font-size: 16.5px;
+  }
+
+  .handcraft.hc-nre .hcn-block small {
+    font-size: 11px;
+  }
+
+  .handcraft.hc-nre .hcn-layout-head b {
+    font-size: 21px;
+  }
+
+  .handcraft.hc-nre .hcn-layout-head span {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+
+  .handcraft.hc-nre .hcn-datecard-head {
+    padding: 11px 15px;
+  }
+
+  .handcraft.hc-nre .hcn-date-table thead th {
+    padding: 10px 12px 8px;
+  }
+
+  .handcraft.hc-nre .hcn-date-table tbody th,
+  .handcraft.hc-nre .hcn-date-table td {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .handcraft.hc-nre .hcn-datecard-note {
+    padding: 11px 15px 13px;
+  }
+
+  .handcraft.hc-nre .hcn-note {
+    padding: 16px 18px 15px;
+  }
+
+  .handcraft.hc-nre .hcn-hero-actions {
+    gap: 10px;
+  }
+
+  .handcraft.hc-nre .hcn-toc-mobile ol {
+    grid-template-columns: 1fr;
+  }
+
+  .handcraft.hc-nre .hcn-lightbox-close.amber-key {
+    padding: 0 10px;
+  }
+
+  .handcraft.hc-nre .hcn-zoom-tag {
+    right: 14px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .handcraft.hc-nre .hcn-hero-spec > div {
+    padding-right: 14px;
+    margin-right: 14px;
+  }
+
+  .handcraft.hc-nre .hcn-hero-spec dd {
+    font-size: 12.5px;
+  }
+
+  .handcraft.hc-nre .hcn-date-table thead th {
+    padding: 9px 9px 7px;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .handcraft.hc-nre .hcn-date-table tbody th,
+  .handcraft.hc-nre .hcn-date-table td {
+    padding: 11px 9px;
+    font-size: 12.5px;
+  }
+
+  .handcraft.hc-nre .hcn-date-table th:first-child { width: 36%; }
+  .handcraft.hc-nre .hcn-date-table th:nth-child(2),
+  .handcraft.hc-nre .hcn-date-table td:nth-child(2) { width: 32%; }
+  .handcraft.hc-nre .hcn-date-table th:nth-child(3),
+  .handcraft.hc-nre .hcn-date-table td:nth-child(3) { width: 32%; }
+
+  .handcraft.hc-nre .hcn-date-table tbody th small {
+    font-size: 9.5px;
+  }
+
+  .handcraft.hc-nre .hcn-feature-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .handcraft.hc-nre .hcn-dl-specs > div {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .handcraft.hc-nre .hcn-steps li {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .handcraft.hc-nre .hcn-faq summary {
+    gap: 9px;
+    padding: 15px 0;
+  }
+
+  .handcraft.hc-nre .hcn-faq-no {
+    min-width: 18px;
+    font-size: 10.5px;
+  }
+
+  .handcraft.hc-nre .hcn-faq-sign {
+    margin-left: 2px;
+  }
+
+  .handcraft.hc-nre .hcn-faq-a {
+    padding: 0 4px 18px 27px;
+  }
+
+  .handcraft.hc-nre .hcn-hash {
+    padding: 16px 16px 14px;
+  }
+
+  .handcraft.hc-nre .hcn-hash-head {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .handcraft.hc-nre .hcn-hash-head span:last-child {
+    display: none;
+  }
+
+  .handcraft.hc-nre .hcn-hero h1 {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .handcraft.hc-nre .hcn-date-table thead th,
+  .handcraft.hc-nre .hcn-date-table tbody th,
+  .handcraft.hc-nre .hcn-date-table td {
+    padding-left: 7px;
+    padding-right: 6px;
+  }
+
+  .handcraft.hc-nre .hcn-date-table tbody th,
+  .handcraft.hc-nre .hcn-date-table td {
+    font-size: 12px;
+  }
+
+  .handcraft.hc-nre .hcn-date-table thead th {
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handcraft.hc-nre .hcn-zoom-tag,
+  .handcraft.hc-nre .hcn-faq-sign::before,
+  .handcraft.hc-nre .hcn-faq-sign::after,
+  .handcraft.hc-nre .hcn-release-notes summary span,
+  .handcraft.hc-nre .hcn-toc li a,
+  .handcraft.hc-nre .hcn-faq-q {
+    transition: none;
+  }
+}

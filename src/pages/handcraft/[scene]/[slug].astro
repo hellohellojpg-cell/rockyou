@@ -2,6 +2,7 @@
 import HandcraftLayout from '../../../layouts/HandcraftLayout.astro';
 import HandcraftCollection from '../../../components/handcraft/HandcraftCollection.astro';
 import HandcraftDetail from '../../../components/handcraft/HandcraftDetail.astro';
+import NreCn9Detail from '../../../components/handcraft/NreCn9Detail.astro';
 import { welcomeChoices, type WelcomeEdition } from '../../../config/welcomeEditions';
 import {
   handcraftCollectionIds,
@@ -29,9 +30,13 @@ type Props =
 
 const scene = Astro.params.scene as WelcomeEdition;
 const props = Astro.props as Props;
+const isNreCn9 = props.kind === 'work' && props.work.slug === 'nre-cn9';
+const title = isNreCn9 ? '流媒体下载与 MP4 批量优化 · N_m3u8DL-RE GUI 中文增强版 · ROCKYOU 手作' : undefined;
 ---
-<HandcraftLayout {scene}>
+<HandcraftLayout {scene} {title}>
   {props.kind === 'collection'
     ? <HandcraftCollection {scene} collection={props.collection} />
-    : <HandcraftDetail {scene} work={props.work} />}
+    : isNreCn9
+      ? <NreCn9Detail {scene} work={props.work} />
+      : <HandcraftDetail {scene} work={props.work} />}
 </HandcraftLayout>

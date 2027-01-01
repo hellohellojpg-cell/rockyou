@@ -1,0 +1,860 @@
+---
+import type { WelcomeEdition } from '../../config/welcomeEditions';
+import type { HandcraftWork } from '../../config/handcraft';
+import HandcraftNav from './HandcraftNav.astro';
+import '../../styles/handcraft.css';
+import '../../styles/nre-cn9.css';
+
+interface Props {
+  scene: WelcomeEdition;
+  work: HandcraftWork;
+}
+
+const { scene, work } = Astro.props;
+const release = work.release;
+if (!release) throw new Error('NRE-CN9：发行信息尚未登记');
+const base = `/handcraft/${scene}/`;
+const downloadName = release.downloadUrl.split('/').pop() ?? '';
+const checksumUrl = 'https://media.rockyou.cn/downloads/handcraft/nre-cn9/SHA256SUMS.txt';
+const originalGuiUrl = 'https://github.com/naravid19/N_m3u8DL_RE_GUI/tree/v2.1.9';
+const engineUrl = 'https://github.com/nilaoda/N_m3u8DL-RE/tree/7849be8437148b33324d5ba298804d49d3add3d8';
+const ffmpegUrl = 'https://ffmpeg.org/';
+const sha256 = release.sha256.toUpperCase();
+
+const tags = ['免安装', '中文增强', '免费', 'MP4 优化'];
+
+const chapters: { href: string; no: string; label: string }[] = [
+  { href: '#intro', no: '02', label: '写在前面' },
+  { href: '#faststart', no: '03', label: 'FastStart 快速起播' },
+  { href: '#dates', no: '04', label: '批量修正视频日期' },
+  { href: '#batch', no: '05', label: '独立批量优化窗口' },
+  { href: '#remux', no: '06', label: '强制重新封装' },
+  { href: '#more', no: '07', label: '其他增强功能' },
+  { href: '#screens', no: '08', label: '软件界面展示' },
+  { href: '#quick-start', no: '09', label: '快速入门' },
+  { href: '#faq', no: '10', label: '常见问题' },
+  { href: '#handcraft-release', no: '11', label: '下载与版本' },
+  { href: '#credits', no: '12', label: '开源与致谢' },
+];
+
+const features = [
+  '自动短文件名及自定义命名',
+  '历史任务恢复',
+  '原文件名续传',
+  '断点续传',
+  '多任务并行下载',
+  '批量下载',
+  '浏览器扩展联动',
+  '深浅色主题',
+  '多语言主界面',
+  '目录及优化选项记忆',
+  '免安装运行',
+];
+
+const batchPoints = [
+  ['智能判断索引位置', '扫描时检查 moov 是否已在文件前部。'],
+  ['媒体日期一致性检测', '对照文件修改时间与媒体内部日期。'],
+  ['已满足要求的文件自动跳过', '不重复封装，也不做多余的日期改写。'],
+  ['支持选择单个文件', '可以只勾选清单里真正需要处理的那几个。'],
+  ['可选包含子文件夹', '默认只处理所选目录，需要时再扫描下级文件夹。'],
+  ['保留原文件时间', '保留文件原有的创建时间和修改时间。'],
+  ['逐轨 SHA-256 校验', '重新封装前后，逐条比对音视频轨道的数据摘要。'],
+  ['支持取消后续任务', '停止尚未开始的任务；已经完成的修改不会自动撤销。'],
+  ['自动记忆处理目录及选项', '下次打开仍记得上次的文件夹与勾选，开始前请再确认一次。'],
+];
+
+const quickStart: { index: string; title: string; note?: string; steps: string[] }[] = [
+  {
+    index: 'A',
+    title: '第一次运行',
+    note: '无需另外安装 .NET 或 Python，但请保留整个程序目录。',
+    steps: ['完整解压 ZIP。', '双击 N_m3u8DL_RE_GUI.exe。', '根据需要获取 FFmpeg。', '设置保存目录。'],
+  },
+  {
+    index: 'B',
+    title: '下载视频',
+    note: '只下载你有权获取的内容；网页播放地址和实际媒体链接可能不同。',
+    steps: [
+      '新建下载。',
+      '粘贴有权下载的媒体链接。',
+      '选择保存位置及文件名。',
+      '根据需要开启混流及 FastStart：在「混流为一个文件」下方勾选「MP4 FastStart｜快速起播」。',
+      '开始下载。',
+    ],
+  },
+  {
+    index: 'C',
+    title: '优化已有视频',
+    note: '从左侧「批量优化视频」或 F8 进入独立窗口；已有 MP4 不用先下载。',
+    steps: ['按 F8。', '选择视频文件夹。', '勾选所需功能。', '扫描分析。', '核对并开始处理。'],
+  },
+];
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: '软件需要安装吗？',
+    a: '完整解压后即可运行，无需另外安装 .NET 或 Python。请保留整个程序目录。',
+  },
+  {
+    q: '为什么软件无法启动？',
+    a: '检查是否完整解压、运行依赖是否齐全，以及所在目录是否具备读写权限。',
+  },
+  {
+    q: '为什么获取 FFmpeg 失败？',
+    a: '程序通过 GitHub 获取相关文件，网络环境可能影响下载。可以手动将可信的 ffmpeg.exe 放在主程序旁并重新启动。',
+  },
+  {
+    q: '为什么下载的视频没有声音，或者出现多个文件？',
+    a: '部分媒体采用音视频分离方式。检查 FFmpeg 是否正确配置，并确认所需音轨及混流选项。',
+  },
+  {
+    q: '为什么原来可以下载的链接失效了？',
+    a: '部分链接具有有效期限或访问权限要求，需要重新取得有效且有权使用的媒体链接。',
+  },
+  {
+    q: '下载中断后需要重新开始吗？',
+    a: '保留原目录、文件名及分片后，可以尝试继续下载。链接失效时先更换同一视频的有效链接。',
+  },
+  {
+    q: '以前下载的视频还能优化吗？',
+    a: '可以。按 F8 打开独立批量优化窗口，符合条件的 MP4 即使由其他软件下载也可以处理。',
+  },
+  {
+    q: 'FastStart 会降低画质吗？',
+    a: '使用流复制重新封装，不重新压制音视频，不会因转码导致画质下降。',
+  },
+  {
+    q: '为什么优化后仍然无法快进？',
+    a: '可尝试对问题文件的副本执行强制重新封装。损坏、缺失数据、编码及解码问题不一定能够解决。',
+  },
+  {
+    q: '为什么今天下载的视频显示为几年前？',
+    a: '部分播放器、资源管理器视图及媒体库使用视频内部记录的媒体日期，可能与当前文件的创建及修改时间不同。',
+  },
+  {
+    q: '可以只修改日期吗？',
+    a: '可以。关闭 FastStart 和强制重新封装，仅开启修正媒体日期。无需 FFmpeg。',
+  },
+  {
+    q: '可以恢复真实拍摄时间吗？',
+    a: '无法凭空恢复。批量修正依据文件处理前的修改时间，请先确认该时间是否符合自己的整理需求。',
+  },
+  {
+    q: '批量处理会损坏原视频吗？',
+    a: '程序提供临时文件、轨道检查及逐轨校验等保护措施。单独改日期会直接写入原文件，请提前备份重要内容，建议先用少量副本测试。',
+  },
+  {
+    q: '取消后可以自动恢复吗？',
+    a: '取消只会停止后续处理，已经完成的修改不会自动撤销。',
+  },
+  {
+    q: '可以复制到其他电脑使用吗？',
+    a: '可以完整复制软件目录。部分敏感链接受当前 Windows 账户保护，更换设备或账户后可能需要重新输入。',
+  },
+  {
+    q: 'CN8 如何升级？',
+    a: '对于依赖完整且同类型的 CN8 公开绿色版，退出程序并备份后，替换新版主程序及更新说明。保留配置、下载内容、历史任务和其他运行依赖。',
+  },
+];
+
+const shotDims = [
+  [1362, 981],
+  [1362, 981],
+  [1360, 1057],
+] as const;
+const batchShot = work.screenshots[2];
+---
+
+<div class="handcraft hc-nre" id="top">
+  <HandcraftNav {scene} active={work.category} />
+
+  <div class="bar hcn-topbar">
+    <a class="amber-key amber-quiet" href={base}><span>← 返回</span><span>手作</span></a>
+    <a class="amber-key amber-quiet" href="#handcraft-release"><span>下载与</span><span>版本 ↓</span></a>
+  </div>
+
+  <main class="hcn-grid">
+    <div class="hcn-content">
+      <!-- 01 · 首屏 -->
+      <section class="hcn-section hcn-hero" aria-labelledby="nre-title">
+        <div class="hcn-hero-grid">
+          <div class="hcn-hero-copy">
+            <p class="hcn-eyebrow"><span>NRE-CN9</span> · 正式发布</p>
+            <h1 id="nre-title">流媒体下载与 MP4 批量优化</h1>
+            <p class="hcn-hero-sub">{work.subtitle}</p>
+            <p class="hcn-hero-lead">
+              这款软件既可以下载流媒体视频，也可以独立处理电脑中已经保存的 MP4 视频。
+            </p>
+            <p class="hcn-hero-lead">
+              即使完全没有视频下载需求，同样可以通过它优化已有视频的起播表现、批量整理媒体日期，以及尝试处理时间轴定位异常。
+            </p>
+            <ul class="hcn-tags" aria-label="产品标签">
+              {tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+            <dl class="hcn-hero-spec">
+              <div><dt>版本</dt><dd>v2.1.9-CN9</dd></div>
+              <div><dt>平台</dt><dd>Windows 64 位</dd></div>
+              <div><dt>文件大小</dt><dd>75.97 MiB</dd></div>
+            </dl>
+            <div class="hcn-hero-actions">
+              <a class="amber-key is-amber-strong hcn-btn hcn-btn-primary" href={release.downloadUrl} download={downloadName}>
+                下载软件 <span aria-hidden="true">↓</span>
+              </a>
+              <a class="amber-key amber-quiet hcn-btn" href="#quick-start">使用指南</a>
+              <a class="amber-key amber-quiet hcn-btn" href="#faq">常见问题</a>
+            </div>
+            <div class="hcn-hero-links">
+              <a href="#handcraft-release">SHA-256 校验</a>
+              <span aria-hidden="true">/</span>
+              <a href={originalGuiUrl} target="_blank" rel="noopener noreferrer">开源项目 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <div class="hcn-hero-visual" aria-hidden="true">
+            <div class="hcn-hero-visual-top"><span>独立窗口</span><span>ROCKYOU / 04</span></div>
+            <strong class="hcn-key">F8</strong>
+            <p class="hcn-key-label">批量优化已有视频</p>
+            <div class="hcn-mini-file">
+              <i class="hcn-ftyp">ftyp</i><i class="hcn-moov">moov</i><i class="hcn-mdat">mdat</i>
+            </div>
+            <p class="hcn-hero-visual-note">没有下载需求，也能用。<br />把以前收藏的 MP4，一起整理好。</p>
+          </div>
+        </div>
+      </section>
+
+      <details class="hcn-toc-mobile">
+        <summary>本页目录 · {chapters.length} 个章节</summary>
+        <ol>
+          {chapters.map((chapter) => (
+            <li><a href={chapter.href}><span>{chapter.no}</span>{chapter.label}</a></li>
+          ))}
+        </ol>
+      </details>
+
+      <!-- 02 · 写在前面 -->
+      <section id="intro" class="hcn-section hcn-intro" aria-labelledby="intro-title">
+        <header class="hcn-head">
+          <span class="hcn-no">02</span><span class="hcn-kicker">开篇</span>
+        </header>
+        <h2 id="intro-title" class="hcn-intro-title">写在前面</h2>
+        <div class="hcn-intro-copy">
+          <p class="hcn-lede">明明是今天刚下载的视频，按日期一排，怎么跑到五年前去了？</p>
+          <p class="hcn-lede">还有些视频，放在电脑上点开就能看，传到家里的 NAS 上，每次播放却得先等一阵。</p>
+          <p>这两件事，我在整理自己的视频时经常碰到。一个两个还好办，攒了几百个，总不能挨个儿改吧。</p>
+          <p>于是，这一版把「批量优化视频」单独做成了一个窗口。</p>
+          <p><strong>打开软件，按 F8，就能整理电脑里已有的 MP4。</strong>只要文件符合处理条件，哪怕从没用这款软件下载过视频，也一样能用。</p>
+        </div>
+      </section>
+
+      <!-- 03 · FastStart 快速起播 -->
+      <section id="faststart" class="hcn-section" aria-labelledby="faststart-title">
+        <header class="hcn-head">
+          <span class="hcn-no">03</span><span class="hcn-kicker">FastStart 快速起播</span>
+        </header>
+        <h2 id="faststart-title" class="hcn-question">为什么有些视频，点开就能看，有些却要等上半天？</h2>
+        <div class="hcn-prose">
+          <p>
+            播放 MP4 之前，播放器要先读到一份“目录”，才能知道视频有多长、声音和画面分别存在哪里。这份信息叫作
+            <code>moov</code>，有些 MP4 把它放在了文件末尾。
+          </p>
+          <p>
+            在本地硬盘上，播放器可以直接跳到末尾去读。换成网页、网盘或家里的影音服务器，可能得多发一次网络请求。如果播放环境只允许从头往后读，等到读完文件才见到第一帧，也就不奇怪了。
+          </p>
+        </div>
+
+        <div class="hcn-layouts">
+          <div class="hcn-layout before">
+            <div class="hcn-layout-head"><b>优化前</b><span>索引在文件末尾</span></div>
+            <div class="hcn-file" aria-label="优化前文件布局：文件头 ftyp，音视频数据 mdat，播放索引 moov。">
+              <div class="hcn-block hcn-ftyp"><b>ftyp</b><small>文件头</small></div>
+              <div class="hcn-block hcn-mdat"><b>mdat</b><small>音视频数据</small></div>
+              <div class="hcn-block hcn-moov"><b>moov</b><small>播放索引</small></div>
+            </div>
+            <p class="hcn-layout-note">播放器要找到末尾的 moov，才能拿到时长与音视频位置。</p>
+          </div>
+
+          <div class="hcn-layout after">
+            <div class="hcn-layout-head"><b>优化后</b><span>索引前移 ↑</span></div>
+            <div class="hcn-file" aria-label="优化后文件布局：文件头 ftyp，播放索引 moov，音视频数据 mdat。">
+              <div class="hcn-block hcn-ftyp"><b>ftyp</b><small>文件头</small></div>
+              <div class="hcn-block hcn-moov"><b>moov</b><small>播放索引</small></div>
+              <div class="hcn-block hcn-mdat"><b>mdat</b><small>音视频数据</small></div>
+            </div>
+            <p class="hcn-layout-note">播放器在前部就拿到开播所需的信息，音视频数据保持流复制。</p>
+          </div>
+        </div>
+        <p class="hcn-diagram-caption">文件布局示意（非比例）：ftyp 是文件头，mdat 存放音视频数据，moov 是播放索引。</p>
+
+        <ul class="hcn-facts">
+          <li>
+            <b>无需重新编码</b>
+            <span>直接流复制原有音视频数据，不重新压制，不会因转码损失画质与音质。</span>
+          </li>
+          <li>
+            <b>支持已有 MP4</b>
+            <span>哪怕从没用这款软件下载过视频，符合处理条件的 MP4 也能处理。</span>
+          </li>
+          <li>
+            <b>已前置索引，智能跳过</b>
+            <span>索引已经在文件前面的文件通常无需再次封装，程序会智能跳过。</span>
+          </li>
+          <li>
+            <b>为网络播放准备</b>
+            <span>适用于网页、NAS、家庭影音服务器和网络播放；本地播放本来就很快时，可能感觉不到差别。</span>
+          </li>
+        </ul>
+
+        <div class="hcn-note">
+          <b>它能做什么，也有自己的边界</b>
+          <p>
+            FastStart 主要改善开播前读取索引的等待；不能承诺所有视频都能秒开，也不能解决带宽不足、服务器慢、设备解码能力或所有拖动问题。建议先拿一个文件，在同一设备、同一网络下对比起播时间。
+          </p>
+        </div>
+
+        <div class="hcn-entry">
+          <div>
+            <span>新下载的视频 · 自动优化</span>
+            <p>在「新建下载」里，找到「混流为一个文件」下方的 <strong>MP4 FastStart｜快速起播</strong> 选项并保存设置。</p>
+          </div>
+          <div>
+            <span>已经保存的视频 · 独立窗口</span>
+            <p>按 <kbd>F8</kbd>，或点左侧「批量优化视频」，打开的是独立的批量优化窗口，不是下载页里的开关。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · 批量修正视频日期 -->
+      <section id="dates" class="hcn-section" aria-labelledby="dates-title">
+        <header class="hcn-head">
+          <span class="hcn-no">04</span><span class="hcn-kicker">批量修正视频日期</span>
+        </header>
+        <h2 id="dates-title" class="hcn-question">今天下载的视频，怎么跑到五年前去了？</h2>
+        <div class="hcn-prose">
+          <p>
+            视频有两套时间。一套由 Windows 记录，例如文件的<strong>创建时间</strong>和<strong>修改时间</strong>；另一套写在 MP4 内部，是视频的<strong>媒体创建日期</strong>与<strong>媒体修改日期</strong>。
+          </p>
+          <p>
+            资源管理器的「日期」列和部分媒体库会读取视频内部的日期。于是，今天保存的文件，也可能带着视频最初制作时的旧日期，排在几年前的那一组。
+          </p>
+        </div>
+
+        <div class="hcn-datecard">
+          <div class="hcn-datecard-head"><span>修正示例</span><span>保留文件时间，只调整媒体日期</span></div>
+          <table class="hcn-date-table">
+            <caption class="hcn-sr-only">保留文件时间并修正媒体日期前后的对比示例</caption>
+            <thead>
+              <tr><th scope="col">时间属性</th><th scope="col">处理前</th><th scope="col">处理后</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">文件创建时间</th><td>2027-01-01</td><td>2027-01-01</td>
+              </tr>
+              <tr>
+                <th scope="row">文件修改时间</th><td>2027-01-01</td><td>2027-01-01</td>
+              </tr>
+              <tr class="hcn-date-changed">
+                <th scope="row">媒体创建日期 <small>MP4 内部字段</small></th><td>2022-06-18</td><td><strong>2027-01-01</strong></td>
+              </tr>
+              <tr class="hcn-date-changed">
+                <th scope="row">媒体修改日期 <small>MP4 内部字段</small></th><td>2022-06-18</td><td><strong>2027-01-01</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="hcn-datecard-note">示例中的文件修改时间为 2027-01-01；媒体内的创建和修改日期由 2022-06-18 写为 2027-01-01。</p>
+        </div>
+
+        <div class="hcn-prose hcn-date-rules">
+          <p>实际处理时，日期是按下面的规则写入的：</p>
+          <ul class="hcn-bullets">
+            <li><strong>新下载的视频</strong>按下载完成时间写入媒体日期。</li>
+            <li><strong>已有视频</strong>按每个文件处理前的修改时间分别写入。一整年的收藏今天一起整理，也不会因为这次操作全变成今天的日期。</li>
+            <li>支持保留文件原有创建时间和修改时间；勾选「保留文件创建和修改时间」即可。</li>
+            <li>单独修正日期<strong>无需 FFmpeg</strong>，也<strong>无需重新封装整个视频</strong>；只更新 MP4 内部的时间字段。</li>
+            <li>无法恢复未知的真实拍摄日期或最初下载时间。若按拍摄时间整理家庭录像，请保留原始媒体日期。</li>
+          </ul>
+        </div>
+
+        <div class="hcn-note">
+          <b>先确认文件修改时间</b>
+          <p>
+            文件经过剪辑或转换后，修改时间可能早已改变。批量修正前，请在资源管理器里确认「修改时间」是否符合你的整理需求，并备份重要内容；建议先用少量副本测试。
+          </p>
+        </div>
+      </section>
+
+      <!-- 05 · 独立批量优化窗口 -->
+      <section id="batch" class="hcn-section" aria-labelledby="batch-title">
+        <header class="hcn-head">
+          <span class="hcn-no">05</span><span class="hcn-kicker">独立批量优化窗口</span>
+        </header>
+        <h2 id="batch-title" class="hcn-question">按 F8，给整个文件夹理一理。</h2>
+        <div class="hcn-prose">
+          <p>
+            这一版把「批量优化视频」做成了一个独立窗口。左侧「批量优化视频」、快捷键 <kbd>F8</kbd>，以及「批量优化已有视频」按钮，打开的都是它。
+          </p>
+          <p>
+            已有 MP4 不用先经过下载流程；只要符合处理条件，从其他软件保存的视频也可以拿来扫描。它既能优化起播，也能整理日期，或者两件事一起做。
+          </p>
+        </div>
+
+        <figure class="hcn-shot hcn-shot-core">
+          <button
+            type="button"
+            class="hcn-shot-trigger"
+            data-nre-zoom
+            data-title={batchShot.caption}
+            aria-label={`放大查看：${batchShot.caption}`}
+          >
+            <img
+              src={batchShot.src}
+              width="1360"
+              height="1057"
+              alt={batchShot.alt}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="hcn-zoom-tag">点击放大 ↗</span>
+          </button>
+          <figcaption><span>{batchShot.caption}</span><span class="hcn-shot-hint">F8 独立入口</span></figcaption>
+        </figure>
+
+        <ol class="hcn-steps" aria-label="批量优化操作流程">
+          <li>
+            <span class="hcn-step-no">01</span>
+            <div><b>选择文件夹</b><p>按 F8 打开独立窗口，选好要整理的文件夹。需要连同下级目录一起整理时，勾选「包含子文件夹」。</p></div>
+          </li>
+          <li>
+            <span class="hcn-step-no">02</span>
+            <div><b>扫描分析</b><p>只读扫描：检查索引位置与媒体日期，列出需要处理的文件。这一步不会修改视频。</p></div>
+          </li>
+          <li>
+            <span class="hcn-step-no">03</span>
+            <div><b>核对清单</b><p>取消勾选不想改动的文件，确认要启用的选项。建议开启「跳过已前置的索引」「保留文件创建和修改时间」和「重新封装前后逐轨校验数据」。</p></div>
+          </li>
+          <li>
+            <span class="hcn-step-no">04</span>
+            <div><b>开始处理</b><p>按清单逐个处理，查看进度、完成数、跳过数与失败原因。</p></div>
+          </li>
+          <li>
+            <span class="hcn-step-no">05</span>
+            <div><b>确认</b><p>结束后可再次扫描，并抽查播放效果及文件属性，确认本次整理的结果。</p></div>
+          </li>
+        </ol>
+
+        <div class="hcn-note hcn-note-readonly">
+          <b>扫描只读，不会修改视频</b>
+          <p>「扫描分析」阶段只检查文件。你可以先看哪些文件需要处理，再决定是否开始；核对清单后才会进入处理。</p>
+        </div>
+
+        <h3 class="hcn-subtitle">它会替你留意这些</h3>
+        <ul class="hcn-checklist">
+          {batchPoints.map(([title, description]) => (
+            <li><b>{title}</b><span>{description}</span></li>
+          ))}
+        </ul>
+
+        <div class="hcn-note">
+          <b>取消与备份</b>
+          <p>取消只会停止后续任务，已经完成的修改不会自动撤销。第一次使用，建议先备份重要视频，并用少量副本熟悉流程。</p>
+        </div>
+      </section>
+
+      <!-- 06 · 强制重新封装 -->
+      <section id="remux" class="hcn-section" aria-labelledby="remux-title">
+        <header class="hcn-head">
+          <span class="hcn-no">06</span><span class="hcn-kicker">强制重新封装</span>
+        </header>
+        <h2 id="remux-title" class="hcn-question">视频能正常播放，却拖不动进度条？</h2>
+        <div class="hcn-prose">
+          <p>
+            如果视频从头播放很正常，一快进就黑屏、跳错位置，或者播放器显示的时长明显不对，可以拿这个文件的副本试一次强制重新封装。
+          </p>
+        </div>
+
+        <div class="hcn-compare">
+          <div>
+            <span>普通 FastStart</span>
+            <h3>解决索引放在哪里</h3>
+            <p>侧重把播放索引 moov 移到文件前部，让播放器更早读到开播信息。</p>
+          </div>
+          <div>
+            <span>强制重新封装</span>
+            <h3>尝试重建封装与索引</h3>
+            <p>尝试根据仍能读取的内容，重新生成可读取媒体的封装结构和索引；即便索引已经在文件开头，开启强制选项后也会重新封装。</p>
+          </div>
+        </div>
+
+        <ol class="hcn-ordered">
+          <li>按 F8，选择问题视频所在目录。</li>
+          <li>勾选「FastStart 快速起播」和「强制重新封装，尝试重建索引」，保持逐轨校验开启。无需改日期时，关闭「修正媒体日期」。</li>
+          <li>点击「扫描分析」，只勾选有问题的视频，再点击「开始处理」。</li>
+          <li>用原来的播放器试着拖到之前卡住的位置；测试结束后，关闭强制重新封装。</li>
+        </ol>
+
+        <div class="hcn-note">
+          <b>只对问题文件试，不是万能修复</b>
+          <p>
+            它无法补回丢失的画面或声音。影片头严重损坏、缺少数据、编码数据损坏、关键帧间隔过长，以及网络和设备造成的播放问题，都可能无法解决。只勾选有问题的视频，使用后请关闭强制重新封装。
+          </p>
+        </div>
+
+        <div class="hcn-prose">
+          <p>
+            重新封装会在原视频所在目录生成临时文件，请预留至少一份最大待处理视频的空间。部分专有元数据可能无法随重新封装保留；逐轨校验检查的是各轨道的数据摘要，不代表每一帧或拖动行为都一定正常。处理前请备份重要视频。
+          </p>
+        </div>
+      </section>
+
+      <!-- 07 · 其他增强功能 -->
+      <section id="more" class="hcn-section" aria-labelledby="more-title">
+        <header class="hcn-head">
+          <span class="hcn-no">07</span><span class="hcn-kicker">其他增强功能</span>
+        </header>
+        <h2 id="more-title" class="hcn-question">顺手加上的，也都是日常会用到的。</h2>
+        <ul class="hcn-feature-list">
+          {features.map((feature) => <li>{feature}</li>)}
+        </ul>
+      </section>
+
+      <!-- 08 · 软件界面展示 -->
+      <section id="screens" class="hcn-section" aria-labelledby="screens-title">
+        <header class="hcn-head">
+          <span class="hcn-no">08</span><span class="hcn-kicker">软件界面展示</span>
+        </header>
+        <h2 id="screens-title" class="hcn-question">真实界面，放大看细节。</h2>
+        <div class="hcn-prose">
+          <p>
+            三张截图都来自随附的软件界面。截图中的 FFmpeg 已找到，属于已配置的演示环境，并不表示公开版内置 FFmpeg。
+          </p>
+        </div>
+        <div class="hcn-gallery">
+          {work.screenshots.map((shot, index) => (
+            <figure class:list={['hcn-shot', { 'hcn-shot-lead': index === 0 }]}>
+              <button
+                type="button"
+                class="hcn-shot-trigger"
+                data-nre-zoom
+                data-title={shot.caption}
+                aria-label={`放大查看：${shot.caption}`}
+              >
+                <img
+                  src={shot.src}
+                  width={shotDims[index][0]}
+                  height={shotDims[index][1]}
+                  alt={shot.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="hcn-zoom-tag">点击放大 ↗</span>
+              </button>
+              <figcaption><span>{shot.caption}</span><span class="hcn-shot-hint">点击放大</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        <p class="hcn-fineprint">
+          网站展示副本保留原始像素尺寸，以 WebP 提供给网页；演示路径已匿名化为 D:\Videos，第二张还隐去了与功能无关的可用空间读数。原始截图另行保留。
+        </p>
+      </section>
+
+      <!-- 09 · 快速入门 -->
+      <section id="quick-start" class="hcn-section" aria-labelledby="quick-start-title">
+        <header class="hcn-head">
+          <span class="hcn-no">09</span><span class="hcn-kicker">快速入门</span>
+        </header>
+        <h2 id="quick-start-title" class="hcn-question">照着做，第一次就能用。</h2>
+        <div class="hcn-prose">
+          <p>第一次运行、下载视频、优化已有视频，三组步骤各自独立。先拿少量副本试一遍，会更容易上手。</p>
+        </div>
+        <div class="hcn-start">
+          {quickStart.map((group) => (
+            <div class="hcn-start-col">
+              <span class="hcn-start-index">{group.index}</span>
+              <h3>{group.title}</h3>
+              {group.note && <p class="hcn-start-note">{group.note}</p>}
+              <ol>
+                {group.steps.map((step) => <li>{step}</li>)}
+              </ol>
+            </div>
+          ))}
+        </div>
+
+        <div class="hcn-callout hcn-callout-amber">
+          <b>两个 FastStart 入口，别混淆</b>
+          <p>
+            <strong>新下载的视频：</strong>到「新建下载」→「混流为一个文件」下方，开启 <strong>MP4 FastStart｜快速起播</strong>。这是下载时的自动优化设置。
+          </p>
+          <p>
+            <strong>已经保存的 MP4：</strong>按 <kbd>F8</kbd> 或点左侧「批量优化视频」，在独立窗口里选择「FastStart 快速起播」。这才是处理已有视频的主要入口。
+          </p>
+        </div>
+        <p class="hcn-fineprint">
+          更完整的图文说明随 ZIP 提供：《CN9使用指南.html》《快速入门.txt》与《使用说明.txt》。
+        </p>
+      </section>
+
+      <!-- 10 · 常见问题 -->
+      <section id="faq" class="hcn-section" aria-labelledby="faq-title">
+        <header class="hcn-head">
+          <span class="hcn-no">10</span><span class="hcn-kicker">常见问题</span>
+        </header>
+        <h2 id="faq-title" class="hcn-question">有些疑问，先在这里找找看。</h2>
+        <p class="hcn-prose hcn-faq-intro">
+          点击问题展开，再点一次收起；键盘用 Tab 移到问题，按 Enter 或空格即可。
+        </p>
+        <div class="hcn-faq">
+          {faqs.map((faq, index) => (
+            <details>
+              <summary>
+                <span class="hcn-faq-no">{String(index + 1).padStart(2, '0')}</span>
+                <span class="hcn-faq-q">{faq.q}</span>
+                <span class="hcn-faq-sign" aria-hidden="true"></span>
+              </summary>
+              <div class="hcn-faq-a"><p>{faq.a}</p></div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <!-- 11 · 下载及版本信息 -->
+      <section id="handcraft-release" class="hcn-release" aria-labelledby="release-title">
+        <header class="hcn-head">
+          <span class="hcn-no">11</span><span class="hcn-kicker">下载及版本信息</span>
+        </header>
+        <h2 id="release-title">下载与版本。</h2>
+        <div class="hcn-dl-top">
+          <div class="hcn-dl-main">
+            <p class="hcn-dl-product">{work.subtitle}</p>
+            <p class="hcn-dl-version">{release.version} <span>· {release.compatibility}</span></p>
+            <div class="hcn-dl-actions">
+              <a class="amber-key is-amber-strong hcn-btn hcn-dl-btn" href={release.downloadUrl} download={downloadName}>
+                下载正式版 ZIP <span aria-hidden="true">↓</span>
+              </a>
+              <a class="amber-key amber-quiet hcn-btn hcn-dl-btn" href={checksumUrl} download="SHA256SUMS.txt">
+                SHA256SUMS.txt
+              </a>
+            </div>
+            <p class="hcn-dl-file"><span>文件</span>{downloadName}</p>
+            <p class="hcn-dl-file"><span>大小</span>79,663,725 字节 · 75.97 MiB</p>
+          </div>
+          <dl class="hcn-dl-specs">
+            <div><dt>软件名称</dt><dd>N_m3u8DL-RE GUI 中文增强版</dd></div>
+            <div><dt>版本</dt><dd>v2.1.9-CN9</dd></div>
+            <div><dt>平台</dt><dd>Windows x64</dd></div>
+            <div><dt>安装</dt><dd>免安装</dd></div>
+            <div><dt>文件大小</dt><dd>75.97 MiB（79,663,725 字节）</dd></div>
+            <div><dt>浏览器扩展</dt><dd>v1.4.7（可选）</dd></div>
+            <div><dt>中文增强制作</dt><dd>ROCKYOU</dd></div>
+          </dl>
+        </div>
+
+        <div class="hcn-hash" data-nre-hash>
+          <div class="hcn-hash-head"><span>正式 ZIP 的 SHA-256</span><span>SHA-256</span></div>
+          <code id="sha256">{sha256}</code>
+          <div class="hcn-hash-actions">
+            <button
+              type="button"
+              class="amber-key amber-quiet hcn-btn hcn-copy"
+              data-nre-copy={sha256}
+              aria-label="复制正式 ZIP 的 SHA-256 校验值"
+            >
+              <span class="hcn-copy-icon" aria-hidden="true">⧉</span>复制 SHA-256
+            </button>
+            <span class="hcn-copy-status" data-nre-copy-status role="status" aria-live="polite"></span>
+          </div>
+          <p class="hcn-hash-hint">以上是正式 ZIP 的 SHA-256，不是 FFmpeg 的校验值。下载后请核对文件大小与校验值。</p>
+        </div>
+
+        <div class="hcn-dl-notes">
+          <p><strong>公开版未内置 FFmpeg。</strong>可在「新建下载」中按需获取，也可将可信来源的 ffmpeg.exe 放在主程序旁并重新启动。</p>
+          <p><strong>程序未进行数字签名。</strong>下载后请先核对来源、文件大小与 SHA-256，再决定是否运行。</p>
+          <p>浏览器扩展 v1.4.7 为可选组件：Chromium 系浏览器使用 extension-chrome，Firefox 使用 extension-firefox。</p>
+        </div>
+
+        <details class="hcn-release-notes">
+          <summary>更新记录与来源 <span aria-hidden="true">＋</span></summary>
+          <div>
+            {release.notes.map((note) => <p>{note}</p>)}
+            {release.source.map((line) => <p>{line}</p>)}
+          </div>
+        </details>
+      </section>
+
+      <!-- 12 · 开源与致谢 -->
+      <section id="credits" class="hcn-section hcn-credits" aria-labelledby="credits-title">
+        <header class="hcn-head">
+          <span class="hcn-no">12</span><span class="hcn-kicker">开源与致谢</span>
+        </header>
+        <h2 id="credits-title" class="hcn-question">致谢与许可。</h2>
+        <div class="hcn-prose">
+          <p>
+            这个工具站在不少开源工作上。感谢原版 GUI、脚本及扩展、N_m3u8DL-RE 下载引擎与 FFmpeg 的开发者与贡献者。
+          </p>
+        </div>
+        <ul class="hcn-credit-list">
+          <li>
+            <span>原版 GUI、脚本及扩展</span>
+            <a href={originalGuiUrl} target="_blank" rel="noopener noreferrer">naravid19 / N_m3u8DL_RE_GUI · v2.1.9 <span aria-hidden="true">↗</span></a>
+          </li>
+          <li>
+            <span>下载引擎</span>
+            <a href={engineUrl} target="_blank" rel="noopener noreferrer">nilaoda / N_m3u8DL-RE · 7849be8 <span aria-hidden="true">↗</span></a>
+          </li>
+          <li>
+            <span>FFmpeg</span>
+            <a href={ffmpegUrl} target="_blank" rel="noopener noreferrer">ffmpeg.org <span aria-hidden="true">↗</span></a>
+          </li>
+        </ul>
+        <div class="hcn-prose hcn-credits-copy">
+          <p>原版 GUI © 2026 Narawit，MIT 许可。</p>
+          <p>
+            本版为<strong>非官方中文增强版本</strong>，与原项目不存在官方隶属关系。ROCKYOU 的署名仅适用于中文化及定制增强部分；各组件的版权归相应权利人所有，许可与致谢详见随包文件及 notices。
+          </p>
+          <p>请仅下载有权获取的内容，并遵守相关法律法规、网站服务条款与各组件许可。</p>
+        </div>
+
+        <div class="hcn-coda">
+          <p class="hcn-coda-line">一些用得上的小东西。开心，希望你也是。</p>
+          <p class="hcn-coda-by">Made by ROCKYOU</p>
+        </div>
+        <div class="hcn-coda-nav">
+          <a class="amber-key amber-quiet hcn-btn" href={base}><span aria-hidden="true">←</span> 返回手作</a>
+          <a class="amber-key amber-quiet hcn-btn" href={base + 'all/'}>全部作品 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="hcn-toc" aria-label="本页章节">
+      <p class="hcn-toc-title">本页目录</p>
+      <ol>
+        {chapters.map((chapter) => (
+          <li><a href={chapter.href}><span>{chapter.no}</span>{chapter.label}</a></li>
+        ))}
+      </ol>
+      <a class="hcn-toc-top" href="#top">回到顶部 ↑</a>
+    </aside>
+  </main>
+
+  <dialog class="hcn-lightbox" data-nre-lightbox aria-labelledby="nre-lightbox-title">
+    <div class="hcn-lightbox-bar">
+      <span id="nre-lightbox-title" class="hcn-lightbox-title" data-nre-lightbox-title>截图放大查看</span>
+      <button
+        type="button"
+        class="amber-key amber-quiet hcn-lightbox-close"
+        data-nre-lightbox-close
+        aria-label="关闭截图放大查看"
+      >关闭 <span aria-hidden="true">✕</span></button>
+    </div>
+    <div class="hcn-lightbox-scroll" data-nre-lightbox-scroll>
+      <img data-nre-lightbox-img alt="" />
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const nreWindow = window as Window & { __nreCn9DetailBound?: boolean };
+
+  async function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to the selection-based fallback for restricted contexts.
+      }
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.left = '0';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    area.remove();
+    return copied;
+  }
+
+  if (!nreWindow.__nreCn9DetailBound) {
+    nreWindow.__nreCn9DetailBound = true;
+    let copyReset: ReturnType<typeof setTimeout> | undefined;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const zoom = target.closest<HTMLButtonElement>('[data-nre-zoom]');
+      if (zoom) {
+        const root = zoom.closest('.hc-nre');
+        const dialog = root?.querySelector<HTMLDialogElement>('dialog[data-nre-lightbox]');
+        const thumb = zoom.querySelector<HTMLImageElement>('img');
+        if (!dialog || !thumb) return;
+        const large = dialog.querySelector<HTMLImageElement>('[data-nre-lightbox-img]');
+        const title = dialog.querySelector<HTMLElement>('[data-nre-lightbox-title]');
+        const scroller = dialog.querySelector<HTMLElement>('[data-nre-lightbox-scroll]');
+        if (large) {
+          large.src = thumb.currentSrc || thumb.src;
+          large.alt = thumb.alt;
+        }
+        if (title) title.textContent = zoom.dataset.title || thumb.alt || '截图放大查看';
+        if (scroller) {
+          scroller.scrollTop = 0;
+          scroller.scrollLeft = 0;
+        }
+        if (!dialog.open) dialog.showModal();
+        document.documentElement.classList.add('nre-lightbox-open');
+        return;
+      }
+
+      const dialog = target.closest<HTMLDialogElement>('dialog[data-nre-lightbox]');
+      if (dialog?.open) {
+        if (target === dialog || target.closest('[data-nre-lightbox-close]')) {
+          dialog.close();
+        }
+        return;
+      }
+
+      const copyButton = target.closest<HTMLButtonElement>('[data-nre-copy]');
+      if (copyButton) {
+        const text = copyButton.dataset.nreCopy ?? '';
+        if (!text) return;
+        const scope = copyButton.closest<HTMLElement>('[data-nre-hash]');
+        const status = scope?.querySelector<HTMLElement>('[data-nre-copy-status]');
+        void (async () => {
+          const copied = await copyText(text);
+          if (status) {
+            status.dataset.state = copied ? 'copied' : 'error';
+            status.textContent = copied ? '已复制 ✓' : '复制失败，请选中上方校验值后手动复制';
+          }
+          if (copyReset) clearTimeout(copyReset);
+          if (copied) {
+            copyReset = setTimeout(() => {
+              if (status?.isConnected) {
+                status.textContent = '';
+                delete status.dataset.state;
+              }
+            }, 3200);
+          }
+        })();
+      }
+    });
+
+    document.addEventListener(
+      'close',
+      (event) => {
+        const target = event.target;
+        if (target instanceof HTMLDialogElement && target.matches('dialog[data-nre-lightbox]')) {
+          document.documentElement.classList.remove('nre-lightbox-open');
+        }
+      },
+      true,
+    );
+  }
+</script>
