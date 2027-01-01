@@ -159,5 +159,12 @@
     "candidate": "60db07f4f595c69a23763c74e7de313ec57b05e6",
     "registeredAt": "2027-01-01T14:15:38.469+08:00",
     "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "60db07f4f595c69a23763c74e7de313ec57b05e6",
+    "commit": "47f3418ecb168695e01044d58d2cb1415f3a2ba9",
+    "candidate": "47f3418ecb168695e01044d58d2cb1415f3a2ba9",
+    "registeredAt": "2027-01-01T14:47:38.810+08:00",
+    "approvedEntries": 0
   }
 ]
