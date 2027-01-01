@@ -161,7 +161,7 @@ export const handcraftWorks: readonly HandcraftWork[] = [
     excerpt: '把压缩包拖进来，翻开第一页。想把画面拉近一点，或是铺满整个屏幕，都有顺手的快捷键。',
     summary: '选择文件，或把图片和压缩包拖进窗口。界面列出的格式包括 ZIP / CBZ、RAR / CBR 和 7Z / CB7。',
     actionLabel: '看看怎么读　↗',
-    featuredOrder: 1,
+    featuredOrder: 2,
     firstOnline: null,
     cover: {
       kind: 'image',
@@ -207,7 +207,7 @@ export const handcraftWorks: readonly HandcraftWork[] = [
     excerpt: '给 Underkeep 添上一份中文。双击启动安装，想回到安装前的状态，也能从备份恢复。',
     summary: '适用于 Windows 版 Steam《Underkeep》1.0.8（Build 27473172）。安装前请核对游戏版本，阅读包内的《使用与升级说明》和版权声明。',
     actionLabel: '查看补丁内容　↗',
-    featuredOrder: 2,
+    featuredOrder: 3,
     firstOnline: null,
     cover: {
       kind: 'image',
@@ -316,6 +316,7 @@ export const handcraftWorks: readonly HandcraftWork[] = [
       '打开软件，按 F8，就能整理电脑里已有的 MP4。只要文件符合处理条件，哪怕从没用这款软件下载过视频，也一样能用。',
     ].join('\n\n'),
     actionLabel: '看看能做什么　↗',
+    featuredOrder: 1,
     firstOnline: '2027-01-01',
     cover: {
       kind: 'image',
