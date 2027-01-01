@@ -190,3 +190,16 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 5px; }
   color: var(--text);
   border-bottom-color: currentColor;
 }
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .15rem 1rem;
+  min-width: 0;
+}
+@media (max-width: 36rem) {
+  .site-footer-links {
+    gap: .15rem .75rem;
+  }
+}

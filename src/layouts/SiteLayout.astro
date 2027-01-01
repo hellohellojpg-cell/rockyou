@@ -51,7 +51,12 @@ const colorScheme = colorSchemeForScene[scene];
       <slot />
       <footer class="site-footer">
         <span class="wordmark">ROCKYOU</span>
-        {contactEmail && <a class="site-contact" href={'mailto:'+contactEmail}>联系我</a>}
+        {contactEmail && (
+          <div class="site-footer-links">
+            <a class="site-contact" href={'mailto:'+contactEmail}>联系我</a>
+            <a class="site-contact" href={'mailto:'+contactEmail} lang="en">Contact Me</a>
+          </div>
+        )}
       </footer>
     </div>
     <ThemeMusic />

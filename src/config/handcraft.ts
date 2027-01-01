@@ -372,7 +372,7 @@ export const handcraftCopy = {
   galleryLabel: '分类馆藏　/　COLLECTIONS',
   galleryLink: '分类馆藏 ↓',
   allLink: '全部作品 ↗',
-  footer: 'ROCKYOU　 /　 手作 · 离线预览',
+  footer: 'ROCKYOU　 /　 手作',
   footerLink: '返回手作 ↑',
   backHome: '← 返回手作',
   backGallery: '← 分类馆藏',
