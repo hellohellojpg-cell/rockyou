@@ -138,5 +138,19 @@
     "candidate": "3027373cdb3f821dfd17a9bccb1f3e6545e3e483",
     "registeredAt": "2027-01-01T12:29:55.921+08:00",
     "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "3027373cdb3f821dfd17a9bccb1f3e6545e3e483",
+    "commit": "ab5291fdbc22996fecd50754e988523fe0a45170",
+    "candidate": "b280262225eabfd52332db4c182de74c2951033d",
+    "registeredAt": "2027-01-01T13:43:33.737+08:00",
+    "approvedEntries": 1,
+    "approval": {
+      "at": "2027-01-01T13:39:10.108+08:00",
+      "fingerprint": "sha256:4b47cd91630d64f322810391ff8c0915de660a450877b1e536ee11f334340029",
+      "slugs": [
+        "nre-cn9-handcraft-release"
+      ]
+    }
   }
 ]
