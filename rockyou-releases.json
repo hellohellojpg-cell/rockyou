@@ -152,5 +152,12 @@
         "nre-cn9-handcraft-release"
       ]
     }
+  },
+  {
+    "previousBoundary": "ab5291fdbc22996fecd50754e988523fe0a45170",
+    "commit": "60db07f4f595c69a23763c74e7de313ec57b05e6",
+    "candidate": "60db07f4f595c69a23763c74e7de313ec57b05e6",
+    "registeredAt": "2027-01-01T14:15:38.469+08:00",
+    "approvedEntries": 0
   }
 ]
