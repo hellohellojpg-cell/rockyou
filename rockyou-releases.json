@@ -131,5 +131,12 @@
     "candidate": "b5383eadc53a994cd8d7b400c40323f4c50eddda",
     "registeredAt": "2026-12-31T23:03:43.518+08:00",
     "approvedEntries": 0
+  },
+  {
+    "previousBoundary": "b5383eadc53a994cd8d7b400c40323f4c50eddda",
+    "commit": "3027373cdb3f821dfd17a9bccb1f3e6545e3e483",
+    "candidate": "3027373cdb3f821dfd17a9bccb1f3e6545e3e483",
+    "registeredAt": "2027-01-01T12:29:55.921+08:00",
+    "approvedEntries": 0
   }
 ]
